@@ -112,13 +112,12 @@ lxc file push "$TARBALL" "$TARGET/tmp/plazapanel-release.tar.gz" \
     || fail "lxc file push failed. Target unchanged. Roll back not needed; snapshot $SNAPSHOT retained."
 
 # ------------------------------------------------------- run installer
+# The installer runs INSIDE the container: the job script below runs
+# on the host (detached, see run_detached), and its only command is
+# one `lxc exec` into the target. (An earlier revision extracted the
+# tarball on the host by mistake and failed immediately.)
 cat > "$WORKDIR/job-install.sh" <<EOF
-set -u
-STAGING="/tmp/plazapanel-release-$TIMESTAMP"
-rm -rf "\$STAGING"
-mkdir -p "\$STAGING"
-tar xzf /tmp/plazapanel-release.tar.gz -C "\$STAGING"
-bash "\$STAGING/deploy/install_in_target.sh" --staging "\$STAGING" --timestamp "$TIMESTAMP" --release "$RELEASE"
+lxc exec "$TARGET" -- bash -c 'STAGING="/tmp/plazapanel-release-$TIMESTAMP"; rm -rf "\$STAGING"; mkdir -p "\$STAGING"; tar xzf /tmp/plazapanel-release.tar.gz -C "\$STAGING" && bash "\$STAGING/deploy/install_in_target.sh" --staging "\$STAGING" --timestamp "$TIMESTAMP" --release "$RELEASE"'
 EOF
 note "running in-target installer (this takes a few minutes)"
 run_detached "$WORKDIR/install.log" 900 "$WORKDIR/job-install.sh" \
