@@ -1,0 +1,698 @@
+"""Live socket tests for the PlazaPanel file manager (web2 test site).
+
+The suites in test_live_filemanager.py import the live modules
+in-process as web2. This suite tests the other end: the real systemd
+socket-activated workers, spoken to over their Unix sockets exactly
+as the ISPConfig PHP worker (uid 1002, user ispconfig) speaks to
+them -- plus the negative cases (www-data uid 33, site user web2
+uid 1004) that the IPC authentication must refuse.
+
+Run inside the hosting container as root:
+
+    python3 -B -m unittest -v test_live_sockets
+
+Or through the runner: bash run_live_tests.sh
+
+Client processes are spawned with runuser so each socket connection
+carries the peer uid it claims to carry; the --client mode below is
+that spawned client. All test artefacts live under
+web/plazapanel-live-tests/socket-tests (and the Django equivalent),
+are named ``lt-*``, and are removed by tearDownClass. No production
+site, no user file, and no executable file is ever uploaded or
+requested over HTTP by these tests.
+"""
+
+import json
+import os
+import shutil
+import subprocess
+import sys
+import unittest
+
+sys.path.insert(0, "/opt/plazapanel")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+from live_test_config import (  # noqa: E402
+    DJANGO_EXTRACT_SOCKET,
+    DJANGO_ROOT,
+    DJANGO_SCRATCH,
+    DJANGO_SOCKET,
+    DJANGO_UPLOAD_SOCKET,
+    EXTRACT_SOCKET,
+    FILE_SOCKET,
+    PILOT_WORKSPACE,
+    PREFIX,
+    SCRATCH,
+    SHELL_CREATE_SOCKET,
+    SHELL_GATEWAY_SOCKET,
+    SHELL_LIST_SOCKET,
+    SHELL_SOCKET,
+    SITE_ROOT,
+    UPLOAD_SOCKET,
+    WEB_ROOT,
+    WEB_SCRATCH,
+    socket_request,
+    socket_upload,
+)
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+PHP_TRANSPORT = os.path.join(HERE, "test_live_php_transport.php")
+FIXTURES = os.path.join(HERE, "make_socket_fixtures.py")
+
+SOCKET_DIR = SCRATCH + "/socket-tests"
+# The upload and extract sockets are rooted at web/, so their
+# directory is relative to web/. The file socket is rooted at the
+# site root, so the same scratch tree is addressed as web/... there.
+WEB_SOCKET_DIR = "web/" + SOCKET_DIR
+DJANGO_SOCKET_DIR = SCRATCH + "/socket-tests"
+
+
+def run_as(user, argv, timeout=60):
+    """Run argv as a Unix user; return (returncode, stdout, stderr)."""
+    result = subprocess.run(
+        ["runuser", "-u", user, "--"] + argv,
+        capture_output=True, text=True, timeout=timeout,
+    )
+    return result.returncode, result.stdout, result.stderr
+
+
+def client_as(user, *args, timeout=60):
+    """Run this file in --client mode as a Unix user."""
+    return run_as(
+        user,
+        ["python3", "-B", os.path.abspath(__file__), "--client"] + list(args),
+        timeout=timeout,
+    )
+
+
+def client_json(user, *args, timeout=60):
+    """Run a --client request and parse its stdout as JSON."""
+    rc, out, err = client_as(user, *args, timeout=timeout)
+    if rc != 0:
+        raise AssertionError(
+            "client %s failed rc=%d out=%r err=%r" % (args, rc, out, err)
+        )
+    return json.loads(out)
+
+
+def client_request(user, socket_path, payload):
+    return client_json(
+        user, "request", socket_path, json.dumps(payload)
+    )
+
+
+def client_upload(user, socket_path, directory, filename, data):
+    """Upload bytes through a --client process (payload via stdin)."""
+    result = subprocess.run(
+        ["runuser", "-u", user, "--", "python3", "-B",
+         os.path.abspath(__file__), "--client", "upload",
+         socket_path, directory, filename],
+        input=data, capture_output=True, timeout=60,
+    )
+    if result.returncode != 0:
+        raise AssertionError(
+            "upload client failed rc=%d out=%r err=%r"
+            % (result.returncode, result.stdout, result.stderr)
+        )
+    return json.loads(result.stdout.decode("utf-8"))
+
+
+def client_main(argv):
+    """--client mode: one socket operation as the calling Unix user."""
+    import socket as socket_module
+
+    operation = argv[0]
+    if operation == "request":
+        reply = socket_request(argv[1], json.loads(argv[2]))
+        print(json.dumps(reply))
+        return 0
+    if operation == "upload":
+        data = sys.stdin.buffer.read()
+        reply = socket_upload(argv[1], argv[2], argv[3], data)
+        print(json.dumps(reply))
+        return 0
+    if operation == "connect":
+        sock = socket_module.socket(socket_module.AF_UNIX,
+                                    socket_module.SOCK_STREAM)
+        sock.settimeout(10)
+        try:
+            sock.connect(argv[1])
+        finally:
+            sock.close()
+        print(json.dumps({"ok": True, "connected": True}))
+        return 0
+    print("unknown client operation: %s" % operation, file=sys.stderr)
+    return 2
+
+
+class LiveSocketTests(unittest.TestCase):
+    """Real systemd sockets, spoken to as uid 1002 / 33 / 1004."""
+
+    @classmethod
+    def setUpClass(cls):
+        for path in (
+            FILE_SOCKET, DJANGO_SOCKET, UPLOAD_SOCKET,
+            DJANGO_UPLOAD_SOCKET, EXTRACT_SOCKET, DJANGO_EXTRACT_SOCKET,
+            SHELL_GATEWAY_SOCKET, SHELL_LIST_SOCKET, SHELL_SOCKET,
+            SHELL_CREATE_SOCKET,
+        ):
+            if not os.path.exists(path):
+                raise unittest.SkipTest("socket missing: %s" % path)
+        # Fixtures (test ZIPs) are created as web2: the workers
+        # require web2-owned files.
+        rc, out, err = run_as(
+            "web2", ["python3", "-B", FIXTURES], timeout=60
+        )
+        if rc != 0:
+            raise AssertionError(
+                "fixture setup failed rc=%d out=%r err=%r" % (rc, out, err)
+            )
+
+    @classmethod
+    def tearDownClass(cls):
+        # Remove the socket-test scratch trees (web2-owned) and any
+        # lt-* trash items the socket tests left behind, then drop
+        # the empty parent scratch directories.
+        run_as(
+            "web2",
+            ["python3", "-B", "-c",
+             "import os, shutil\n"
+             "for p in (%r, %r):\n"
+             "    shutil.rmtree(p, ignore_errors=True)\n"
+             "for p in (%r, %r):\n"
+             "    try:\n"
+             "        os.rmdir(p)\n"
+             "    except OSError:\n"
+             "        pass\n"
+             % (WEB_SCRATCH + "/socket-tests",
+                DJANGO_SCRATCH + "/socket-tests",
+                WEB_SCRATCH, DJANGO_SCRATCH)],
+            timeout=60,
+        )
+        for root in (SITE_ROOT, DJANGO_ROOT):
+            run_as(
+                "web2",
+                ["python3", "-B", "-c",
+                 "import sys; sys.path.insert(0, '/opt/plazapanel');"
+                 "from site_trash import list_trash, purge_trash_files;"
+                 "ids=[i['id'] for i in list_trash(%r)['items'] "
+                 "if i['name'].startswith('lt-') and i['type']=='file'];"
+                 "purge_trash_files(%r, ids) if ids else None"
+                 % (root, root)],
+                timeout=60,
+            )
+
+    # -- file socket (site_socket.py at the site root) ----------
+
+    def test_file_socket_list_as_ispconfig(self):
+        reply = client_request("ispconfig", FILE_SOCKET, {
+            "operation": "list", "directory": "web",
+            "page": 1, "per_page": 25,
+        })
+        self.assertTrue(reply["ok"], reply)
+        names = [entry["name"] for entry in reply["entries"]]
+        self.assertIn("standard_index.html", names)
+
+    def test_django_socket_list_as_ispconfig(self):
+        reply = client_request("ispconfig", DJANGO_SOCKET, {
+            "operation": "list", "directory": "",
+            "page": 1, "per_page": 25,
+        })
+        self.assertTrue(reply["ok"], reply)
+        names = [entry["name"] for entry in reply["entries"]]
+        self.assertIn("index.html", names)
+
+    def test_file_socket_list_folders_as_ispconfig(self):
+        reply = client_request("ispconfig", FILE_SOCKET, {
+            "operation": "list_folders", "directory": "web", "page": 1,
+        })
+        self.assertTrue(reply["ok"], reply)
+        self.assertIn("uploads", reply["folders"])
+
+    def test_file_socket_rejects_malformed_requests(self):
+        cases = [
+            {"operation": "delete_everything", "directory": "web"},
+            {"operation": "list", "directory": "web", "page": 1,
+             "per_page": 25, "surprise": True},
+            {"operation": "list", "directory": "web",
+             "page": 1, "per_page": 30},
+        ]
+        for payload in cases:
+            reply = client_request("ispconfig", FILE_SOCKET, payload)
+            self.assertFalse(reply["ok"], payload)
+            self.assertEqual(reply["error"], "Request denied", payload)
+        # A traversal inside a list is refused by the listing worker,
+        # which answers with its own error text, passed through.
+        reply = client_request("ispconfig", FILE_SOCKET, {
+            "operation": "list", "directory": "../escape",
+            "page": 1, "per_page": 25,
+        })
+        self.assertFalse(reply["ok"])
+        self.assertEqual(reply["error"], "Invalid path component.")
+
+    # -- IPC authentication (blocker 1, live) -------------------
+
+    def test_ipc_rejects_www_data_on_file_socket(self):
+        # www-data is in the ispconfig group, so the 0660 socket
+        # mode alone would let it connect; SO_PEERCRED must refuse.
+        reply = client_request("www-data", FILE_SOCKET, {
+            "operation": "list", "directory": "web",
+            "page": 1, "per_page": 25,
+        })
+        self.assertFalse(reply["ok"])
+        self.assertEqual(reply["error"], "Unauthorized IPC client")
+
+    def test_ipc_rejects_site_user_on_file_socket(self):
+        # web2 is not in the ispconfig group, so the 0660 socket
+        # mode refuses the connection before any worker sees it.
+        rc, out, err = client_as(
+            "web2", "connect", FILE_SOCKET
+        )
+        self.assertNotEqual(rc, 0)
+        self.assertIn("PermissionError", err)
+
+    def test_ipc_rejects_www_data_on_upload_socket(self):
+        reply = client_upload(
+            "www-data", UPLOAD_SOCKET, SOCKET_DIR,
+            PREFIX + "denied.txt", b"denied\n",
+        )
+        self.assertFalse(reply["ok"])
+        self.assertEqual(reply["error"], "Unauthorized IPC client")
+
+    def test_ipc_rejects_www_data_on_extract_socket(self):
+        reply = client_json("www-data", "request", EXTRACT_SOCKET,
+                            json.dumps({
+                                "archive": PREFIX + "clean.zip",
+                                "destination": PREFIX + "denied",
+                                "directory": SOCKET_DIR,
+                            }))
+        self.assertFalse(reply["ok"])
+        self.assertEqual(reply["error"], "Unauthorized IPC client")
+
+    # -- upload socket (site_upload.py, blocker 3 live) ---------
+
+    def test_upload_txt_accepted_then_trashed_and_purged(self):
+        data = b"live socket upload\n"
+        reply = client_upload(
+            "ispconfig", UPLOAD_SOCKET, SOCKET_DIR,
+            PREFIX + "upload.txt", data,
+        )
+        self.assertTrue(reply["ok"], reply)
+        self.assertEqual(reply["size"], len(data))
+
+        downloaded = client_request("ispconfig", FILE_SOCKET, {
+            "operation": "download_file",
+            "directory": WEB_SOCKET_DIR,
+            "filename": PREFIX + "upload.txt",
+        })
+        self.assertTrue(downloaded["ok"], downloaded)
+        import base64
+        self.assertEqual(
+            base64.b64decode(downloaded["content"]), data
+        )
+
+        trashed = client_request("ispconfig", FILE_SOCKET, {
+            "operation": "trash_selected",
+            "directory": WEB_SOCKET_DIR,
+            "names": [PREFIX + "upload.txt"],
+        })
+        self.assertTrue(trashed["ok"], trashed)
+        listed = client_request("ispconfig", FILE_SOCKET, {
+            "operation": "trash_list", "directory": "",
+        })
+        mine = [
+            item for item in listed["items"]
+            if item["name"] == PREFIX + "upload.txt"
+        ]
+        self.assertEqual(len(mine), 1)
+        purged = client_request("ispconfig", FILE_SOCKET, {
+            "operation": "trash_purge_files",
+            "directory": "", "item_ids": [mine[0]["id"]],
+        })
+        self.assertTrue(purged["ok"], purged)
+        self.assertEqual(purged["deleted_count"], 1)
+
+    def test_upload_php_refused_and_no_file_created(self):
+        reply = client_upload(
+            "ispconfig", UPLOAD_SOCKET, SOCKET_DIR,
+            PREFIX + "evil.php", b"<?php echo 'x'; ?>\n",
+        )
+        self.assertFalse(reply["ok"], reply)
+        self.assertIn("Executable file type", reply["error"])
+        listed = client_request("ispconfig", FILE_SOCKET, {
+            "operation": "list", "directory": WEB_SOCKET_DIR,
+            "page": 1, "per_page": 25,
+        })
+        names = [entry["name"] for entry in listed["entries"]]
+        self.assertNotIn(PREFIX + "evil.php", names)
+
+    def test_upload_py_refused_in_web_accepted_in_django(self):
+        refused = client_upload(
+            "ispconfig", UPLOAD_SOCKET, SOCKET_DIR,
+            PREFIX + "script.py", b"print('web')\n",
+        )
+        self.assertFalse(refused["ok"], refused)
+        self.assertIn("Executable file type", refused["error"])
+
+        accepted = client_upload(
+            "ispconfig", DJANGO_UPLOAD_SOCKET, DJANGO_SOCKET_DIR,
+            PREFIX + "script.py", b"print('django')\n",
+        )
+        self.assertTrue(accepted["ok"], accepted)
+
+        # Clean up through the Django socket's own trash + purge.
+        trashed = client_request("ispconfig", DJANGO_SOCKET, {
+            "operation": "trash_selected",
+            "directory": DJANGO_SOCKET_DIR,
+            "names": [PREFIX + "script.py"],
+        })
+        self.assertTrue(trashed["ok"], trashed)
+        listed = client_request("ispconfig", DJANGO_SOCKET, {
+            "operation": "trash_list", "directory": "",
+        })
+        mine = [
+            item for item in listed["items"]
+            if item["name"] == PREFIX + "script.py"
+        ]
+        self.assertEqual(len(mine), 1)
+        purged = client_request("ispconfig", DJANGO_SOCKET, {
+            "operation": "trash_purge_files",
+            "directory": "", "item_ids": [mine[0]["id"]],
+        })
+        self.assertTrue(purged["ok"], purged)
+        self.assertEqual(purged["deleted_count"], 1)
+
+    def test_upload_duplicate_name_refused(self):
+        data = b"first\n"
+        first = client_upload(
+            "ispconfig", UPLOAD_SOCKET, SOCKET_DIR,
+            PREFIX + "dup.txt", data,
+        )
+        self.assertTrue(first["ok"], first)
+        second = client_upload(
+            "ispconfig", UPLOAD_SOCKET, SOCKET_DIR,
+            PREFIX + "dup.txt", b"second\n",
+        )
+        self.assertFalse(second["ok"])
+        self.assertIn("already exists", second["error"])
+        # Clean up through trash + purge.
+        client_request("ispconfig", FILE_SOCKET, {
+            "operation": "trash_selected",
+            "directory": WEB_SOCKET_DIR, "names": [PREFIX + "dup.txt"],
+        })
+        listed = client_request("ispconfig", FILE_SOCKET, {
+            "operation": "trash_list", "directory": "",
+        })
+        mine = [
+            item for item in listed["items"]
+            if item["name"] == PREFIX + "dup.txt"
+        ]
+        client_request("ispconfig", FILE_SOCKET, {
+            "operation": "trash_purge_files",
+            "directory": "", "item_ids": [mine[0]["id"]],
+        })
+
+    # -- extract sockets (site_extract_socket.py) ---------------
+
+    def _extract_and_verify(self, sock, file_sock, worker_dir,
+                            file_dir, root_dir):
+        """Extract lt-clean.zip through an extract socket and clean up.
+
+        worker_dir is relative to the extract socket's root (web/ or
+        django/); file_dir is the same tree relative to the file
+        socket's root (the site root, so web/... for the web tree).
+        """
+        reply = client_json("ispconfig", "request", sock, json.dumps({
+            "archive": PREFIX + "clean.zip",
+            "destination": PREFIX + "extracted",
+            "directory": worker_dir,
+        }))
+        self.assertTrue(reply["ok"], reply)
+        listed = client_request("ispconfig", file_sock, {
+            "operation": "list", "directory": file_dir,
+            "page": 1, "per_page": 25,
+        })
+        names = [entry["name"] for entry in listed["entries"]]
+        self.assertIn(PREFIX + "extracted", names)
+        inner = client_request("ispconfig", file_sock, {
+            "operation": "list",
+            "directory": file_dir + "/" + PREFIX + "extracted",
+            "page": 1, "per_page": 25,
+        })
+        self.assertTrue(inner["ok"], inner)
+        self.assertIn(
+            "hello.txt",
+            [entry["name"] for entry in inner["entries"]],
+        )
+        # Clean up: trash the extracted folder and the archive,
+        # then restore both (the archive is a shared fixture; the
+        # purge path is covered by the upload tests). Remove the
+        # restored folder from the filesystem.
+        client_request("ispconfig", file_sock, {
+            "operation": "trash_selected",
+            "directory": file_dir,
+            "names": [PREFIX + "extracted", PREFIX + "clean.zip"],
+        })
+        listed = client_request("ispconfig", file_sock, {
+            "operation": "trash_list", "directory": "",
+        })
+        by_name = {
+            item["name"]: item for item in listed["items"]
+        }
+        for name in (PREFIX + "clean.zip", PREFIX + "extracted"):
+            client_request("ispconfig", file_sock, {
+                "operation": "trash_restore",
+                "directory": "",
+                "item_id": by_name[name]["id"],
+            })
+        run_as(
+            "web2",
+            ["rm", "-rf", os.path.join(
+                root_dir, worker_dir, PREFIX + "extracted")],
+            timeout=60,
+        )
+
+    def test_extract_clean_zip_via_web_socket(self):
+        self._extract_and_verify(
+            EXTRACT_SOCKET, FILE_SOCKET, SOCKET_DIR, WEB_SOCKET_DIR,
+            WEB_ROOT,
+        )
+
+    def test_extract_clean_zip_via_django_socket(self):
+        self._extract_and_verify(
+            DJANGO_EXTRACT_SOCKET, DJANGO_SOCKET,
+            DJANGO_SOCKET_DIR, DJANGO_SOCKET_DIR, DJANGO_ROOT,
+        )
+
+    def test_extract_php_zip_refused(self):
+        reply = client_json("ispconfig", "request", EXTRACT_SOCKET,
+                            json.dumps({
+                                "archive": PREFIX + "php.zip",
+                                "destination": PREFIX + "php-out",
+                                "directory": SOCKET_DIR,
+                            }))
+        self.assertFalse(reply["ok"], reply)
+        self.assertIn("Executable files", reply["error"])
+        listed = client_request("ispconfig", FILE_SOCKET, {
+            "operation": "list", "directory": WEB_SOCKET_DIR,
+            "page": 1, "per_page": 25,
+        })
+        names = [entry["name"] for entry in listed["entries"]]
+        self.assertNotIn(PREFIX + "php-out", names)
+
+    def test_extract_existing_destination_refused(self):
+        first = client_json("ispconfig", "request", EXTRACT_SOCKET,
+                            json.dumps({
+                                "archive": PREFIX + "clean.zip",
+                                "destination": PREFIX + "extracted",
+                                "directory": SOCKET_DIR,
+                            }))
+        self.assertTrue(first["ok"], first)
+        second = client_json("ispconfig", "request", EXTRACT_SOCKET,
+                             json.dumps({
+                                 "archive": PREFIX + "clean.zip",
+                                 "destination": PREFIX + "extracted",
+                                 "directory": SOCKET_DIR,
+                             }))
+        self.assertFalse(second["ok"], second)
+        # Clean up the extracted folder through trash + restore + rm.
+        # The archive is restored, not purged: it is a shared fixture
+        # for the other extract tests.
+        client_request("ispconfig", FILE_SOCKET, {
+            "operation": "trash_selected",
+            "directory": WEB_SOCKET_DIR,
+            "names": [PREFIX + "extracted", PREFIX + "clean.zip"],
+        })
+        listed = client_request("ispconfig", FILE_SOCKET, {
+            "operation": "trash_list", "directory": "",
+        })
+        by_name = {
+            item["name"]: item for item in listed["items"]
+        }
+        for name in (PREFIX + "clean.zip", PREFIX + "extracted"):
+            client_request("ispconfig", FILE_SOCKET, {
+                "operation": "trash_restore",
+                "directory": "",
+                "item_id": by_name[name]["id"],
+            })
+        run_as(
+            "web2",
+            ["rm", "-rf", os.path.join(
+                WEB_ROOT, SOCKET_DIR, PREFIX + "extracted")],
+            timeout=60,
+        )
+
+    # -- PHP -> socket round trip -------------------------------
+
+    def test_php_transport_round_trip(self):
+        rc, out, err = run_as(
+            "ispconfig", ["php", PHP_TRANSPORT], timeout=60
+        )
+        self.assertEqual(rc, 0, "out=%r err=%r" % (out, err))
+        self.assertIn("PASS: PHP list over file socket", out)
+        self.assertIn("PASS: PHP list_folders over file socket", out)
+        self.assertIn("PASS: PHP list over Django socket", out)
+
+    # -- shell gateway and shell sockets ------------------------
+
+    def test_shell_gateway_list_as_ispconfig(self):
+        reply = client_request("ispconfig", SHELL_GATEWAY_SOCKET, {
+            "username": "chidiigwetestingssh",
+            "operation": "list",
+            "directory": "",
+            "page": 1, "per_page": 25,
+        })
+        self.assertTrue(reply["ok"], reply)
+        names = [entry["name"] for entry in reply["entries"]]
+        self.assertIn(PILOT_WORKSPACE, names)
+
+    def test_shell_gateway_rejects_www_data(self):
+        reply = client_request("www-data", SHELL_GATEWAY_SOCKET, {
+            "username": "chidiigwetestingssh",
+            "operation": "list",
+            "directory": "",
+            "page": 1, "per_page": 25,
+        })
+        self.assertFalse(reply["ok"])
+        self.assertEqual(reply["error"], "Unauthorized gateway client")
+
+    def test_shell_gateway_rejects_unknown_operation(self):
+        reply = client_request("ispconfig", SHELL_GATEWAY_SOCKET, {
+            "username": "chidiigwetestingssh",
+            "operation": "delete_everything",
+            "directory": "",
+        })
+        self.assertFalse(reply["ok"])
+        self.assertIn("Operation not enabled", reply["error"])
+
+    def test_shell_gateway_create_folder_in_pilot_workspace(self):
+        reply = client_request("ispconfig", SHELL_GATEWAY_SOCKET, {
+            "username": "chidiigwetestingssh",
+            "operation": "create_folder",
+            "directory": PILOT_WORKSPACE,
+            "name": PREFIX + "gateway-folder",
+        })
+        self.assertTrue(reply["ok"], reply)
+        listed = client_request("ispconfig", SHELL_GATEWAY_SOCKET, {
+            "username": "chidiigwetestingssh",
+            "operation": "list",
+            "directory": PILOT_WORKSPACE,
+            "page": 1, "per_page": 25,
+        })
+        self.assertIn(
+            PREFIX + "gateway-folder",
+            [entry["name"] for entry in listed["entries"]],
+        )
+        run_as(
+            "web2",
+            ["rmdir", os.path.join(
+                SITE_ROOT, "home/chidiigwetestingssh",
+                PILOT_WORKSPACE, PREFIX + "gateway-folder")],
+            timeout=60,
+        )
+
+    def test_shell_list_socket_as_ispconfig(self):
+        reply = client_request("ispconfig", SHELL_LIST_SOCKET, {
+            "operation": "list", "directory": "",
+            "page": 1, "per_page": 25,
+        })
+        self.assertTrue(reply["ok"], reply)
+        names = [entry["name"] for entry in reply["entries"]]
+        self.assertIn(PILOT_WORKSPACE, names)
+
+    def test_shell_list_socket_rejects_www_data(self):
+        reply = client_request("www-data", SHELL_LIST_SOCKET, {
+            "operation": "list", "directory": "",
+            "page": 1, "per_page": 25,
+        })
+        self.assertFalse(reply["ok"])
+        self.assertEqual(reply["error"], "Unauthorized IPC client")
+
+    def test_shell_socket_is_root_only_and_unreferenced(self):
+        # plazapanel-shell-2.sock is mode 0600 root:root, so the
+        # ISPConfig PHP user cannot connect at all -- and no PHP
+        # file references this socket (the Shell Browser uses the
+        # gateway, list, and create sockets). The socket is recorded
+        # here as it stands: root-only and unreferenced.
+        info = os.stat(SHELL_SOCKET)
+        self.assertEqual(oct(info.st_mode & 0o777), "0o600")
+        self.assertEqual(info.st_uid, 0)
+        self.assertEqual(info.st_gid, 0)
+        rc, out, err = client_as(
+            "ispconfig", "connect", SHELL_SOCKET
+        )
+        self.assertNotEqual(rc, 0)
+        self.assertIn("PermissionError", err)
+        # Root can still list through it.
+        reply = socket_request(SHELL_SOCKET, {
+            "operation": "list", "directory": "",
+            "page": 1, "per_page": 25,
+        })
+        self.assertTrue(reply["ok"], reply)
+
+    def test_shell_create_socket_as_ispconfig(self):
+        reply = client_request("ispconfig", SHELL_CREATE_SOCKET, {
+            "operation": "create_folder",
+            "name": PREFIX + "created-folder",
+        })
+        self.assertTrue(reply["ok"], reply)
+        run_as(
+            "web2",
+            ["rmdir", os.path.join(
+                SITE_ROOT, "home/chidiigwetestingssh",
+                PILOT_WORKSPACE, PREFIX + "created-folder")],
+            timeout=60,
+        )
+
+    # -- units ---------------------------------------------------
+
+    def test_web2_units_active(self):
+        units = [
+            "plazapanel-file-web2.service",
+            "plazapanel-file-web2.socket",
+            "plazapanel-django-web2.service",
+            "plazapanel-django-web2.socket",
+            "plazapanel-upload-web2.socket",
+            "plazapanel-django-upload-web2.socket",
+            "plazapanel-extract-web2.socket",
+            "plazapanel-django-extract-web2.socket",
+            "plazapanel-shell-gateway.socket",
+            "plazapanel-shell-list-2.socket",
+            "plazapanel-shell-2.socket",
+            "plazapanel-shell-create-2.socket",
+        ]
+        inactive = []
+        for unit in units:
+            result = subprocess.run(
+                ["systemctl", "is-active", "--quiet", unit],
+                timeout=15,
+            )
+            if result.returncode != 0:
+                inactive.append(unit)
+        self.assertEqual(inactive, [])
+
+
+if __name__ == "__main__":
+    if len(sys.argv) > 1 and sys.argv[1] == "--client":
+        sys.exit(client_main(sys.argv[2:]))
+    unittest.main(verbosity=2)

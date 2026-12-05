@@ -50,6 +50,40 @@ def check_workspace(path, user, group):
     return True
 
 
+def ensure_trash(workspace, user, group):
+    """Create the Django workspace trash directory when missing.
+
+    Mirrors provision_standard_sites.create_trash: the trash
+    directory must be 0700 and owned by the website user, or the
+    Django file socket's trash operations fail -- site_trash.open_trash
+    opens <workspace>/.plazapanel-trash unconditionally, and the
+    Django provisioner never created one. Never changes the ownership
+    of an existing directory.
+    """
+    trash = workspace / ".plazapanel-trash"
+    uid = pwd.getpwnam(user).pw_uid
+    gid = grp.getgrnam(group).gr_gid
+
+    try:
+        info = trash.lstat()
+    except FileNotFoundError:
+        os.mkdir(trash, 0o700)
+        os.chown(trash, uid, gid)
+        os.chmod(trash, 0o700)
+        return "CREATED"
+
+    if (
+        not stat.S_ISDIR(info.st_mode)
+        or info.st_uid != uid
+        or info.st_gid != gid
+        or stat.S_IMODE(info.st_mode) != 0o700
+        or trash.resolve(strict=True) != trash
+    ):
+        raise RuntimeError(f"Unsafe Django trash directory: {trash}")
+
+    return "EXISTING"
+
+
 def make_units(user, group, workspace):
     socket_name = f"plazapanel-django-{user}.socket"
     service_name = f"plazapanel-django-{user}.service"
@@ -141,6 +175,18 @@ def main():
         if not check_workspace(workspace, user, group):
             print(f"DISABLED: domain {key}, {user}")
             continue
+
+        # Trash lives per workspace: without it the Django file
+        # socket's trash operations fail (see ensure_trash).
+        if args.apply:
+            trash_state = ensure_trash(workspace, user, group)
+            print(f"TRASH-{trash_state}: domain {key}, {user}")
+        else:
+            trash = workspace / ".plazapanel-trash"
+            print(
+                f"TRASH-{'OK' if trash.is_dir() else 'MISSING'}:"
+                f" domain {key}, {user}"
+            )
 
         socket_name, service_name, socket_data, service_data = (
             make_units(user, group, workspace)
