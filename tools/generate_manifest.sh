@@ -176,7 +176,7 @@ echo "- One failed transient unit instance: plazapanel-extract-web1@0-4316-18614
 echo "- Shell gateway units are provisioned per pilot account, not by the reconcilers; a fresh install has no shell units."
 echo "- home/ under a site root is not reachable through the file manager (permissions decision open)."
 echo "- The reconcile timer does not remove units for deleted websites."
-echo "- Django Hosting menu gating uses hard-coded administrator user IDs 1 and 2."
+echo "- Django Hosting has no menu entry (one-tab model: File Manager only); its approval toggle lives on the unlinked Django Hosting page."
 echo ""
 echo "=== end manifest ==="
 } > "$OUT" 2>&1
