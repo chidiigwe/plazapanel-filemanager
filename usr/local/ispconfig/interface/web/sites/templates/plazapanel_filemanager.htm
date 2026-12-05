@@ -55,6 +55,76 @@
                     </div>
                 </tmpl_if>
 
+                <style>
+                    .pp-create-panel {
+                        margin: 12px 0;
+                        padding: 14px 16px;
+                        background: #f8fafc;
+                        border: 1px solid #e2e8f0;
+                        border-radius: 12px;
+                        box-sizing: border-box;
+                    }
+                    .pp-create-panel .pp-create-row {
+                        display: flex;
+                        flex-wrap: wrap;
+                        gap: 10px;
+                        align-items: center;
+                        margin-top: 8px;
+                    }
+                    .pp-create-panel .pp-create-name {
+                        flex: 1 1 220px;
+                        min-width: 160px;
+                        height: 38px;
+                    }
+                    .pp-create-panel label {
+                        font-weight: 600;
+                        margin: 0;
+                        white-space: nowrap;
+                    }
+                    .pp-create-panel .pp-create-status {
+                        margin-top: 8px;
+                        font-size: 13px;
+                        color: #b91c1c;
+                    }
+                    .pp-create-panel .pp-create-status:empty {
+                        display: none;
+                    }
+                    .pp-create-panel .pp-create-hint {
+                        margin: 8px 0 0;
+                        font-size: 12px;
+                    }
+                </style>
+                <div class="pp-create-panel">
+                    <strong>Create folder or file</strong>
+                    <span class="text-muted">in this folder</span>
+                    <div class="pp-create-row">
+                        <input type="text"
+                               class="form-control pp-create-name"
+                               placeholder="Name — e.g. new-folder or notes.txt"
+                               aria-label="New folder or file name">
+                        <label>
+                            <input type="radio" name="pp-create-kind"
+                                   value="folder" checked>
+                            Folder
+                        </label>
+                        <label>
+                            <input type="radio" name="pp-create-kind"
+                                   value="file">
+                            File
+                        </label>
+                        <button type="button"
+                                class="btn btn-primary btn-sm pp-create-submit">
+                            Create
+                        </button>
+                    </div>
+                    <div class="pp-create-status" role="status"></div>
+                    <p class="text-muted pp-create-hint">
+                        Files: .html .css .js .json .txt .md .py .xml
+                        .yaml .svg (and .htaccess).
+                        Folders: any valid name.
+                    </p>
+                </div>
+
                 <div class="pp-selection-toolbar"
                      style="margin:12px 0; display:flex; gap:12px; align-items:center;">
                     <strong class="pp-selected-count">0 selected</strong>
@@ -1739,6 +1809,129 @@
             }).always(function () {
                 button.prop('disabled', false).text('New Folder');
             });
+        });
+})(jQuery);
+</script>
+
+<script>
+(function ($) {
+    "use strict";
+
+    var extensions = /\.(?:html?|css|js|json|txt|md|py|xml|ya?ml|svg)$/i;
+
+    var blockedNames = {
+        ".env": true,
+        ".htpasswd": true,
+        "credentials.json": true,
+        "secrets.json": true,
+        "settings.py": true,
+        "wp-config.php": true
+    };
+
+    function validFolderName(name) {
+        return typeof name === "string" &&
+            name.length > 0 &&
+            name !== "." &&
+            name !== ".." &&
+            !/[\/\\\x00-\x1f\x7f]/.test(name) &&
+            new TextEncoder().encode(name).length <= 255;
+    }
+
+    function validFileName(name) {
+        if (typeof name !== "string" ||
+            !name ||
+            name === "." ||
+            name === ".." ||
+            /[\/\\\x00-\x1f\x7f]/.test(name) ||
+            new TextEncoder().encode(name).length > 255) {
+            return false;
+        }
+
+        var lower = name.toLowerCase();
+
+        if (blockedNames[lower]) return false;
+        if (lower === ".htaccess") return true;
+        if (name.charAt(0) === ".") return false;
+
+        return extensions.test(name);
+    }
+
+    $(document)
+        .off("click.ppCreatePanel", ".pp-create-submit")
+        .on("click.ppCreatePanel", ".pp-create-submit", function () {
+            var panel = $(this).closest(".pp-create-panel");
+            var status = panel.find(".pp-create-status");
+            var name = panel.find(".pp-create-name").val().trim();
+            var kind = panel.find("input[name='pp-create-kind']:checked")
+                .val() || "folder";
+            var button = $(this);
+
+            if (kind === "folder") {
+                if (!validFolderName(name)) {
+                    status.text("Enter a valid folder name.");
+                    return;
+                }
+            } else if (!validFileName(name)) {
+                status.text(
+                    "Enter a supported text filename, " +
+                    "for example notes.txt or styles.css."
+                );
+                return;
+            }
+
+            if (typeof window.plazapanelTrashPost !== "function") {
+                status.text(
+                    "File Manager request service is unavailable."
+                );
+                return;
+            }
+
+            button.prop("disabled", true).text("Creating...");
+            status.text("");
+
+            window.plazapanelTrashPost({
+                data: {
+                    pp_action: kind === "folder"
+                        ? "create_folder" : "create_file",
+                    name: name
+                }
+            }).done(function (result) {
+                if (!result || result.ok !== true) {
+                    status.text(
+                        result && result.error
+                            ? result.error
+                            : "Creation was not confirmed."
+                    );
+                    return;
+                }
+
+                var url = '{tmpl_var name="pp_zip_url"}';
+
+                if (typeof ISPConfig !== "undefined" &&
+                    typeof ISPConfig.loadContent === "function") {
+                    ISPConfig.loadContent(url);
+                } else {
+                    window.location.reload();
+                }
+            }).fail(function (xhr) {
+                status.text(
+                    xhr.responseJSON && xhr.responseJSON.error
+                        ? xhr.responseJSON.error
+                        : "Creation failed. HTTP " + xhr.status
+                );
+            }).always(function () {
+                button.prop("disabled", false).text("Create");
+            });
+        });
+
+    $(document)
+        .off("keydown.ppCreatePanel", ".pp-create-name")
+        .on("keydown.ppCreatePanel", ".pp-create-name", function (e) {
+            if (e.which === 13) {
+                e.preventDefault();
+                $(this).closest(".pp-create-panel")
+                    .find(".pp-create-submit").click();
+            }
         });
 })(jQuery);
 </script>
