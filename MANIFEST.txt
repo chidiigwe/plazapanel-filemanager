@@ -1,0 +1,412 @@
+PlazaPanel fork manifest
+generated: 2026-12-05 08:18:10 UTC
+host: hosting.websiteplaza.net
+ispconfig: 3.3.3p2
+supersedes: plazapanel-manifest-20261204.txt (theme v1 only, 330 lines)
+
+git record:
+  theme repo: /opt/plazapanel-theme-release
+  theme HEAD: ecc874dbef537e26d398252dc7b46f7db2142bd5
+  theme remote: git@github-plazapanel:chidiigwe/plazapanel-theme.git
+  theme status: 0 uncommitted change(s) in repo working tree
+  note: the repo working tree is clean at v2.2.3; the v2.2.4-v2.2.8 delta lives only in the deployed files below
+  file-manager repo: /opt/plazapanel-filemanager
+  file-manager HEAD: 50b1164db44e10c0f37d0f69e07f82fbe0ee4071
+  file-manager remote: none (local only, never pushed)
+
+columns: <bytes> <sha256> <origin> <shipped-in-release> <deployed-path>
+origin: NEW = PlazaPanel-new file; STOCK-MODIFIED = upstream file edited by PlazaPanel;
+        GENERATED = produced on the target by a provisioner/builder (recorded, not shipped).
+shipped: yes = in the file-manager release tarball; no = recorded only.
+
+=== 1. Theme (deployed) — origin NEW, shipped no (theme has its own repo) ===
+729 ae08b31e9dd15cc3d5239f3a5980d700af12a446696d639c2dd7c3ddced3caef NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/assets/favicon/android-chrome-192x192.png
+1673 44431aeacf79134c4cb2fcc2e4d554956e0391954e39e8fe2f83a96abcca7d55 NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/assets/favicon/android-chrome-512x512.png
+619 cdad37ca9816541c8797ffc0e679618e597c9eedeca54e00577881268ead1dd9 NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/assets/favicon/apple-touch-icon.png
+276 41e2143b26de055019712dad9cdcdab0cd859a10c23a5c135571653408435ba3 NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/assets/favicon/browserconfig.xml
+259 ebd913f6086b7d417073568642830dda52d31ad66f39f2a3c01de08a095deb36 NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/assets/favicon/favicon-16x16.png
+309 b6242f8081b73cf74916371c739cb0c0841442cd9c9c146eccc0b3176c36da05 NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/assets/favicon/favicon-32x32.png
+15086 09230b09c56d9896c2690bab5a042224abf35406617cb2259e0e1781dd4aba2f NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/assets/favicon/favicon.ico
+606 77e5c9ed707e93b3560e5509988bc46f24849a263d709610e3db3cacfa82fe0e NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/assets/favicon/mstile-150x150.png
+2659 46cdc0c51f37d900686f830761a84ab2a067f355bd0b23c83845a1fd9c20cd36 NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/assets/favicon/safari-pinned-tab.svg
+475 d26895e462e80851f76a81fb72752c70bf6a095d74ef2c0023cbe9857e2908a8 NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/assets/favicon/site.webmanifest
+20335 f495f34e4f177cf0115af995bbbfeb3fcabc88502876e76fc51a4ab439bc8431 NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/assets/fonts/glyphicons-halflings-regular.eot
+62926 5d234508037dc13a419ef6ce48f3fc73dbb477f1a162c052b872182b494e626e NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/assets/fonts/glyphicons-halflings-regular.svg
+41280 bd18efd3efd70fec8ad09611a20cdbf99440b2c1d40085c29be036f891d65358 NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/assets/fonts/glyphicons-halflings-regular.ttf
+23320 fc969dc1c6ff531abcf368089dcbaf5775133b0626ff56b52301a059fc0f9e1e NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/assets/fonts/glyphicons-halflings-regular.woff
+9752 3f737d2ebd928be42cf8ceff524eb777f0d00da5925af608e6145f0440b310f6 NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/assets/fonts/ispconfig.eot
+37161 fb480b29784023582b5d2d3bc2760e06b9337032ea9425eeb75c7067ef5a080b NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/assets/fonts/ispconfig.svg
+9580 423b37b999457913903df909ae9485ed42b0c3e0d43a6acd9c00efa0b0318b70 NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/assets/fonts/ispconfig.ttf
+9656 5df156bbb0dd3098f5f307eb879c98b3c1594fdae2d2f608c6d0531efbd74fad NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/assets/fonts/ispconfig.woff
+3208 508f0136e3a2fc20e1f6dedbf455a3f917b4c91001fb99ee4ba82d8d6903e769 NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/assets/images/ajax-loader.gif
+0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/assets/images/arrow.png
+88755 71ded362f9b2332c700deaf1107d1a40081702ab02c4cbfe8df809f131e800f4 NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/assets/images/flags_sprite.png
+2286 a6e8ffe047af168f073e8ccbdc376516a45ee1a8524c77197e84201a48e80287 NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/assets/images/logo.png
+1703 b9f5c6e9e5b213167451cf2bda0b56d1f9c0ea30a2d0d2cf22011e52d9e95a60 NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/assets/images/logo@2x.png
+0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/assets/images/plus.png
+36025 e71e2da01e651527fd4b86f8c3472c21d31564df619699a17714735d8929cfb3 NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/assets/javascripts/bootstrap-datetimepicker.min.js
+34653 484081bfe6c76d77610eb71a6e71206fe5304d62c037f058b403592192069306 NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/assets/javascripts/bootstrap.min.js
+29126 e2abdf0e0942383c76b60c66e056d5e26d8dc4108527d321edb19f446d1194e5 NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/assets/javascripts/ispconfig.js
+83615 f284353a7cc4d97f6fe20a5155131bd43587a0f1c98a56eeaf52cff72910f47d NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/assets/javascripts/jquery-2.1.0.min.js
+9093 8b6fbc0f77f1e48ee9ae116357fdc030c2d2f1b9d796f167c5dd2330da13f477 NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/assets/javascripts/modernizr.custom.js
+8909 d062df673e59ea998b54af6278b76c54264313fe50c7c6d7b1a56689ce47dc02 NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/assets/javascripts/modernizr.custom.min.js
+4971 0150509cc5e86cec005222d4d5bddcd2a1465ab705e96ef05e1559b4d3a9d1f5 NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/assets/javascripts/plazapanel-drawer.js
+50001 78a4ba1fb41ac37f982c17ef7136d9964e01b7b03900377021ac6a972fdf5f20 NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/assets/javascripts/plazapanel-hybrid.js
+1854 541ee825a5a3bf22ffd492c01ed06b8bbfe14112c5db633bfcd7d16a445dd979 NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/assets/javascripts/plazapanel-mobile.js
+2906 baee0930f78d48acb4f3cd1e056bad7ca0c36cf8518bee034053e0d7e18c8035 NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/assets/javascripts/plazapanel-navigation-polish.js
+939 25df79587c0d9c634818ee8972fef669d15870c69e5a9fc96208530e6493a9a9 NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/assets/javascripts/pushy.min.js
+1652 30b43a66d9ab3e66afde2012796bc3608c7bdc0d76b65da7c453cd26b0f8fa1a NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/assets/javascripts/responsive.js
+936 5cc0f9236122633d461f4bb69a8b1434ce2e5cfdeb5108f6a7f99b6b2ba71c0d NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/assets/javascripts/responsive.min.js
+11288 822b24e142d9363e49404fcb29d37d54df361b1391ad1c7dfffbb231405c5738 NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/bootstrap-datetimepicker.min.css
+85875 f643d6fe7e679f9de3e16311600c5ef5cd6b098f7a3a8828fcc29255d2b33e62 NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/bootstrap-icons.min.css
+114011 96b126417447a9c5d415f06e00e2e6372248c9857f5ff60b6477f8c6f55c449a NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/bootstrap.min.css
+31000 799aeb25cc0373fdee0e1b1db7ad6c2f6a0e058dfadaa3379689f583213190bd NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/font-awesome-4.7.0/css/font-awesome.min.css
+134808 444dd4366615ffc4a16d012b2fa90137065d3ccb410fa6fd5e4ddd7b5e4ffcd5 NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/font-awesome-4.7.0/fonts/FontAwesome.otf
+165742 7bfcab6db99d5cfbf1705ca0536ddc78585432cc5fa41bbd7ad0f009033b2979 NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/font-awesome-4.7.0/fonts/fontawesome-webfont.eot
+444379 ad6157926c1622ba4e1d03d478f1541368524bfc46f51e42fe0d945f7ef323e4 NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/font-awesome-4.7.0/fonts/fontawesome-webfont.svg
+165548 aa58f33f239a0fb02f5c7a6c45c043d7a9ac9a093335806694ecd6d4edc0d6a8 NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/font-awesome-4.7.0/fonts/fontawesome-webfont.ttf
+98024 ba0c59deb5450f5cb41b3f93609ee2d0d995415877ddfa223e8a8a7533474f07 NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/font-awesome-4.7.0/fonts/fontawesome-webfont.woff
+77160 2adefcbc041e7d18fcf2d417879dc5a09997aa64d675b7a3c4b6ce33da13f3fe NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/font-awesome-4.7.0/fonts/fontawesome-webfont.woff2
+1660 7132441844126a4ddba92a71a48086dd528c7d9b07e971139411ca83ff06bc1c NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/fonts.css
+1397 bfa81d8a9a960cf4216fbaf041b8b870f61e367b2953e4528f9941b442fd9763 NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/fonts.min.css
+176032 bb1de989b83970f6f4e54de1cd974c5cba55b73582da5e1b225a6d0edf029483 NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/fonts/bootstrap-icons.woff
+130396 476adf42b40325098fcfa8b36ab3e769186bb4f6ce6a249753e2e1a9c22bf99e NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/fonts/bootstrap-icons.woff2
+23080 f936fa4ad91161359d94e48fb11b2e9f93c3a4e6550fcf9edfa4a5d8d1b7015d NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/ispconfig.css
+5164 04a8e338fb411e0f128bef271b96693b260ddf027a162e9bb0250497e68b7636 NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/ispconfig.sass
+112 f5aeebda741be61665802435af4d66441fd63fde83fd6b828be0218eaaf6c18e NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/login.css
+44134 6edb3512f9cf56f12a318d8cb01612b28b366e6936a8774d4203572851ab3ef7 NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/plazapanel-bundle.css
+1552 1f52bb4b3996db8245122cbc93e99966cb2f250fed3ed27a0f0b417ebebda67f NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/plazapanel-compact-nav.css
+12832 39d0a9ccf6aeef0a30627aa254a7d46edd22e2b1c192516eeae0b1714c5cba99 NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/plazapanel-dashboard-cards.css
+2257 a098125045ec45ca6d2bd44f75560cc8f6fe577a4051a973a4f473db5daa0709 NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/plazapanel-dashboard.css
+5337 42d1b3fffadf8baefc48eb43e3c72b44468d695d2f3a491ffa0707d3da99e3e8 NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/plazapanel-drawer.css
+4677 75b9c711a234491c763a3dd20a1e7198eb1c06e5f621d889b8fb3b50539f18e8 NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/plazapanel-header.css
+13553 03f8ab4437a851612d8466ebbe65d1e5433d3b6edece5228d5b994e13b020773 NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/plazapanel-horizontal-nav.css
+72504 36d8bb047cec7f6b07727d356c12646c18619c248284f61e927b7f75d4b275f2 NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/plazapanel-hybrid.css
+7300 9583cc5cc1d4ac750684cf37e6f584eab3423c8b8a053f892ac804030303bda9 NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/plazapanel-login.css
+2595 7c5424d551dddc774e7d6acad42caa08d739c44606fed3884c0745e9148709a8 NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/plazapanel-management.css
+5111 e970e6cc38709f35c37bf6313a212ae4aa5f4e365849c576b8d4a8b2c91f2e5a NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/plazapanel-mobile-fix.css
+1502 9c844f377412d07493fee93cf461e3e61e28ff70538488dd78a0f64da2e4d798 NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/plazapanel-navigation-polish.css
+5123 e8b2758ebd46b986ced323eb1ba5d8f3a7ebe75b57ddf3387f274a318e97652f NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/plazapanel-overrides.css
+2434 886c50755004316d78ae2b54821955339299f655fab7722894d9d05079ad297a NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/plazapanel-polish.css
+3798 bd0f3f22fd45bd86e176c87a1949a984ab1326d4f40e68682f4b2fff4e762c83 NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/plazapanel-responsive.css
+7195 7354d331a234967711dc68e047beaaca622a0c505a13e3c17f8c264fca00f0b3 NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/plazapanel-shell.css
+5471 47f6f7538aa30afaef20b20108e1b10b68ee45cbd857f6a3515449d5d5e95965 NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/plazapanel-sidebar.css
+10072 ab6d18565fabb449575ce2e015c784069244b7141c665ae497e5d5c4078d622c NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/plazapanel.css
+2276 b859a878b1b8f3d2fd8810f75bef3f701db56c82fd31cea43bd46fb9b2b1fe95 NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/pushy.css
+1823 c3bbbd456856833a89b69afc295de59a1710887a805534655c2ff2b21bc322e6 NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/pushy.min.css
+1830 0ab3c7fb9b8b4da86f309c1be109932a5d686b2546c69129f7401eaf64baf85a NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/responsive.css
+1496 78ff0df58120f5c7e7eb43b20c54513d7e56329571fed92797f4f3379c66b64d NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/responsive.min.css
+1688 006fe382841ab8bc32966477fc5a86c595646a769bed5c7a58af98e347ddb51c NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/responsive.sass
+3281 e91f454835c51be1ceb5390d676dc9f69541ee108252fe36fad89af569f58300 NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/select2-bootstrap.css
+1849 f6ecff617ec2ba7f559e6f535cad9b70a3f91120737535dab4d4548a6c83576c NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/select2-spinner.gif
+18294 b4323ca30a264c64faecc1c8312a085ced5e3026e4c112b8704e5063ba70158a NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/select2.css
+613 d6b5d8d83dbc18fb8d77c8761d331cd9e5123c9684950bab0406e98a24ac5ae8 NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/select2.png
+845 6fe28d687dc0ed4d96016238c608ba1e7198c9c9accfa0b360b78018b9fb9bc2 NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/select2x2.png
+1448 763dcc20ccf92110a54804d50bf64ae6b4ac351c2cc7420f4ec105ed84a428d4 NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/themes/dark/colors.sass
+541 de8253c1bacee53d775761d33ddd2e98b16fced55b9da3b82ed4f09beb37ef7e NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/themes/dark/mixins.sass
+4222 f89e91e12d1630fad17c8a204c2c5ade1b5551324fe345de440109023f2a32b0 NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/themes/dark/theme.css
+3698 53b5838b0181ec52203b1eaa5d7c98041708b5afe5dfa30978b660700c1c7192 NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/themes/dark/theme.min.css
+3768 e83d5d64b41731afa0ab0fe0adeaef776d1b9a734663afe861854bfbb3e15494 NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/themes/dark/theme.sass
+1468 cc690cc1ebcf05a98f83ec131d03760c094609cf0e41d5763f028c6a5130d5f7 NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/themes/default/colors.sass
+541 1041c67083df6b9b4ea637e6f54e1d50726b67cb3a4aaf1cbd48128cd0dbd4b1 NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/themes/default/mixins.sass
+4316 77ed58f61a266a5d403915a2dcd198443e344f2cf081238461a9d8008c4911a1 NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/themes/default/theme.css
+3770 66afe11e6d128ea14f9fb99e7c68c7e06f711c7f30fc159d53a93e51bd4fbf07 NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/themes/default/theme.min.css
+3912 6f5906bdcd9490de3e1481f98cb9482f078ba6678efaaaeda7d5f3295f287e5c NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/themes/default/theme.sass
+8 559a6936147a07c567ae58697da64e66fbb78f8fdefeb44e78c7e55984f73fbd NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/ispconfig_version
+241 1e80b3c4b30d3a2b21625bb2a5e07534e037954d931c86b280a704825223a3ac NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/templates/error.tpl.htm
+188 6585310522a74d49c33315d2d1bb4288cb61966f7ceb0c5ea752885448d594dc NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/templates/form.tpl.htm
+36 2ecab3f38e886359e5ea0d69df10f0ea6638a2279a3c38738e308b5931286c1f NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/templates/listpage.tpl.htm
+11754 606d3aafc040e085e4b72702e5b246dd4502c9ddceca7399a97e389d5b403c09 NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/templates/main.tpl.htm
+10998 54be0c8df5b165b5f70cbd3259de270b72b167500d21ac3c936a100132b41308 NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/templates/main.tpl.htm.backup-1793857268
+10872 2ee4a8c8ee13ed7038ff089bec9c8a7721559eb527c88f12f33e6750a5c83092 NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/templates/main.tpl.htm.backup-20261105-051225
+4342 bba895f51d665a3a075f026c025fd70a7d286f39bfe65d6ea6d58d8b5277e11a NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/templates/main_login.tpl.htm
+1623 66ca18c5859deaa12801c73ee4b3c828802be2f7ce359c770cf42de3244acda1 NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/templates/module.tpl.htm
+1772 653117725d658fa87794ff73fc45f453d2ac9aabbcc64a888b1d2210c6d6f5df NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/templates/module_tree.tpl.htm
+1499 a73ffc61746d25a6b1a5e80dd40b7a3ad8aada8277e1b941057acd5c69b648eb NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/templates/sidenav.tpl.htm
+1364 6ec9482668517555c0f1479aa0c041ecf46e69038bca29e09b5a513abea56e08 NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/templates/tabbed_form.tpl.htm
+424 985bd1759b96af4cad30c3ea859bc8b166a4c18d8ea3675af435810f9e427aa0 NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/templates/topnav.tpl.htm
+theme deployed file count: 105
+
+=== 2. Theme templates + stock-modified login page ===
+6072 bf2a0193c0282d776e242acd1a88cfebdf65ce8aa7e550896defc52fede79bef NEW yes /usr/local/ispconfig/interface/web/sites/templates/plazapanel_django.htm
+104780 546685a20f23a82d2a8b9d98672db4f3bcadfab851477bc0a70cc028927dc253 NEW yes /usr/local/ispconfig/interface/web/sites/templates/plazapanel_filemanager.htm
+20153 a4e4005f87212abcfa351f1fd5b05e2cc8e2f510f25a4267a66122e9556097ea STOCK-MODIFIED no /usr/local/ispconfig/interface/web/login/index.php
+note: login/index.php differs from login/index.php.before-plazapanel (stock backup kept beside it)
+
+=== 3. File manager code (/opt/plazapanel) — origin NEW, shipped yes ===
+2408 c7818ad53c412b80de48e7ba754e9eb0f2e01e03b93366c25fddb2569c080b42 NEW yes /opt/plazapanel/activate_filemanager.py
+4121 e9e1c49c9f752f78390863b032699b87f473b10cba68166e7e76181b06663901 NEW yes /opt/plazapanel/build_registry.php
+3704 9666c65f6dc4e03750ee646ab213bad349f66777050a316f2eca017531aef1e1 NEW yes /opt/plazapanel/enable_django_site.py
+5115 5e8ef84eebbc4944ad2a3304c5c1d11bacc7859bdfc80a56b3844ddb6696c4ce NEW yes /opt/plazapanel/file_broker.py
+4166 16af9ae71fb04352e7453eedb1e6b6e896792e324e4201c0c542ca3c9d97b84b NEW yes /opt/plazapanel/file_worker.py
+3497 88e6e9d39d44e5aaa0b26e9638ad60108080abdd0e48d21ddcf72d06cf236065 NEW yes /opt/plazapanel/file_worker_shell.py
+2339 83dc820b64d0c01fa9bda458f695f564884c975a6c2b8eb837c950e227ed6fab NEW yes /opt/plazapanel/plazapanel_ipc_auth.py
+3790 7c3dfa6a089096240fa44506717f22606a739ec4f64e4aaba1e5505edb1a3084 NEW yes /opt/plazapanel/provision_django_extract_sockets.py
+3970 2e742fe39c909071140b34420a4d3edc992caf85d08f9a7774a046397c27e849 NEW yes /opt/plazapanel/provision_django_site.py
+5137 0039893a772feeed8f7060fc2b0cb4e1b27a8bdecceea508aebbb8d2d859af9a NEW yes /opt/plazapanel/provision_django_sockets.py
+4282 9962e7ea0a3a99cfd9098c45199b8cff66b8ba609eebc91df9045588b090f64b NEW yes /opt/plazapanel/provision_django_upload_sockets.py
+7644 176f90948f751a5709e3b280c8b905b87a78549abd26144e7f6cd7c4640c5de7 NEW yes /opt/plazapanel/provision_file_sockets.py
+7160 5cd629d2b54356c40a8036a252789608e47fbf47171e0cfd609398778e008812 NEW yes /opt/plazapanel/provision_standard_sites.py
+3695 449a8c63b295c286ddfb732c04dc0440bf15fea8d4fb5cf5888e0f44dd8ee054 NEW yes /opt/plazapanel/provision_web_extract_sockets.py
+5735 d82e2b4a8865984b19aa18ddebc8e9e007d37d3409e412eec79594b2c1b8ec7e NEW yes /opt/plazapanel/publish_listings.py
+4802 022bf42fc3176cd0053db6bece6241a5a6f71a36905ff291af8ee7dc65280bd9 NEW yes /opt/plazapanel/reconcile_django_services.py
+1393 3b76d330dcadbddef5fe73eadb6348c0326adf189849440a5aac370be9ea0fca NEW yes /opt/plazapanel/reconcile_websites.py
+10104 2e5f72470a8d4c730a43ab05d1b10fafce15e88e34fedeac0ca9dcbf9175e075 NEW yes /opt/plazapanel/safe_archives.py
+1686 8fcfab20df1fc10c607b14b9c7bd3bac669e27a3ba7c182d319cf9f6171266c9 NEW yes /opt/plazapanel/safe_downloads.py
+8834 f2695df98e811466bfd0165fdb25f540eb2bc841664e8f724b28b091c9d46810 NEW yes /opt/plazapanel/safe_extract.py
+10180 eeb34dc1bccf48852424579a867d8c6878c864dfecfb0148cb0a45d337b9486e NEW yes /opt/plazapanel/safe_mutations.py
+6059 a5fe38e7d674dac8599d0cc3afdb163929c8a11cbfbde72b280f27e393cac240 NEW yes /opt/plazapanel/selection_zip.py
+2084 c5de4cff41bbfc3c9c0476406afecadf8a54d4ed5d11dc433d25ab2de9e255c8 NEW yes /opt/plazapanel/shell_account_identity.py
+2496 cf60eed3d39aa1f102bdf8074509f5ed8c5e05185a8919647c22053cbf76a34f NEW yes /opt/plazapanel/shell_create_pilot.py
+8282 512142e20bbc6cb4c15a32b2f0124171601a1088a1aad8f609e6b31dd947b21f NEW yes /opt/plazapanel/shell_gateway.py
+4124 2fcb90c2a0ef72d2740dae254ecd86618b7655f185533655b3935e49c26c2c82 NEW yes /opt/plazapanel/shell_list_only.py
+1044 93c001068f75dee4aeb8d4546239a1190daeded6bf18202cc8e4d9714224fbe9 NEW yes /opt/plazapanel/shell_operation_worker.py
+825 ee78e6ccb7fedc5ac0b1d953290de40bee0b16c23c90cd9253f77cdc578af77d NEW yes /opt/plazapanel/site_create_file.py
+2246 3579f40ee113fe3bb06c102f5acdbba650ec6ab7be73293affc8ebfaf83d6732 NEW yes /opt/plazapanel/site_download.py
+7547 924b9b38da9f67504abd0ef1233e0a2398853aefb08fb491a709a68f02f9827a NEW yes /opt/plazapanel/site_edit.py
+4528 3a5e07192066afeab0c32179342787c93087da70af4f26353205a5b81e1530f5 NEW yes /opt/plazapanel/site_extract_socket.py
+12013 e3830243183917b729d3cce79dce18c0a6b04558c23c9485fe574bc3cf343c71 NEW yes /opt/plazapanel/site_extract_zip.py
+2558 3db8c0e5e4c93d71a797ed20e4f3a57882118d8f8b85f1d1da471a83669a9029 NEW yes /opt/plazapanel/site_mkdir.py
+4396 62d415c12e77c474ef853e0f8204939ebd07ba1d7956b018ef31363f57b9ffe3 NEW yes /opt/plazapanel/site_rename.py
+11434 0cf330f84450f591a2a3f816109d3dce59416f7f9eb02fc43b777b5ecd2ef7b6 NEW yes /opt/plazapanel/site_socket.py
+11525 fe86af8e1b1993e0f2af899c0c73758c73883eba7b64a14b0e40fbcf2c346953 NEW yes /opt/plazapanel/site_socket_shell.py
+8222 bda4d663dc4af5d4ca0a801df68b30b9f584a972e58e6c4aad746b3acaee46f2 NEW yes /opt/plazapanel/site_transfer.py
+11603 c7769cc09845b554b34872ed7c9d25a211e7b5cf94ecca865328a848a594e67e NEW yes /opt/plazapanel/site_trash.py
+10964 698cedb2f1ef96e7d580c77cfbc9589005c486f175f5f493d15e5f6c2d7f3fe0 NEW yes /opt/plazapanel/site_trash_shell.py
+6562 fe59759f5694a9fe3b3dbdc9622d46621aeb7e6bb096bf51abd0c429a1e4453c NEW yes /opt/plazapanel/site_upload.py
+1814 0cbe59b73f588c41a991d93f88d44a4aec8589a42ee7215cd7ef2b1847085cef NEW yes /opt/plazapanel/tests/check_client_isolation.php
+2229 d5fd0723c4d7160366480d71ee2f5e3a9e620ce537fd850107af706f487090c2 NEW yes /opt/plazapanel/tests/test_folder_zip.py
+1958 cae226886a85d68732bb476e41711a1a21819ab266a8df420064177ccb3ef6e6 NEW yes /opt/plazapanel/tests/test_safe_archives.py
+1547 468fb89cc06d03cae285aac0776463039b8027570cab9b0d15d42f59744d8340 NEW yes /opt/plazapanel/tests/test_safe_downloads.py
+3504 bf29a728feb119f0251bee29eacb7aa5ade91584c539d71cbd7fa5fa2e24db8a NEW yes /opt/plazapanel/tests/test_safe_extract.py
+3556 897c228e5e1fab30589ad59942407c7f25a3bd1df77c32f963e2390bf45bbf4f NEW yes /opt/plazapanel/tests/test_safe_mutations.py
+3246 fff26e762be39c986b8f86947567a7126f7a58cbe8b39181b8eb84de2ab6b22c NEW yes /opt/plazapanel/upload_policy.py
+live source file count: 47
+
+=== 4. Interface PHP + menu registration — origin NEW, shipped yes ===
+5917 3ddafcbeb3cf266efe9bd5001fb06d99b2568b99031986dac4509bb0eb876767 NEW yes /usr/local/ispconfig/interface/web/sites/plazapanel_django.php
+67854 1aef8cf3688cdc91e327a09df8c449fd21ce70d2c936a7e1624b171f20dfabb9 NEW yes /usr/local/ispconfig/interface/web/sites/plazapanel_filemanager.php
+2339 c0a553e4f6d82db5533ea510a92e0e71b2356502f1f6c395a5c5afcbcd1c858f NEW yes /usr/local/ispconfig/interface/web/sites/plazapanel_shell_accounts.inc.php
+0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 NEW yes /usr/local/ispconfig/interface/web/sites/plazapanel_shell_ajax.inc.php
+3048 9c543aabe0a5649cc124968496726708e4d26c7bc72a70248292af2eb3c6ef77 NEW yes /usr/local/ispconfig/interface/web/sites/plazapanel_shell_create.php
+2960 10561afb376544c6f349d99a29c02f626b7751297641701fbc4fa0a213a69314 NEW yes /usr/local/ispconfig/interface/web/sites/plazapanel_shell_files.php
+12515 09075957917fa47b5c9d06bc3c06d1396be43fe6f12d1efbce0d844b12abe4e2 NEW yes /usr/local/ispconfig/interface/web/sites/plazapanel_shell_listing.inc.php
+7368 55b3295ad4272a6c4336c68b7d524619d313885ee10eb431bf4743abaaf5cb4c NEW yes /usr/local/ispconfig/interface/web/sites/plazapanel_shell_manage.php
+2878 872150c77a92705bf9d24c29fc588db54646d7d70837ec3dff91dca75355e556 NEW yes /usr/local/ispconfig/interface/web/sites/lib/menu.d/plazapanel.menu.php
+note: stock module.conf.php has 0 plazapanel references (verified: byte-identical to upstream post-333p1)
+
+=== 5. systemd units (generated by provisioners) — origin GENERATED ===
+--- reconcile service + timer (static, shipped yes) ---
+227 78dbce6dfa81d223fe9262ff294e1dded2ae21d607b7881dea98a1eb49001625 GENERATED yes /etc/systemd/system/plazapanel-reconcile.service
+208 0a4e5ce7d13f9ea7d278e9e161a9d8fc4aaf673406c913df5d3e3ff5f445bc8b GENERATED yes /etc/systemd/system/plazapanel-reconcile.timer
+--- per-website units (generated, shipped no) ---
+243 c7ec514d5965ebf131190c715790809137a2d280b75af8481bd4db1a9b6b1351 GENERATED no /etc/systemd/system/plazapanel-django-extract-web1.socket
+507 b466b8b452c5c086c2dbd017b630378cc7c98810d094e97795a50122cf6547df GENERATED no /etc/systemd/system/plazapanel-django-extract-web1@.service
+243 7eb3d2eb8ba1ab6d3bc958fb0027ed8ed32728aa1a49cea26455c4604ef6aaac GENERATED no /etc/systemd/system/plazapanel-django-extract-web2.socket
+507 7b723db930c3658f4bb43bead547a707936c98c6b7dd9b3d07f9dbbd67ff5332 GENERATED no /etc/systemd/system/plazapanel-django-extract-web2@.service
+238 5a182002787cba297830a1b07387c99c7a17d88970f21e5d3adcdae63f2b95ad GENERATED no /etc/systemd/system/plazapanel-django-upload-web1.socket
+510 181f7ca2f49ef934f3bd3d9ef03d157298ae2b0630e92a87d018508fe9cc1031 GENERATED no /etc/systemd/system/plazapanel-django-upload-web1@.service
+238 f7aad512bbfdd5c621c35f118e5f3ffe6630e803395ddf3a5b0814f4f170edcd GENERATED no /etc/systemd/system/plazapanel-django-upload-web2.socket
+510 e2d735a545bf83f452abaf541989b786bf379356ea96b9d307957362d4a56c32 GENERATED no /etc/systemd/system/plazapanel-django-upload-web2@.service
+392 6d362af75f561dc82d21c16bcef818b939cfbe941f97927973cd6798688ee97a GENERATED no /etc/systemd/system/plazapanel-django-web1.service
+226 5eab20f76e6d0066863d23eb3bcc291e6f4cfb7435028a572968b93ffc77953e GENERATED no /etc/systemd/system/plazapanel-django-web1.socket
+392 c7f1e71c6ef8031ec812b06a53adc23d964c339bef75b9e7660f015f61799c15 GENERATED no /etc/systemd/system/plazapanel-django-web2.service
+226 126a16ffc410939768635771df006c5dafd830e22eb65dc1599620cdf11317b0 GENERATED no /etc/systemd/system/plazapanel-django-web2.socket
+237 4553c3186f465be18c7faa0f6a073c1ee523654d85e4fcb237f157ca6c55d218 GENERATED no /etc/systemd/system/plazapanel-extract-web1.socket
+502 85c4530491b1a9d62ef03bcdc595cfa95728aad69b44a33802c6df1876780326 GENERATED no /etc/systemd/system/plazapanel-extract-web1@.service
+237 b3ed065021482c741e7aec053bbd94e21e829fd1049b0e3cd89faedf6044000a GENERATED no /etc/systemd/system/plazapanel-extract-web2.socket
+502 bfc652f9a27beef45d4b0d32144df776899c853af1116d404ff4e4ed2ca8e1c7 GENERATED no /etc/systemd/system/plazapanel-extract-web2@.service
+237 a34e61b3924915cbe6b88a43c5aff54cafeb4a7e0446541b2836c3245e0ff72b GENERATED no /etc/systemd/system/plazapanel-extract-web3.socket
+502 d92f2b4e2437b5662f3d774ffa523e398a47e7d2b7cdb68fed8f552720ba1276 GENERATED no /etc/systemd/system/plazapanel-extract-web3@.service
+237 91e7ee13b19167afb126a0b00890d2971cb9d1d1e965731a4aaff98dc68356fd GENERATED no /etc/systemd/system/plazapanel-extract-web4.socket
+502 cb41020a79bdd1112de6edc0af38ac651f5a4fb4b350458785a54ab70e4440c0 GENERATED no /etc/systemd/system/plazapanel-extract-web4@.service
+237 82df85cafc01eb02a48cfa92dfb415c0d20321bafd11cc2e73c21fbf0b270163 GENERATED no /etc/systemd/system/plazapanel-extract-web5.socket
+502 33b06098d31660c3f26082bdaff957b859c4b073c2e1d00c49cd1787f110e551 GENERATED no /etc/systemd/system/plazapanel-extract-web5@.service
+336 1f47a3f28a245e817c006b8990c11d27621851bea27f59cebdf321d96bc9849e GENERATED no /etc/systemd/system/plazapanel-file-web1.service
+217 0a8681f555185b198d53f8cdcf74e77ba6e8ccfb2bf1b9e69cef3010edb055b5 GENERATED no /etc/systemd/system/plazapanel-file-web1.socket
+336 f50e6cfe6efa26c728f279e993cd696e71ee6afbf597b8119340ec0be3a6c7cc GENERATED no /etc/systemd/system/plazapanel-file-web2.service
+217 e6f7c4bfc8d803b9b8947a3ad80d2201dd73c778f7b563ed7fa563b0bbe56597 GENERATED no /etc/systemd/system/plazapanel-file-web2.socket
+381 fbb72cfe418ca259f8ad8306ec98db1378b76e5bce7661c1a7899bbf5ef0c323 GENERATED no /etc/systemd/system/plazapanel-file-web3.service
+217 2f7fb60dbf8b17c2363b13841197fe70f670ea5d7b3bb5eaead4c44826ea2262 GENERATED no /etc/systemd/system/plazapanel-file-web3.socket
+381 d734c94ec115c023b4211ed999f26e2e0ba38a70fa1cea2f7792ea7eef427990 GENERATED no /etc/systemd/system/plazapanel-file-web4.service
+217 346d7edb5c1783848d0908b0aabf10ba3357ae5d5abd680d8c0ee470e4dc8176 GENERATED no /etc/systemd/system/plazapanel-file-web4.socket
+381 9eabc09428af6570a42764fc4fdbe5ea3fa1092145876fd9da1a0e79e70f6c42 GENERATED no /etc/systemd/system/plazapanel-file-web5.service
+217 6b1bac1c3b405011e4577826376a2bd8c324925020ec37087c719c99bc80ada6 GENERATED no /etc/systemd/system/plazapanel-file-web5.socket
+461 e41cef06ca5d0bebcafcf3a82abe0f0fd9f246ade888bc8f76f559bf5b601c4d GENERATED no /etc/systemd/system/plazapanel-shell-2.service
+225 33ec095655f7410c6f115fe9b0c294afbeac9ba85cf10902e932e22ea1c07cf7 GENERATED no /etc/systemd/system/plazapanel-shell-2.socket
+482 338936643de9f8bad46ae41c50786be42a21d8f16f3d8c1a117bfc49499e7ac6 GENERATED no /etc/systemd/system/plazapanel-shell-create-2.service
+226 9fe9d176e6395d374e2994f11bd8b2645cd60ba17f91cc7aa1e29db128cf157b GENERATED no /etc/systemd/system/plazapanel-shell-create-2.socket
+353 b54850b8792cd58b7fa73e0191e7595867693da2efe9f3e343a0c217021df169 GENERATED no /etc/systemd/system/plazapanel-shell-gateway.service
+220 f1467a3fddfadf9e72e78ddfe63f37494704cfb8876d415f8d434a9c7fab88fc GENERATED no /etc/systemd/system/plazapanel-shell-gateway.socket
+389 f022cc9ee2f26c4771ccf80b4764970724e7f31ab961867c89ac216dcddaa5b4 GENERATED no /etc/systemd/system/plazapanel-shell-list-2.service
+232 220e9985db7f33fb5a188902e2e2c5b334b6e0bc162aa79b3a50a1dd8b55fd4c GENERATED no /etc/systemd/system/plazapanel-shell-list-2.socket
+232 481be4dcd2f66382c810a31cecea07d8e4584498a93adc373cc0dcdc1430be8d GENERATED no /etc/systemd/system/plazapanel-upload-web1.socket
+490 c772936c1071c46dc2dd038a8f116c8b9e75b3676a6858415adba7e23d8da997 GENERATED no /etc/systemd/system/plazapanel-upload-web1@.service
+205 36d88f6e239ca0aac66481ab28e9e30af81b256e567e4f6a3e44042381c7af98 GENERATED no /etc/systemd/system/plazapanel-upload-web2.socket
+424 a3c6cdfd2acd606bfdef366ceb9e2af1a8295883c69882b28762ab1b690ee7c2 GENERATED no /etc/systemd/system/plazapanel-upload-web2@.service
+232 49a07b30c3fb668f3e3b1cfffc1d72a784f9620d46a4a167c5977ece06145253 GENERATED no /etc/systemd/system/plazapanel-upload-web3.socket
+490 063e638a9ada023dd9ee3cb3888e928c423a52399537540fb2b89fb829660f4c GENERATED no /etc/systemd/system/plazapanel-upload-web3@.service
+232 de75b5560c73ed9575c7e6d4d99758013e0c34ce77af7bb6c4fc74315c9bd9b5 GENERATED no /etc/systemd/system/plazapanel-upload-web4.socket
+490 9af329a74c10e73f1f3d8bdbc6c0420e3d64c160fe506f86ce4a5980fb93454f GENERATED no /etc/systemd/system/plazapanel-upload-web4@.service
+232 cd04729ac94727e8aae5603f85a932cbaa5e291a14d29f0b496dbd4dc696d2dc GENERATED no /etc/systemd/system/plazapanel-upload-web5.socket
+490 99c38837ac277cadfaa6a4f9edd5056f98376d6f83cadbae9a7d2f244ec9889c GENERATED no /etc/systemd/system/plazapanel-upload-web5@.service
+socket count: 25
+service count: 26
+--- drop-in files (generated, shipped no) ---
+71 3f884017fb312ae570350431a57c306bf9331a45ff59cea13df91f47c514eb71 GENERATED no /etc/systemd/system/plazapanel-django-web1.service.d/trash.conf
+71 e983aff046d6ddef2c893166e89a813347106c24587c95878d3540df16f1f96a GENERATED no /etc/systemd/system/plazapanel-django-web2.service.d/trash.conf
+55 3e8da9e094cd36d7cd3f39863c9f4904fb6c65044e776757429e1fb678c04c1f GENERATED no /etc/systemd/system/plazapanel-file-web1.service.d/website-write.conf
+55 e4904a82a40559a12c1149e03566f29ee9be559522d39e017e61893563297dbc GENERATED no /etc/systemd/system/plazapanel-file-web2.service.d/website-write.conf
+55 ec84fad42f39edce71d193297272e262969483eb9d1472fa095c0f0c6096d3b4 GENERATED no /etc/systemd/system/plazapanel-file-web3.service.d/website-write.conf
+55 89a6d9c51ad31744b11668107d6c2e31b3e30f660a90d495d70de970852a2ce9 GENERATED no /etc/systemd/system/plazapanel-file-web4.service.d/website-write.conf
+55 9e0496ae42fabf98516876e7f10ce61e211b60731ca4aae1ad9f05145d7235a7 GENERATED no /etc/systemd/system/plazapanel-file-web5.service.d/website-write.conf
+140 4cfca01abd8d6150058c73565f4549b6391a512c5d076960aa251896a04c67ba GENERATED no /etc/systemd/system/plazapanel-shell-2.service.d/ssh-backend.conf
+52 ddc120f9de67143c1a6c9516bdf6c54d98fe64d214075b789397142c74f92aec GENERATED no /etc/systemd/system/plazapanel-shell-gateway.service.d/10-capabilities.conf
+80 ba691150299af242c228f1d00d5c2dbd0910926765914e521dddc04847f0bf7c GENERATED no /etc/systemd/system/plazapanel-shell-gateway.service.d/20-pilot-write-path.conf
+42 b3c81fbbdc6e9ede8d35e847f322c5dbf030f6fcd32510db2919542ac1739832 GENERATED no /etc/systemd/system/plazapanel-shell-gateway.service.d/30-systemwide-paths.conf
+63 54977af726d0f8b64e4a0244ed65c90ca4a857ce2cd2b383263607557e3479c0 GENERATED no /etc/systemd/system/plazapanel-shell-gateway.socket.d/10-ispconfig.conf
+31 0a7ff127ca9aa2b0a415ed875a8a52a6adcc5592615c90252f3d4e5a00e24954 GENERATED no /etc/systemd/system/plazapanel-upload-web2@.service.d/upload-timeout.conf
+
+=== 6. Registry (generated, not shipped) ===
+1478 14f4de568027e797b67b5644b6b47970793e331342f723c7eef6848e06257d86 GENERATED no /etc/plazapanel/website-registry.json
+note: the registry is rebuilt on each target by build_registry.php from that target's own dbispconfig
+
+=== 7. Database migration ===
+575 8147dd5abcbf2513a2d97d82d774fc486dbf5ffbf56e9bf5741cfdc2ae93682e NEW yes /opt/plazapanel-filemanager/sql/001_django_hosting.sql
+381 1d10c87afa42a89a07d9c81a077422a1c8cae2a18199b9c46f6e64f7f1cca48a NEW yes /opt/plazapanel-filemanager/sql/001_django_hosting.down.sql
+live column:
+plazapanel_django_enabled	enum('n','y')	NO	'n'
+
+=== 8. Theme delta: deployed files vs theme repo HEAD (v2.2.3) ===
+SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/favicon/android-chrome-192x192.png
+SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/favicon/android-chrome-512x512.png
+SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/favicon/apple-touch-icon.png
+SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/favicon/browserconfig.xml
+SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/favicon/favicon-16x16.png
+SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/favicon/favicon-32x32.png
+SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/favicon/favicon.ico
+SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/favicon/mstile-150x150.png
+SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/favicon/safari-pinned-tab.svg
+SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/favicon/site.webmanifest
+SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/fonts/glyphicons-halflings-regular.eot
+SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/fonts/glyphicons-halflings-regular.svg
+SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/fonts/glyphicons-halflings-regular.ttf
+SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/fonts/glyphicons-halflings-regular.woff
+SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/fonts/ispconfig.eot
+SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/fonts/ispconfig.svg
+SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/fonts/ispconfig.ttf
+SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/fonts/ispconfig.woff
+SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/images/ajax-loader.gif
+SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/images/arrow.png
+SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/images/flags_sprite.png
+SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/images/logo.png
+SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/images/logo@2x.png
+SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/images/plus.png
+SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/javascripts/bootstrap-datetimepicker.min.js
+SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/javascripts/bootstrap.min.js
+SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/javascripts/ispconfig.js
+SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/javascripts/jquery-2.1.0.min.js
+SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/javascripts/modernizr.custom.js
+SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/javascripts/modernizr.custom.min.js
+SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/javascripts/plazapanel-drawer.js
+DIFFERS (uncommitted v2.2.4-v2.2.8 delta) /usr/local/ispconfig/interface/web/themes/plazapanel/assets/javascripts/plazapanel-hybrid.js
+SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/javascripts/plazapanel-mobile.js
+SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/javascripts/plazapanel-navigation-polish.js
+SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/javascripts/pushy.min.js
+SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/javascripts/responsive.js
+SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/javascripts/responsive.min.js
+SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/bootstrap-datetimepicker.min.css
+SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/bootstrap-icons.min.css
+SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/bootstrap.min.css
+SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/font-awesome-4.7.0/css/font-awesome.min.css
+SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/font-awesome-4.7.0/fonts/FontAwesome.otf
+SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/font-awesome-4.7.0/fonts/fontawesome-webfont.eot
+SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/font-awesome-4.7.0/fonts/fontawesome-webfont.svg
+SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/font-awesome-4.7.0/fonts/fontawesome-webfont.ttf
+SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/font-awesome-4.7.0/fonts/fontawesome-webfont.woff
+SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/font-awesome-4.7.0/fonts/fontawesome-webfont.woff2
+SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/fonts.css
+SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/fonts.min.css
+SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/fonts/bootstrap-icons.woff
+SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/fonts/bootstrap-icons.woff2
+SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/ispconfig.css
+SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/ispconfig.sass
+SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/login.css
+SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/plazapanel-bundle.css
+SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/plazapanel-compact-nav.css
+SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/plazapanel-dashboard-cards.css
+SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/plazapanel-dashboard.css
+SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/plazapanel-drawer.css
+SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/plazapanel-header.css
+SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/plazapanel-horizontal-nav.css
+DIFFERS (uncommitted v2.2.4-v2.2.8 delta) /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/plazapanel-hybrid.css
+SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/plazapanel-login.css
+SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/plazapanel-management.css
+SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/plazapanel-mobile-fix.css
+SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/plazapanel-navigation-polish.css
+SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/plazapanel-overrides.css
+SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/plazapanel-polish.css
+SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/plazapanel-responsive.css
+SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/plazapanel-shell.css
+SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/plazapanel-sidebar.css
+SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/plazapanel.css
+SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/pushy.css
+SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/pushy.min.css
+SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/responsive.css
+SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/responsive.min.css
+SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/responsive.sass
+SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/select2-bootstrap.css
+SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/select2-spinner.gif
+SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/select2.css
+SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/select2.png
+SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/select2x2.png
+SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/themes/dark/colors.sass
+SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/themes/dark/mixins.sass
+SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/themes/dark/theme.css
+SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/themes/dark/theme.min.css
+SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/themes/dark/theme.sass
+SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/themes/default/colors.sass
+SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/themes/default/mixins.sass
+SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/themes/default/theme.css
+SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/themes/default/theme.min.css
+SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/themes/default/theme.sass
+SAME /usr/local/ispconfig/interface/web/themes/plazapanel/ispconfig_version
+SAME /usr/local/ispconfig/interface/web/themes/plazapanel/templates/error.tpl.htm
+SAME /usr/local/ispconfig/interface/web/themes/plazapanel/templates/form.tpl.htm
+SAME /usr/local/ispconfig/interface/web/themes/plazapanel/templates/listpage.tpl.htm
+DIFFERS (uncommitted v2.2.4-v2.2.8 delta) /usr/local/ispconfig/interface/web/themes/plazapanel/templates/main.tpl.htm
+NOT-IN-REPO /usr/local/ispconfig/interface/web/themes/plazapanel/templates/main.tpl.htm.backup-1793857268
+NOT-IN-REPO /usr/local/ispconfig/interface/web/themes/plazapanel/templates/main.tpl.htm.backup-20261105-051225
+SAME /usr/local/ispconfig/interface/web/themes/plazapanel/templates/main_login.tpl.htm
+SAME /usr/local/ispconfig/interface/web/themes/plazapanel/templates/module.tpl.htm
+SAME /usr/local/ispconfig/interface/web/themes/plazapanel/templates/module_tree.tpl.htm
+SAME /usr/local/ispconfig/interface/web/themes/plazapanel/templates/sidenav.tpl.htm
+SAME /usr/local/ispconfig/interface/web/themes/plazapanel/templates/tabbed_form.tpl.htm
+SAME /usr/local/ispconfig/interface/web/themes/plazapanel/templates/topnav.tpl.htm
+--- files in repo HEAD but not deployed ---
+--- repo files that are not theme payload (not deployed by design) ---
+.gitignore
+README.md
+install.sh
+uninstall.sh
+
+=== 9. Excluded from the fork record (stale, kept for history only) ===
+--- stale tarballs in /root (superseded by this repo + release tarballs) ---
+6378 4455baa81197cb00e86fd23d8e061dfb8930adfca4c04f2ca7b493e793223aa2 EXCLUDED no /root/plazapanel-backend-integration.tar.gz
+29831 20755a90151e8f7a964f5f2e86274e3dcd13a9002264235ea8cf67e87c55223c EXCLUDED no /root/plazapanel-filemanager-integration.tar.gz
+--- counts of excluded scratch files (not in git, not in the release) ---
+__pycache__ files: 32
+.before-*/.backup-* files in /opt/plazapanel: 11
+.before-* files beside interface PHP: 15
+.before-service-fix unit files: 12
+main.tpl.htm backup files in theme: 2
+
+=== 10. Unaccounted-for / known gaps ===
+- plazapanel_shell_ajax.inc.php is 0 bytes (empty include shipped as-is; see inventory).
+- One failed transient unit instance: plazapanel-extract-web1@0-4316-186141-0.service (BrokenPipeError, client disconnect mid-reply; not a persistent service).
+- Shell gateway units are provisioned per pilot account, not by the reconcilers; a fresh install has no shell units.
+- home/ under a site root is not reachable through the file manager (permissions decision open).
+- The reconcile timer does not remove units for deleted websites.
+- Django Hosting menu gating uses hard-coded administrator user IDs 1 and 2.
+
+=== end manifest ===
