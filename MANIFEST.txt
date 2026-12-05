@@ -1,5 +1,5 @@
 PlazaPanel fork manifest
-generated: 2026-12-05 08:18:10 UTC
+generated: 2026-12-05 08:32:40 UTC
 host: hosting.websiteplaza.net
 ispconfig: 3.3.3p2
 supersedes: plazapanel-manifest-20261204.txt (theme v1 only, 330 lines)
@@ -11,7 +11,7 @@ git record:
   theme status: 0 uncommitted change(s) in repo working tree
   note: the repo working tree is clean at v2.2.3; the v2.2.4-v2.2.8 delta lives only in the deployed files below
   file-manager repo: /opt/plazapanel-filemanager
-  file-manager HEAD: 50b1164db44e10c0f37d0f69e07f82fbe0ee4071
+  file-manager HEAD: 989dff528806c69ee6217b9e96d65d77b6b1f994
   file-manager remote: none (local only, never pushed)
 
 columns: <bytes> <sha256> <origin> <shipped-in-release> <deployed-path>
@@ -268,7 +268,7 @@ service count: 26
 31 0a7ff127ca9aa2b0a415ed875a8a52a6adcc5592615c90252f3d4e5a00e24954 GENERATED no /etc/systemd/system/plazapanel-upload-web2@.service.d/upload-timeout.conf
 
 === 6. Registry (generated, not shipped) ===
-1478 14f4de568027e797b67b5644b6b47970793e331342f723c7eef6848e06257d86 GENERATED no /etc/plazapanel/website-registry.json
+1478 d8a3324c07d6d78741a67cd09376c2b8c158cc326ebf95ff3c2b9608a665fb00 GENERATED no /etc/plazapanel/website-registry.json
 note: the registry is rebuilt on each target by build_registry.php from that target's own dbispconfig
 
 === 7. Database migration ===
@@ -395,7 +395,7 @@ uninstall.sh
 6378 4455baa81197cb00e86fd23d8e061dfb8930adfca4c04f2ca7b493e793223aa2 EXCLUDED no /root/plazapanel-backend-integration.tar.gz
 29831 20755a90151e8f7a964f5f2e86274e3dcd13a9002264235ea8cf67e87c55223c EXCLUDED no /root/plazapanel-filemanager-integration.tar.gz
 --- counts of excluded scratch files (not in git, not in the release) ---
-__pycache__ files: 32
+__pycache__ files: 40
 .before-*/.backup-* files in /opt/plazapanel: 11
 .before-* files beside interface PHP: 15
 .before-service-fix unit files: 12
