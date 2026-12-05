@@ -1,0 +1,15 @@
+[Unit]
+Description=PlazaPanel read-only File Manager - web2
+
+[Service]
+Type=simple
+User=web2
+Group=client1
+ExecStart=/usr/bin/python3 /opt/plazapanel/site_socket.py /var/www/clients/client1/web2
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+RestrictAddressFamilies=AF_UNIX
+CapabilityBoundingSet=
+UMask=0077

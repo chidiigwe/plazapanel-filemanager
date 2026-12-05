@@ -1,0 +1,15 @@
+[Unit]
+Description=PlazaPanel SSH Account 2 read-only listing worker
+
+[Service]
+Type=simple
+User=chidiigwetestingssh
+Group=client1
+ExecStart=/usr/bin/python3 /opt/plazapanel/shell_list_only.py /var/www/clients/client1/web2/home/chidiigwetestingssh
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+RestrictAddressFamilies=AF_UNIX
+CapabilityBoundingSet=
+UMask=0077

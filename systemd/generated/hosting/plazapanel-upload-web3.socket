@@ -1,0 +1,13 @@
+[Unit]
+Description=PlazaPanel website upload socket - web3
+
+[Socket]
+ListenStream=/run/plazapanel-upload-web3.sock
+SocketUser=root
+SocketGroup=ispconfig
+SocketMode=0660
+Accept=yes
+RemoveOnStop=yes
+
+[Install]
+WantedBy=sockets.target

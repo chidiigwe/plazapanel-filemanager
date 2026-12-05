@@ -1,0 +1,13 @@
+[Unit]
+Description=PlazaPanel website extraction socket - web2
+
+[Socket]
+ListenStream=/run/plazapanel-extract-web2.sock
+SocketUser=root
+SocketGroup=ispconfig
+SocketMode=0660
+Accept=yes
+RemoveOnStop=yes
+
+[Install]
+WantedBy=sockets.target

@@ -1,0 +1,21 @@
+[Unit]
+Description=PlazaPanel website upload - web1
+
+[Service]
+Type=simple
+User=web1
+Group=client1
+ExecStart=/usr/bin/python3 -B /opt/plazapanel/site_upload.py /var/www/clients/client1/web1/web
+StandardInput=socket
+StandardOutput=inherit
+StandardError=journal
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/www/clients/client1/web1/web
+RestrictAddressFamilies=AF_UNIX
+CapabilityBoundingSet=
+UMask=0077
+TimeoutStartSec=1000
+RuntimeMaxSec=1000

@@ -1,0 +1,12 @@
+[Unit]
+Description=PlazaPanel SSH Account 2 read-only listing socket
+
+[Socket]
+ListenStream=/run/plazapanel-shell-list-2.sock
+SocketUser=root
+SocketGroup=ispconfig
+SocketMode=0660
+RemoveOnStop=yes
+
+[Install]
+WantedBy=sockets.target

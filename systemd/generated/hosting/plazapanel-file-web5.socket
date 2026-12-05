@@ -1,0 +1,12 @@
+[Unit]
+Description=PlazaPanel File Manager socket - web5
+
+[Socket]
+ListenStream=/run/plazapanel-file-web5.sock
+SocketUser=root
+SocketGroup=ispconfig
+SocketMode=0660
+RemoveOnStop=yes
+
+[Install]
+WantedBy=sockets.target

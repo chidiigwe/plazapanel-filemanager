@@ -1,0 +1,12 @@
+[Unit]
+Description=PlazaPanel SSH File Manager socket - shell account 2
+
+[Socket]
+ListenStream=/run/plazapanel-shell-2.sock
+SocketUser=root
+SocketGroup=root
+SocketMode=0600
+RemoveOnStop=yes
+
+[Install]
+WantedBy=sockets.target

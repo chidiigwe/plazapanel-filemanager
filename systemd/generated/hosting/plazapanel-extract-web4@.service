@@ -1,0 +1,21 @@
+[Unit]
+Description=PlazaPanel website extraction - web4
+
+[Service]
+Type=simple
+User=web4
+Group=client3
+ExecStart=/usr/bin/python3 -B /opt/plazapanel/site_extract_socket.py /var/www/clients/client3/web4/web
+StandardInput=socket
+StandardOutput=inherit
+StandardError=journal
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/www/clients/client3/web4/web
+RestrictAddressFamilies=AF_UNIX
+CapabilityBoundingSet=
+UMask=0077
+TimeoutStartSec=1000
+RuntimeMaxSec=1000

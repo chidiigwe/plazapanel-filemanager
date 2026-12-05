@@ -1,0 +1,12 @@
+[Unit]
+Description=PlazaPanel system-wide SSH gateway socket
+
+[Socket]
+ListenStream=/run/plazapanel-shell-gateway.sock
+SocketUser=root
+SocketGroup=root
+SocketMode=0600
+RemoveOnStop=yes
+
+[Install]
+WantedBy=sockets.target

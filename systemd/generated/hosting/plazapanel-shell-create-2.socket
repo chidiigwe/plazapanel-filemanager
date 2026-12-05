@@ -1,0 +1,12 @@
+[Unit]
+Description=PlazaPanel SSH pilot create-folder socket
+
+[Socket]
+ListenStream=/run/plazapanel-shell-create-2.sock
+SocketUser=root
+SocketGroup=ispconfig
+SocketMode=0660
+RemoveOnStop=yes
+
+[Install]
+WantedBy=sockets.target

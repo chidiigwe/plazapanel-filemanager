@@ -1,0 +1,12 @@
+[Unit]
+Description=Automatic PlazaPanel Website Provisioning
+
+[Timer]
+OnBootSec=2min
+OnUnitInactiveSec=1min
+AccuracySec=10s
+Persistent=true
+Unit=plazapanel-reconcile.service
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,3342 @@
+<div class="page-header">
+    <h1>File Manager</h1>
+    <p class="text-muted">
+        Manage files belonging to your authorized websites.
+    </p>
+</div>
+
+<tmpl_if name="show_selected_site">
+
+    <div class="panel panel-default">
+        <div class="panel-heading">
+            <h3 class="panel-title">
+                {tmpl_var name="selected_site_name"}
+            </h3>
+        </div>
+
+        <div class="panel-body">
+            <p>
+                Website selected successfully.
+            </p>
+
+
+            <tmpl_if name="listing_available">
+
+                <tmpl_if name="plazapanel_at_home">
+                    <h4>Website Home</h4>
+                    <p class="text-muted">
+                        Select a folder to browse website files.
+                    </p>
+                <tmpl_else>
+                    <h4>
+                        <a href="#"
+                           data-load-content="{tmpl_var name='plazapanel_home_url'}">
+                            Website Home
+                        </a>
+                        / {tmpl_var name="plazapanel_location"}
+                    </h4>
+                    <p>
+                        <a href="#"
+                           data-load-content="{tmpl_var name='plazapanel_parent_url'}">
+                            &larr; Up One Level
+                        </a>
+                    </p>
+                </tmpl_if>
+
+                <tmpl_if name="plazapanel_is_django">
+                    <div class="alert alert-info" role="status">
+                        <strong>Private Django workspace</strong>
+                        <p style="margin:6px 0 0;">
+                            Files in this directory are outside the public
+                            website folder. You can browse, create folders,
+                            and edit supported files. You can upload project ZIP files up to
+                            500 MB and extract ZIP archives into new folders.
+                        </p>
+                    </div>
+                </tmpl_if>
+
+                <div class="pp-selection-toolbar"
+                     style="margin:12px 0; display:flex; gap:12px; align-items:center;">
+                    <strong class="pp-selected-count">0 selected</strong>
+                    <input type="text"
+                           class="form-control input-sm pp-zip-name"
+                           value="selected-files.zip"
+                           aria-label="ZIP archive filename"
+                           style="width:190px;display:inline-block;">
+
+                    <button type="button"
+                            class="btn btn-primary btn-sm pp-zip-selected">
+                        ZIP
+                    </button>
+                    <button type="button"
+                            class="btn btn-success btn-sm pp-extract-zip">
+                        Extract
+                    </button>
+                    <button type="button"
+                            class="btn btn-default btn-sm pp-copy-selected">
+                        Copy
+                    </button>
+                    <button type="button"
+                            class="btn btn-default btn-sm pp-move-selected">
+                        Move
+                    </button>
+                    <span class="pp-zip-status" role="status"></span>
+
+                    <button type="button"
+                            class="btn btn-default btn-sm pp-clear-selection">
+                        Clear
+                    </button>
+                    <button type="button"
+                            class="btn btn-default btn-sm pp-create-file">
+                        <span class="glyphicon glyphicon-file"
+                              aria-hidden="true"></span>
+                        New File
+                    </button>
+                    <button type="button"
+                            class="btn btn-default btn-sm pp-view-trash">
+                        Trash
+                    </button>
+                </div>
+
+                <div class="pp-trash-manager"
+                     style="display:none;width:100%;clear:both;
+                            margin:16px 0;padding:16px;
+                            border:1px solid #ddd;border-radius:4px;
+                            box-sizing:border-box;background:#fff;">
+                    <h4 style="margin-top:0;">Trash Manager</h4>
+                    <div class="pp-trash-message"
+                         role="status">Loading trash...</div>
+                    <div class="pp-trash-list"
+                         style="width:100%;overflow-x:auto;"></div>
+                </div>
+
+                <div class="pp-editor-panel" hidden
+                     style="display:none;">
+                    <div class="pp-editor-header">
+                        <strong class="pp-editor-file">File Editor</strong>
+                        <span class="pp-editor-limit">UTF-8 · Maximum 256 KB</span>
+                    </div>
+
+                    <div class="pp-editor-workspace">
+                        <div class="pp-editor-gutter"
+                             aria-hidden="true">
+                            <div class="pp-editor-lines">1</div>
+                        </div>
+                        <textarea class="form-control pp-editor-content"
+                                  spellcheck="false"
+                                  wrap="off"
+                                  aria-label="File content"></textarea>
+                    </div>
+
+                    <div class="pp-editor-actions">
+                        <button type="button"
+                                class="btn btn-primary pp-editor-save">
+                            Save Changes
+                        </button>
+                        <button type="button"
+                                class="btn btn-default pp-editor-save-close">
+                            Save &amp; Close
+                        </button>
+                        <button type="button"
+                                class="btn btn-default pp-editor-cancel">
+                            Close
+                        </button>
+                        <span class="pp-editor-status"
+                              role="status"></span>
+                    </div>
+                </div>
+
+                <div class="table-wrapper">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th style="width:40px;">
+                                    <input type="checkbox" class="pp-select-all"
+                                           aria-label="Select all entries">
+                                </th>
+                                <th>Name</th>
+                                <th>Type</th>
+                                <th>Size</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tmpl_loop name="plazapanel_entries">
+                            <tr>
+                                <td>
+                                    <tmpl_if name="selectable">
+                                        <input type="checkbox"
+                                               class="pp-file-select"
+                                               value="{tmpl_var name='name'}">
+                                    </tmpl_if>
+                                </td>
+                                <td>
+                                    <tmpl_if name="open_url">
+                                        <a href="#"
+                                           data-load-content="{tmpl_var name='open_url'}">
+                                            {tmpl_var name="name"}/
+                                        </a>
+                                    <tmpl_else>
+                                        {tmpl_var name="name"}
+                                        <tmpl_if name="selectable">
+                                            <button type="button"
+                                                    class="btn btn-link btn-xs pp-edit-item">
+                                                <span class="glyphicon glyphicon-edit"
+                                                      aria-hidden="true"></span>
+                                                Edit
+                                            </button>
+                                        </tmpl_if>
+                                    </tmpl_if>
+
+                                    <tmpl_if name="selectable">
+                                        <button type="button"
+                                                class="btn btn-link btn-xs pp-rename-item"
+                                                aria-label="Rename this file or folder"
+                                                title="Rename"
+                                                style="margin-left:10px;">
+                                            <span class="glyphicon glyphicon-pencil"
+                                                  aria-hidden="true"></span>
+                                            Rename
+                                        </button>
+                                    </tmpl_if>
+                                </td>
+
+                                <td>{tmpl_var name="kind"}</td>
+                                <td>{tmpl_var name="size"}</td>
+                            </tr>
+                            </tmpl_loop>
+                        </tbody>
+                    </table>
+                </div>
+
+                <tmpl_if name="plazapanel_at_home">
+                <tmpl_else>
+                    <div class="row" style="margin-top:15px;">
+                        <div class="col-sm-6">
+                            <p class="text-muted">
+                                Page {tmpl_var name="plazapanel_page"}
+                                of {tmpl_var name="plazapanel_total_pages"}
+                                — {tmpl_var name="plazapanel_total_entries"} entries
+                            </p>
+                        </div>
+                        <div class="col-sm-6 text-right">
+                            <div class="plazapanel-page-sizes"
+                                 style="margin-bottom:8px;">
+                                Show:
+                                <a href="#"
+                                   data-load-content="{tmpl_var name='plazapanel_size_25_url'}">
+                                    25
+                                </a>
+                                |
+                                <a href="#"
+                                   data-load-content="{tmpl_var name='plazapanel_size_50_url'}">
+                                    50
+                                </a>
+                                |
+                                <a href="#"
+                                   data-load-content="{tmpl_var name='plazapanel_size_100_url'}">
+                                    100
+                                </a>
+                                <span class="text-muted">
+                                    (currently {tmpl_var name="plazapanel_per_page"})
+                                </span>
+                            </div>
+                            <tmpl_if name="plazapanel_has_previous">
+                                <a href="#"
+                                   class="btn btn-default btn-sm"
+                                   data-load-content="{tmpl_var name='plazapanel_previous_url'}">
+                                    Previous
+                                </a>
+                            </tmpl_if>
+                            <tmpl_if name="plazapanel_has_next">
+                                <a href="#"
+                                   class="btn btn-default btn-sm"
+                                   data-load-content="{tmpl_var name='plazapanel_next_url'}">
+                                    Next
+                                </a>
+                            </tmpl_if>
+                        </div>
+                    </div>
+                </tmpl_if>
+
+                <tmpl_if name="has_file_entries">
+                <tmpl_else>
+                    <p>This directory contains no listed files.</p>
+                </tmpl_if>
+
+                <p class="text-muted">
+                    Manage your website files, upload documents, create folders,
+                    rename items, download files and recover deleted content
+                    through Trash.
+                </p>
+            <tmpl_else>
+                <div class="alert alert-warning">
+                    The live filesystem listing is unavailable.
+                    {tmpl_var name="plazapanel_listing_error"}
+                </div>
+            </tmpl_if>
+
+
+            <a href="#"
+               class="btn btn-default"
+               data-load-content="sites/plazapanel_filemanager.php">
+                Back to All Websites
+            </a>
+        </div>
+    </div>
+
+<tmpl_else>
+
+    <div class="panel panel-default">
+        <div class="panel-heading">
+            <h3 class="panel-title">Your Websites</h3>
+        </div>
+
+        <div class="panel-body">
+
+            <tmpl_if name="has_websites">
+
+                <div class="table-wrapper">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Website</th>
+                                <th>Server ID</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            <tmpl_loop name="websites">
+                                <tr>
+                                    <td>{tmpl_var name="domain"}</td>
+                                    <td>{tmpl_var name="server_id"}</td>
+                                    <td>
+                                        <a href="#"
+                                           class="btn btn-default btn-sm"
+                                           data-load-content="sites/plazapanel_filemanager.php?domain_id={tmpl_var name='domain_id'}">
+                                            Open Files
+                                        </a>
+                                    </td>
+                                </tr>
+                            </tmpl_loop>
+                        </tbody>
+                    </table>
+                </div>
+
+            <tmpl_else>
+                <p class="text-muted">
+                    No authorized websites were found.
+                </p>
+            </tmpl_if>
+
+        </div>
+    </div>
+
+</tmpl_if>
+
+<script>
+(function ($) {
+    var container = '.pp-selection-toolbar';
+
+    function updateSelection(scope) {
+        var count = scope.find('.pp-file-select:checked').length;
+        scope.find('.pp-selected-count').text(count + ' selected');
+        var all = scope.find('.pp-file-select');
+        scope.find('.pp-select-all').prop(
+            'checked', all.length > 0 && count === all.length
+        );
+    }
+
+    $(document)
+        .off('change.ppfm', '.pp-file-select, .pp-select-all')
+        .on('change.ppfm', '.pp-file-select, .pp-select-all', function () {
+            var scope = $(this).closest('.panel-body');
+            if ($(this).hasClass('pp-select-all')) {
+                scope.find('.pp-file-select').prop('checked', this.checked);
+            }
+            updateSelection(scope);
+        })
+        .off('click.ppfm', '.pp-clear-selection')
+        .on('click.ppfm', '.pp-clear-selection', function () {
+            var scope = $(this).closest('.panel-body');
+            scope.find('.pp-file-select, .pp-select-all').prop('checked', false);
+            updateSelection(scope);
+        });
+})(jQuery);
+</script>
+
+<script>
+(function ($) {
+
+    $(document).off('click.ppextract', '.pp-extract-zip');
+
+    $(document).on('click.ppextract', '.pp-extract-zip', function (event) {
+        event.preventDefault();
+
+        var button = $(this);
+        var scope = button.closest('.panel-body');
+        var status = scope.find('.pp-zip-status').first();
+
+        status.text('Extract button clicked.');
+
+        var names = scope.find('.pp-file-select:checked')
+            .map(function () { return this.value; }).get();
+
+        if (names.length !== 1 || !/\.zip$/i.test(names[0])) {
+            status.text('Select exactly one ZIP file.');
+            return;
+        }
+
+        var archive = names[0];
+        var suggested = archive.replace(/\.zip$/i, '');
+
+        var destination = window.prompt(
+            'Extract ' + archive + ' into a new folder:',
+            suggested
+        );
+
+        if (destination === null) return;
+
+        destination = $.trim(destination);
+
+        if (!/^[A-Za-z0-9][A-Za-z0-9_.-]{0,79}$/.test(destination)
+            || destination.charAt(0) === '.') {
+            status.text('Invalid destination folder name.');
+            return;
+        }
+
+        button.prop('disabled', true);
+        status.text('Extracting ' + archive + ' ...');
+
+        var url = '{tmpl_var name="pp_zip_url"}';
+
+        $.ajax({
+            url: url,
+            type: 'GET',
+            dataType: 'json',
+            data: { pp_csrf_refresh: '1' }
+        }).done(function (token) {
+
+            $.ajax({
+                url: url,
+                type: 'POST',
+                dataType: 'json',
+                timeout: 900000,
+                data: {
+                    pp_action: 'extract_zip',
+                    archive_name: archive,
+                    destination_name: destination,
+                    _csrf_id: token.csrf_id,
+                    _csrf_key: token.csrf_key
+                }
+            }).done(function (response) {
+
+                if (response && response.ok) {
+                    status.text('Successfully extracted to ' +
+                        destination + '/');
+
+                    window.alert(
+                        'ZIP extracted successfully into ' +
+                        destination + '/'
+                    );
+
+                    ISPConfig.loadContent(url);
+                } else {
+                    status.text(response.error || 'Extraction failed.');
+                }
+
+            }).fail(function (xhr) {
+                status.text(
+                    xhr.responseJSON && xhr.responseJSON.error
+                        ? xhr.responseJSON.error
+                        : 'Extraction request failed.'
+                );
+            }).always(function () {
+                button.prop('disabled', false);
+            });
+
+        }).fail(function () {
+            status.text('Could not obtain CSRF token.');
+            button.prop('disabled', false);
+        });
+
+    });
+
+})(jQuery);
+</script>
+
+<script>
+(function ($) {
+    $(document)
+      .off('click.pptransfer', '.pp-copy-selected, .pp-move-selected')
+      .on('click.pptransfer',
+          '.pp-copy-selected, .pp-move-selected',
+          function (event) {
+              event.preventDefault();
+
+              var button = $(this);
+              var scope = button.closest('.panel-body');
+              var status = scope.find('.pp-zip-status').first();
+
+              var names = scope.find('.pp-file-select:checked')
+                  .map(function () { return this.value; }).get();
+
+              if (!names.length || names.length > 50) {
+                  status.text('Select between 1 and 50 items.');
+                  return;
+              }
+
+              var moving = button.hasClass('pp-move-selected');
+              var action = moving ? 'move_selected' : 'copy_selected';
+              var verb = moving ? 'Move' : 'Copy';
+              var baseUrl = '{tmpl_var name="pp_zip_url"}';
+
+              var currentUrl = new URL(baseUrl, window.location.href);
+              var currentDirectory =
+                  currentUrl.searchParams.get('dir') || '';
+
+              var workspace = currentDirectory.split('/')[0];
+
+              if (workspace !== 'web' && workspace !== 'django') {
+                  status.text('Open a website workspace first.');
+                  return;
+              }
+
+              // Only the active workspace is browsable.
+              var path = '';
+              var page = 1;
+
+              var modal = $('<div>').css({
+                  position: 'fixed',
+                  inset: '0',
+                  background: 'rgba(0,0,0,.48)',
+                  zIndex: 200000,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  padding: '20px'
+              });
+
+              var dialog = $('<div>').css({
+                  background: '#fff',
+                  color: '#222',
+                  borderRadius: '8px',
+                  width: '100%',
+                  maxWidth: '580px',
+                  maxHeight: '85vh',
+                  overflow: 'auto',
+                  padding: '20px',
+                  boxShadow: '0 12px 40px rgba(0,0,0,.25)'
+              });
+
+              var heading = $('<h3>').text(
+                  verb + ' ' + names.length + ' selected item(s)'
+              );
+
+              var breadcrumb = $('<div>').css({
+                  margin: '12px 0',
+                  fontWeight: 'bold',
+                  overflowWrap: 'anywhere'
+              });
+
+              var folderList = $('<div>').css({
+                  border: '1px solid #ddd',
+                  borderRadius: '5px',
+                  minHeight: '120px',
+                  maxHeight: '320px',
+                  overflowY: 'auto',
+                  padding: '8px'
+              });
+
+              var message = $('<div>').css({
+                  marginTop: '10px',
+                  color: '#555'
+              }).attr('role', 'status');
+
+              var controls = $('<div>').css({
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  gap: '8px',
+                  marginTop: '16px'
+              });
+
+              var up = $('<button type="button">')
+                  .addClass('btn btn-default')
+                  .text('Up One Level');
+
+              var previous = $('<button type="button">')
+                  .addClass('btn btn-default')
+                  .text('Previous');
+
+              var next = $('<button type="button">')
+                  .addClass('btn btn-default')
+                  .text('Next');
+
+              var confirmButton = $('<button type="button">')
+                  .addClass('btn btn-primary')
+                  .text(verb + ' Here');
+
+              var cancel = $('<button type="button">')
+                  .addClass('btn btn-default')
+                  .text('Cancel');
+
+              function close() {
+                  modal.remove();
+              }
+
+              function destinationUrl() {
+                  var url = new URL(
+                      baseUrl, window.location.href
+                  );
+                  url.searchParams.set(
+                      'dir',
+                      workspace + (path ? '/' + path : '')
+                  );
+                  return url.toString();
+              }
+
+              function navigate(folder) {
+                  path = folder;
+                  page = 1;
+                  loadFolders();
+              }
+
+              function loadFolders() {
+                  folderList.empty().text('Loading folders...');
+                  message.text('');
+                  up.prop('disabled', !path);
+                  previous.prop('disabled', page <= 1);
+                  next.prop('disabled', true);
+                  confirmButton.prop('disabled', true);
+
+                  breadcrumb.text(
+                      '/' + workspace + (path ? '/' + path : '')
+                  );
+
+                  $.ajax({
+                      url: destinationUrl(),
+                      method: 'GET',
+                      dataType: 'json',
+                      data: {
+                          pp_folder_list: '1',
+                          folder_page: page
+                      }
+                  }).done(function (response) {
+                      folderList.empty();
+
+                      if (!response || response.ok !== true ||
+                          !Array.isArray(response.folders)) {
+                          message.text(
+                              (response && response.error) ||
+                              'Cannot browse this folder.'
+                          );
+                          return;
+                      }
+
+                      response.folders.forEach(function (name) {
+                          if (typeof name !== 'string') return;
+
+                          var item = $('<button type="button">')
+                              .addClass('btn btn-default')
+                              .css({
+                                  display: 'block',
+                                  width: '100%',
+                                  textAlign: 'left',
+                                  marginBottom: '5px',
+                                  overflowWrap: 'anywhere'
+                              })
+                              .text('📁  ' + name);
+
+                          item.on('click', function () {
+                              navigate(
+                                  path ? path + '/' + name : name
+                              );
+                          });
+
+                          folderList.append(item);
+                      });
+
+                      if (!response.folders.length) {
+                          folderList.text(
+                              'No subfolders on this page. ' +
+                              'You may select the current folder.'
+                          );
+                      }
+
+                      previous.prop('disabled', page <= 1);
+                      next.prop('disabled', !response.has_next);
+                      confirmButton.prop('disabled', false);
+                  }).fail(function (xhr) {
+                      folderList.empty();
+                      message.text(
+                          (xhr.responseJSON &&
+                           xhr.responseJSON.error) ||
+                          'Could not load destination folders.'
+                      );
+                  });
+              }
+
+              up.on('click', function () {
+                  if (!path) return;
+                  navigate(path.split('/').slice(0, -1).join('/'));
+              });
+
+              previous.on('click', function () {
+                  if (page > 1) {
+                      page--;
+                      loadFolders();
+                  }
+              });
+
+              next.on('click', function () {
+                  if (page < 100) {
+                      page++;
+                      loadFolders();
+                  }
+              });
+
+              cancel.on('click', close);
+
+              modal.on('click', function (event) {
+                  if (event.target === modal[0]) close();
+              });
+
+              confirmButton.on('click', function () {
+                  var destination = path;
+
+                  if (!window.confirm(
+                      verb + ' ' + names.length + ' item(s) into /' +
+                      workspace +
+                      (path ? '/' + path : '') +
+                      '?\nExisting names will not be overwritten.'
+                  )) return;
+
+                  confirmButton.prop('disabled', true);
+                  message.text(verb + ' in progress...');
+
+                  $.ajax({
+                      url: baseUrl,
+                      method: 'GET',
+                      dataType: 'json',
+                      data: { pp_csrf_refresh: '1' }
+                  }).done(function (token) {
+                      $.ajax({
+                          url: baseUrl,
+                          method: 'POST',
+                          dataType: 'json',
+                          timeout: 120000,
+                          data: {
+                              pp_action: action,
+                              destination_directory: destination,
+                              selected: names,
+                              _csrf_id: token.csrf_id,
+                              _csrf_key: token.csrf_key
+                          }
+                      }).done(function (response) {
+                          if (response && response.ok === true) {
+                              close();
+                              status.text(verb + ' completed.');
+                              ISPConfig.loadContent(baseUrl);
+                          } else {
+                              message.text(
+                                  response.error || 'Transfer rejected.'
+                              );
+                              confirmButton.prop('disabled', false);
+                          }
+                      }).fail(function (xhr) {
+                          message.text(
+                              (xhr.responseJSON &&
+                               xhr.responseJSON.error) ||
+                              'Transfer failed. HTTP ' + xhr.status
+                          );
+                          confirmButton.prop('disabled', false);
+                      });
+                  }).fail(function () {
+                      message.text('Could not obtain CSRF token.');
+                      confirmButton.prop('disabled', false);
+                  });
+              });
+
+              controls.append(
+                  up, previous, next, confirmButton, cancel
+              );
+
+              dialog.append(
+                  heading, breadcrumb, folderList, message, controls
+              );
+
+              modal.append(dialog);
+              $('body').append(modal);
+
+              loadFolders();
+          });
+})(jQuery);
+</script>
+
+<script>
+(function ($) {
+    $(document)
+      .off('click.ppzip', '.pp-zip-selected')
+      .on('click.ppzip', '.pp-zip-selected', function () {
+        var scope = $(this).closest('.panel-body');
+        var status = scope.find('.pp-zip-status');
+        var button = $(this);
+
+        var names = scope.find('.pp-file-select:checked').map(
+            function () {
+                return this.value;
+            }
+        ).get();
+
+        status.text('');
+
+        if (!names.length) {
+            status.text('Select at least one file or folder.');
+            return;
+        }
+
+        var filenameInput = $('.pp-zip-name:visible').first();
+        var filename = $.trim(filenameInput.val() || '');
+
+        // Accept a name with or without the .zip extension.
+        if (filename && !/\.zip$/i.test(filename)) {
+            filename += '.zip';
+        }
+
+        if (!/^[A-Za-z0-9][A-Za-z0-9._-]{0,99}\.zip$/i.test(filename)) {
+            status.text('Enter a valid ZIP filename.');
+            return;
+        }
+
+        button.prop('disabled', true);
+        status.text('Creating ZIP archive...');
+
+        $.ajax({
+            url: '{tmpl_var name="pp_zip_url"}',
+            type: 'POST',
+            dataType: 'json',
+            data: {
+                pp_action: 'zip_selected',
+                archive_name: filename,
+                _csrf_id: '{tmpl_var name="pp_csrf_id"}',
+                _csrf_key: '{tmpl_var name="pp_csrf_key"}',
+                selected: names
+            }
+        }).done(function (response) {
+            if (response && response.ok === true) {
+                status.text('ZIP created: ' + response.archive);
+
+                ISPConfig.loadContent(
+                    '{tmpl_var name="pp_zip_url"}'
+                );
+            } else {
+                status.text(
+                    response && response.error
+                        ? response.error
+                        : 'ZIP creation was rejected.'
+                );
+            }
+        }).fail(function (xhr) {
+            var message = 'ZIP request failed.';
+
+            if (xhr.responseJSON && xhr.responseJSON.error) {
+                message = xhr.responseJSON.error;
+            } else if (xhr.status) {
+                message += ' HTTP ' + xhr.status;
+            }
+
+            status.text(message);
+        }).always(function () {
+            button.prop('disabled', false);
+        });
+    });
+})(jQuery);
+</script>
+
+<script>
+(function ($) {
+    var downloadUrl = '{tmpl_var name="pp_zip_url"}';
+    var csrfId = '{tmpl_var name="pp_csrf_id"}';
+    var csrfKey = '{tmpl_var name="pp_csrf_key"}';
+
+    window.plazapanelDownloadFile = async function (filename) {
+        var status = $('.pp-zip-status:visible').first();
+
+        status.text('Preparing download...');
+
+        try {
+            var body = new URLSearchParams();
+            body.append('pp_action', 'download_file');
+            body.append('download_name', filename);
+            body.append('_csrf_id', csrfId);
+            body.append('_csrf_key', csrfKey);
+
+            var response = await fetch(downloadUrl, {
+                method: 'POST',
+                credentials: 'same-origin',
+                body: body,
+                cache: 'no-store'
+            });
+
+            if (!response.ok) {
+                throw new Error(
+                    (await response.text()).slice(0, 160)
+                );
+            }
+
+            var type = response.headers.get('content-type') || '';
+
+            if (!type.includes('application/octet-stream')) {
+                throw new Error('Unexpected download response.');
+            }
+
+            var blob = await response.blob();
+            var objectUrl = URL.createObjectURL(blob);
+            var a = document.createElement('a');
+
+            a.href = objectUrl;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+
+            setTimeout(function () {
+                URL.revokeObjectURL(objectUrl);
+            }, 60000);
+
+            status.text('Download started: ' + filename);
+        } catch (error) {
+            status.text('Download failed: ' + error.message);
+        }
+    };
+
+    $('.pp-zip-selected:visible').each(function () {
+        if ($(this).siblings('.pp-download-selected').length) {
+            return;
+        }
+
+        $('<button>', {
+            type: 'button',
+            class: 'btn btn-default btn-sm pp-download-selected',
+            text: 'Download'
+        }).insertAfter($(this));
+    });
+
+    $(document)
+        .off('click.ppdownload', '.pp-download-selected')
+        .on('click.ppdownload', '.pp-download-selected', function () {
+            var selected = $('.pp-file-select:visible:checked');
+
+            if (selected.length !== 1) {
+                $('.pp-zip-status:visible').first().text(
+                    'Select exactly one file to download.'
+                );
+                return;
+            }
+
+            window.plazapanelDownloadFile(selected.val());
+        });
+})(jQuery);
+</script>
+
+<script>
+(function ($) {
+    var url = '{tmpl_var name="pp_zip_url"}';
+    var csrfId = '{tmpl_var name="pp_csrf_id"}';
+    var csrfKey = '{tmpl_var name="pp_csrf_key"}';
+
+    $('.pp-zip-selected:visible').each(function () {
+        if (!$(this).siblings('.pp-trash-selected').length) {
+            $('<button>', {
+                type: 'button',
+                class: 'btn btn-danger btn-sm pp-trash-selected',
+                text: 'Delete'
+            }).insertAfter($(this));
+        }
+    });
+
+    $(document)
+        .off('change.pptrash', '.pp-file-select')
+        .on('change.pptrash', '.pp-file-select', function () {
+            $('.pp-trash-selected').removeData('confirm')
+                .text('Delete');
+        });
+
+    $(document)
+        .off('click.pptrash', '.pp-trash-selected')
+        .on('click.pptrash', '.pp-trash-selected', function () {
+            var button = $(this);
+            var status = $('.pp-zip-status:visible').first();
+
+            var names = $('.pp-file-select:visible:checked')
+                .map(function () { return this.value; }).get();
+
+            if (!names.length) {
+                status.text('Select at least one file or folder.');
+                return;
+            }
+
+            if (names.length > 50) {
+                status.text('Select no more than 50 items.');
+                return;
+            }
+
+            var signature = JSON.stringify(names.slice().sort());
+
+            if (button.data('confirm') !== signature) {
+                button.data('confirm', signature);
+                button.text('Confirm Move to Trash (' + names.length + ')');
+                status.text(
+                    'Click Confirm Move to Trash to remove the selected items from this website.'
+                );
+                return;
+            }
+
+            button.prop('disabled', true);
+            status.text('Moving selected items to trash...');
+
+            $.ajax({
+                url: url,
+                method: 'POST',
+                dataType: 'json',
+                data: {
+                    pp_action: 'trash_selected',
+                    selected: names,
+                    _csrf_id: csrfId,
+                    _csrf_key: csrfKey
+                }
+            }).done(function (response) {
+                if (response && response.ok === true) {
+                    status.text(
+                        response.count + ' item(s) moved to trash.'
+                    );
+
+                    if (typeof ISPConfig !== 'undefined' &&
+                        typeof ISPConfig.loadContent === 'function') {
+                        ISPConfig.loadContent(url);
+                    } else {
+                        window.location.reload();
+                    }
+                } else {
+                    status.text(
+                        response && response.error
+                            ? response.error
+                            : 'Trash request was not confirmed.'
+                    );
+                }
+            }).fail(function (xhr) {
+                status.text(
+                    xhr.responseJSON && xhr.responseJSON.error
+                        ? xhr.responseJSON.error
+                        : 'Trash request failed. HTTP ' + xhr.status
+                );
+            }).always(function () {
+                button.prop('disabled', false)
+                    .removeData('confirm')
+                    .text('Delete');
+            });
+        });
+})(jQuery);
+</script>
+
+
+
+
+
+
+<script>
+(function ($) {
+    var url = '{tmpl_var name="pp_zip_url"}';
+    var csrfId = '{tmpl_var name="pp_csrf_id"}';
+    var csrfKey = '{tmpl_var name="pp_csrf_key"}';
+
+    function refreshFileListing() {
+        var url = '{tmpl_var name="pp_zip_url"}';
+
+        if (
+            typeof ISPConfig !== 'undefined' &&
+            typeof ISPConfig.loadContent === 'function'
+        ) {
+            ISPConfig.loadContent(url);
+        } else {
+            window.location.reload();
+        }
+    }
+
+    function manager(button) {
+        return $(button).closest('.panel-body')
+            .find('.pp-trash-manager').first();
+    }
+
+    function loadTrash(panel) {
+        var listing = panel.find('.pp-trash-list');
+        var message = panel.find('.pp-trash-message');
+
+        message.text('Loading trash...');
+        listing.empty();
+
+        window.plazapanelTrashPost({
+            url: url,
+            type: 'POST',
+            dataType: 'json',
+            data: {
+                pp_action: 'trash_list',
+                _csrf_id: csrfId,
+                _csrf_key: csrfKey
+            }
+        }).done(function (response) {
+            if (!response || response.ok !== true) {
+                message.text('Unable to load trash.');
+                return;
+            }
+
+            var items = response.items || [];
+            message.text(items.length + ' recoverable item(s)');
+
+            if (!items.length) {
+                $('<p>').text('Trash is empty.').appendTo(listing);
+                return;
+            }
+
+            var table = $('<table>', {
+                class: 'table table-striped table-condensed',
+                css: {
+                    width: '100%',
+                    minWidth: '620px',
+                    tableLayout: 'auto'
+                }
+            }).appendTo(listing);
+
+            var thead = $('<thead>').appendTo(table);
+            var headers = $('<tr>').appendTo(thead);
+
+            $('<th>').append(
+                $('<input>', {
+                    type: 'checkbox',
+                    class: 'pp-trash-select-all',
+                    title: 'Select all trash items'
+                })
+            ).appendTo(headers);
+
+            ['Name', 'Original folder', 'Deleted', 'Action']
+                .forEach(function (name) {
+                    $('<th>').text(name).appendTo(headers);
+                });
+
+            table.off('change.pptrashselect')
+                .on('change.pptrashselect', '.pp-trash-select-all', function () {
+                    table.find('.pp-trash-item-select')
+                        .prop('checked', this.checked);
+                });
+
+            var tbody = $('<tbody>').appendTo(table);
+
+            items.forEach(function (item) {
+                var row = $('<tr>').appendTo(tbody);
+
+                $('<td>').append(
+                    $('<input>', {
+                        type: 'checkbox',
+                        class: 'pp-trash-item-select',
+                        value: item.id
+                    })
+                ).appendTo(row);
+
+                $('<td>').text(item.name).appendTo(row);
+                $('<td>').text(
+                    item.directory ? 'web/' + item.directory : 'web'
+                ).appendTo(row);
+
+                var date = new Date(item.deleted_at);
+                $('<td>').text(
+                    isNaN(date.getTime())
+                        ? item.deleted_at
+                        : date.toLocaleString()
+                ).appendTo(row);
+
+                var action = $('<td>').appendTo(row);
+                var restore = $('<button>', {
+                    type: 'button',
+                    class: 'btn btn-primary btn-xs',
+                    text: 'Restore'
+                }).appendTo(action);
+
+                restore.on('click', function () {
+                    restore.prop('disabled', true);
+                    message.text('Restoring ' + item.name + '...');
+
+                    window.plazapanelTrashPost({
+                        url: url,
+                        type: 'POST',
+                        dataType: 'json',
+                        data: {
+                            pp_action: 'trash_restore',
+                            item_id: item.id,
+                            _csrf_id: csrfId,
+                            _csrf_key: csrfKey
+                        }
+                    }).done(function (result) {
+                        if (result && result.ok === true) {
+                            refreshFileListing();
+                        } else {
+                            message.text(
+                                result && result.error
+                                    ? result.error
+                                    : 'Restore rejected.'
+                            );
+                        }
+                    }).fail(function (xhr) {
+                        message.text(
+                            xhr.responseJSON &&
+                            xhr.responseJSON.error
+                                ? xhr.responseJSON.error
+                                : 'Restore failed. HTTP ' + xhr.status +
+                                  ': ' + $('<div>').html(xhr.responseText || '')
+                                      .text().replace(/\\s+/g, ' ')
+                                      .trim().substring(0, 350)
+                        );
+                    }).always(function () {
+                        restore.prop('disabled', false);
+                    });
+                });
+            });
+        }).fail(function (xhr) {
+            message.text('Unable to load trash. HTTP ' + xhr.status);
+        });
+    }
+
+    $(document)
+        .off('click.pptrashmanager', '.pp-view-trash')
+        .on('click.pptrashmanager', '.pp-view-trash', function () {
+            var panel = manager(this);
+
+            if (!panel.length) {
+                return;
+            }
+
+            if (panel.is(':visible')) {
+                panel.hide();
+                return;
+            }
+
+            panel.show();
+            loadTrash(panel);
+        });
+})(jQuery);
+</script>
+
+<script>
+(function ($) {
+    var url = '{tmpl_var name="pp_zip_url"}';
+    var csrfId = '{tmpl_var name="pp_csrf_id"}';
+    var csrfKey = '{tmpl_var name="pp_csrf_key"}';
+
+    $(document)
+        .off('click.ppbulkrestore', '.pp-restore-selected')
+        .on('click.ppbulkrestore', '.pp-restore-selected', async function () {
+            var button = $(this);
+            var panel = button.closest('.pp-trash-manager');
+            var message = panel.find('.pp-trash-message');
+
+            var ids = panel.find('.pp-trash-item-select:checked')
+                .map(function () { return this.value; }).get();
+
+            if (!ids.length) {
+                message.text('Select at least one item to restore.');
+                return;
+            }
+
+            button.prop('disabled', true);
+
+            var restored = 0;
+            var failed = [];
+
+            for (var i = 0; i < ids.length; i++) {
+                message.text(
+                    'Restoring item ' + (i + 1) + ' of ' + ids.length + '...'
+                );
+
+                try {
+                    var result = await window.plazapanelTrashPost({
+                        url: url,
+                        method: 'POST',
+                        dataType: 'json',
+                        data: {
+                            pp_action: 'trash_restore',
+                            item_id: ids[i],
+                            _csrf_id: csrfId,
+                            _csrf_key: csrfKey
+                        }
+                    });
+
+                    if (result && result.ok === true) {
+                        restored++;
+                    } else {
+                        failed.push(ids[i] + ': ' +
+                            (result && result.error
+                                ? result.error : 'Not confirmed'));
+                    }
+                } catch (xhr) {
+                    var detail =
+                        xhr.responseJSON && xhr.responseJSON.error
+                            ? xhr.responseJSON.error
+                            : 'HTTP ' + xhr.status + ': ' +
+                              $('<div>')
+                                .html(xhr.responseText || '')
+                                .text()
+                                .replace(/\\s+/g, ' ')
+                                .trim()
+                                .substring(0, 500);
+
+                    failed.push(ids[i] + ': ' + detail);
+                }
+            }
+
+            button.prop('disabled', false);
+
+            // Remove checkmarks only for successfully restored entries.
+            panel.find('.pp-trash-item-select:checked').each(function () {
+                if (!failed.some(function (entry) {
+                    return entry.startsWith(this.value + ': ');
+                }, this)) {
+                    $(this).closest('tr').remove();
+                }
+            });
+
+            message.text(
+                restored + ' restored; ' + failed.length + ' failed.' +
+                (failed.length ? ' ' + failed.slice(0, 3).join('; ') : '')
+            );
+
+            if (restored > 0) {
+                if (
+                    typeof ISPConfig !== 'undefined' &&
+                    typeof ISPConfig.loadContent === 'function'
+                ) {
+                    ISPConfig.loadContent(
+                        '{tmpl_var name="pp_zip_url"}'
+                    );
+                } else {
+                    window.location.reload();
+                }
+            }
+        });
+
+    $(document)
+        .off('click.ppbulkrestoreinit', '.pp-view-trash')
+        .on('click.ppbulkrestoreinit', '.pp-view-trash', function () {
+            var panel = $(this).closest('.panel-body')
+                .find('.pp-trash-manager').first();
+
+            if (!panel.length) return;
+
+            if (!panel.find('.pp-restore-selected').length) {
+                $('<button>', {
+                    type: 'button',
+                    class: 'btn btn-primary btn-sm pp-restore-selected',
+                    text: 'Restore Selected',
+                    css: { marginBottom: '12px', marginRight: '8px' }
+                }).insertBefore(panel.find('.pp-trash-list'));
+            }
+        });
+})(jQuery);
+</script>
+
+
+<script>
+(function ($) {
+    var fileManagerUrl = '{tmpl_var name="pp_zip_url"}';
+
+    window.plazapanelTrashPost = function (options) {
+        return $.ajax({
+            url: fileManagerUrl,
+            type: 'GET',
+            dataType: 'json',
+            cache: false,
+            data: {
+                pp_csrf_refresh: '1'
+            }
+        }).then(function (token) {
+            if (
+                !token ||
+                token.ok !== true ||
+                !token.csrf_id ||
+                !token.csrf_key
+            ) {
+                return $.Deferred().reject({
+                    status: 0,
+                    responseJSON: {
+                        error: 'Could not obtain a fresh CSRF token.'
+                    }
+                }).promise();
+            }
+
+            return $.ajax($.extend({}, options, {
+                url: fileManagerUrl,
+                type: 'POST',
+                dataType: 'json',
+                data: $.extend({}, options.data || {}, {
+                    _csrf_id: token.csrf_id,
+                    _csrf_key: token.csrf_key
+                })
+            }));
+        });
+    };
+})(jQuery);
+</script>
+
+<script>
+(function ($) {
+    function trashPanel(button) {
+        return $(button).closest('.panel-body')
+            .find('.pp-trash-manager').first();
+    }
+
+    function selectedTrashIds(panel) {
+        return panel.find('.pp-trash-item-select:checked')
+            .map(function () { return this.value; }).get();
+    }
+
+    // Add the permanent-delete control whenever Trash Manager opens.
+    $(document)
+        .off('click.pppurgeinit', '.pp-view-trash')
+        .on('click.pppurgeinit', '.pp-view-trash', function () {
+            var panel = trashPanel(this);
+
+            if (!panel.length || panel.find('.pp-purge-selected').length) {
+                return;
+            }
+
+            $('<button>', {
+                type: 'button',
+                class: 'btn btn-danger btn-sm pp-purge-selected',
+                text: 'Delete Permanently',
+                css: {
+                    marginBottom: '12px',
+                    marginRight: '8px'
+                }
+            }).insertBefore(panel.find('.pp-trash-list'));
+        });
+
+    $(document)
+        .off('change.pppurge', '.pp-trash-item-select, .pp-trash-select-all')
+        .on('change.pppurge',
+            '.pp-trash-item-select, .pp-trash-select-all',
+            function () {
+                var panel = $(this).closest('.pp-trash-manager');
+                panel.find('.pp-purge-selected')
+                    .removeData('confirm')
+                    .text('Delete Permanently');
+            }
+        );
+
+    $(document)
+        .off('click.pppurge', '.pp-purge-selected')
+        .on('click.pppurge', '.pp-purge-selected', function () {
+            var button = $(this);
+            var panel = button.closest('.pp-trash-manager');
+            var message = panel.find('.pp-trash-message');
+            var ids = selectedTrashIds(panel);
+
+            if (!ids.length) {
+                message.text('Select at least one trash item.');
+                return;
+            }
+
+            if (ids.length > 50) {
+                message.text('Select no more than 50 items.');
+                return;
+            }
+
+            var signature = JSON.stringify(ids.slice().sort());
+
+            if (button.data('confirm') !== signature) {
+                button.data('confirm', signature);
+                button.text('Confirm Permanent Delete (' + ids.length + ')');
+                message.text(
+                    'Warning: selected files will be permanently deleted. ' +
+                    'This action cannot be undone. Folders are not supported.'
+                );
+                return;
+            }
+
+            button.prop('disabled', true);
+            message.text('Permanently deleting selected trash files...');
+
+            window.plazapanelTrashPost({
+                data: {
+                    pp_action: 'trash_purge_files',
+                    item_ids: ids
+                }
+            }).done(function (result) {
+                if (!result || result.ok !== true) {
+                    message.text(
+                        result && result.error
+                            ? result.error
+                            : 'Permanent deletion was not confirmed.'
+                    );
+                    return;
+                }
+
+                var deleted = result.deleted || [];
+                var failed = result.failed || [];
+
+                deleted.forEach(function (id) {
+                    panel.find('.pp-trash-item-select').filter(
+                        function () { return this.value === id; }
+                    ).closest('tr').remove();
+                });
+
+                message.text(
+                    deleted.length + ' permanently deleted; ' +
+                    failed.length + ' failed.' +
+                    (failed.length
+                        ? ' Failed IDs: ' + failed.slice(0, 5).join(', ')
+                        : '')
+                );
+            }).fail(function (xhr) {
+                message.text(
+                    xhr.responseJSON && xhr.responseJSON.error
+                        ? xhr.responseJSON.error
+                        : 'Permanent deletion failed. HTTP ' + xhr.status
+                );
+            }).always(function () {
+                button.prop('disabled', false)
+                    .removeData('confirm')
+                    .text('Delete Permanently');
+            });
+        });
+})(jQuery);
+</script>
+
+<script>
+(function ($) {
+    function installCreateFolderButton() {
+        $('.pp-selection-toolbar').each(function () {
+            var toolbar = $(this);
+
+            if (toolbar.find('.pp-create-folder').length) return;
+
+            $('<button>', {
+                type: 'button',
+                class: 'btn btn-default btn-sm pp-create-folder',
+                text: 'New Folder',
+                css: { marginLeft: '8px' }
+            }).appendTo(toolbar);
+        });
+    }
+
+    $(installCreateFolderButton);
+
+    $(document)
+        .off('click.ppcreatefolder', '.pp-create-folder')
+        .on('click.ppcreatefolder', '.pp-create-folder', function () {
+            var button = $(this);
+            var name = window.prompt('Enter the new folder name:');
+
+            if (name === null) return;
+
+            name = name.trim();
+
+            if (!name || name === '.' || name === '..' ||
+                /[\/\\\x00-\x1f\x7f]/.test(name)) {
+                window.alert('Please enter a valid folder name.');
+                return;
+            }
+
+            if (typeof window.plazapanelTrashPost !== 'function') {
+                window.alert('File Manager request service unavailable.');
+                return;
+            }
+
+            button.prop('disabled', true).text('Creating...');
+
+            window.plazapanelTrashPost({
+                data: {
+                    pp_action: 'create_folder',
+                    name: name
+                }
+            }).done(function (result) {
+                if (!result || result.ok !== true) {
+                    window.alert(
+                        result && result.error
+                            ? result.error
+                            : 'Unable to create folder.'
+                    );
+                    return;
+                }
+
+                var url = '{tmpl_var name="pp_zip_url"}';
+
+                if (typeof ISPConfig !== 'undefined' &&
+                    typeof ISPConfig.loadContent === 'function') {
+                    ISPConfig.loadContent(url);
+                } else {
+                    window.location.reload();
+                }
+            }).fail(function (xhr) {
+                window.alert(
+                    xhr.responseJSON && xhr.responseJSON.error
+                        ? xhr.responseJSON.error
+                        : 'Create Folder failed. HTTP ' + xhr.status
+                );
+            }).always(function () {
+                button.prop('disabled', false).text('New Folder');
+            });
+        });
+})(jQuery);
+</script>
+
+<script>
+(function ($) {
+    function installCreateFolderButton() {
+        $('.pp-selection-toolbar').each(function () {
+            var toolbar = $(this);
+
+            if (toolbar.find('.pp-create-folder').length) return;
+
+            $('<button>', {
+                type: 'button',
+                class: 'btn btn-default btn-sm pp-create-folder',
+                text: 'New Folder',
+                css: { marginLeft: '8px' }
+            }).appendTo(toolbar);
+        });
+    }
+
+    $(installCreateFolderButton);
+
+    $(document)
+        .off('click.ppcreatefolder', '.pp-create-folder')
+        .on('click.ppcreatefolder', '.pp-create-folder', function () {
+            var button = $(this);
+            var name = window.prompt('Enter the new folder name:');
+
+            if (name === null) return;
+
+            name = name.trim();
+
+            if (!name || name === '.' || name === '..' ||
+                /[\/\\\x00-\x1f\x7f]/.test(name)) {
+                window.alert('Please enter a valid folder name.');
+                return;
+            }
+
+            if (typeof window.plazapanelTrashPost !== 'function') {
+                window.alert('File Manager request service unavailable.');
+                return;
+            }
+
+            button.prop('disabled', true).text('Creating...');
+
+            window.plazapanelTrashPost({
+                data: {
+                    pp_action: 'create_folder',
+                    name: name
+                }
+            }).done(function (result) {
+                if (!result || result.ok !== true) {
+                    window.alert(
+                        result && result.error
+                            ? result.error
+                            : 'Unable to create folder.'
+                    );
+                    return;
+                }
+
+                var url = '{tmpl_var name="pp_zip_url"}';
+
+                if (typeof ISPConfig !== 'undefined' &&
+                    typeof ISPConfig.loadContent === 'function') {
+                    ISPConfig.loadContent(url);
+                } else {
+                    window.location.reload();
+                }
+            }).fail(function (xhr) {
+                window.alert(
+                    xhr.responseJSON && xhr.responseJSON.error
+                        ? xhr.responseJSON.error
+                        : 'Create Folder failed. HTTP ' + xhr.status
+                );
+            }).always(function () {
+                button.prop('disabled', false).text('New Folder');
+            });
+        });
+})(jQuery);
+</script>
+
+<script>
+(function ($) {
+    function installCreateFolderButton() {
+        $('.pp-selection-toolbar').each(function () {
+            var toolbar = $(this);
+
+            if (toolbar.find('.pp-create-folder').length) return;
+
+            $('<button>', {
+                type: 'button',
+                class: 'btn btn-default btn-sm pp-create-folder',
+                text: 'New Folder',
+                css: { marginLeft: '8px' }
+            }).appendTo(toolbar);
+        });
+    }
+
+    $(installCreateFolderButton);
+
+    $(document)
+        .off('click.ppcreatefolder', '.pp-create-folder')
+        .on('click.ppcreatefolder', '.pp-create-folder', function () {
+            var button = $(this);
+            var name = window.prompt('Enter the new folder name:');
+
+            if (name === null) return;
+
+            name = name.trim();
+
+            if (!name || name === '.' || name === '..' ||
+                /[\/\\\x00-\x1f\x7f]/.test(name)) {
+                window.alert('Please enter a valid folder name.');
+                return;
+            }
+
+            if (typeof window.plazapanelTrashPost !== 'function') {
+                window.alert('File Manager request service unavailable.');
+                return;
+            }
+
+            button.prop('disabled', true).text('Creating...');
+
+            window.plazapanelTrashPost({
+                data: {
+                    pp_action: 'create_folder',
+                    name: name
+                }
+            }).done(function (result) {
+                if (!result || result.ok !== true) {
+                    window.alert(
+                        result && result.error
+                            ? result.error
+                            : 'Unable to create folder.'
+                    );
+                    return;
+                }
+
+                var url = '{tmpl_var name="pp_zip_url"}';
+
+                if (typeof ISPConfig !== 'undefined' &&
+                    typeof ISPConfig.loadContent === 'function') {
+                    ISPConfig.loadContent(url);
+                } else {
+                    window.location.reload();
+                }
+            }).fail(function (xhr) {
+                window.alert(
+                    xhr.responseJSON && xhr.responseJSON.error
+                        ? xhr.responseJSON.error
+                        : 'Create Folder failed. HTTP ' + xhr.status
+                );
+            }).always(function () {
+                button.prop('disabled', false).text('New Folder');
+            });
+        });
+})(jQuery);
+</script>
+
+<script>
+(function ($) {
+    var url = '{tmpl_var name="pp_zip_url"}';
+
+    function refreshListing() {
+        if (
+            typeof ISPConfig !== 'undefined' &&
+            typeof ISPConfig.loadContent === 'function'
+        ) {
+            ISPConfig.loadContent(url);
+        } else {
+            window.location.reload();
+        }
+    }
+
+    function freshToken() {
+        return $.ajax({
+            url: url,
+            method: 'GET',
+            cache: false,
+            dataType: 'json',
+            data: { pp_csrf_refresh: '1' }
+        });
+    }
+
+    function installUpload() {
+        $('.pp-selection-toolbar').each(function () {
+            var toolbar = $(this);
+
+            if (toolbar.find('.pp-upload-button').length) return;
+
+            var input = $('<input>', {
+                type: 'file',
+                multiple: true,
+                class: 'pp-upload-input',
+                css: { display: 'none' }
+            });
+
+            var button = $('<button>', {
+                type: 'button',
+                class: 'btn btn-default btn-sm pp-upload-button',
+                text: 'Upload',
+                css: { marginLeft: '8px' }
+            });
+
+            toolbar.append(input, button);
+        });
+    }
+
+    $(installUpload);
+
+    $(document)
+        .off('click.ppuploadopen', '.pp-upload-button')
+        .on('click.ppuploadopen', '.pp-upload-button', function () {
+            $(this).closest('.pp-selection-toolbar')
+                .find('.pp-upload-input')
+                .trigger('click');
+        });
+
+    $(document)
+        .off('change.ppupload', '.pp-upload-input')
+        .on('change.ppupload', '.pp-upload-input', async function () {
+            var input = $(this);
+            var toolbar = input.closest('.pp-selection-toolbar');
+            var button = toolbar.find('.pp-upload-button');
+            var files = Array.prototype.slice.call(this.files || []);
+
+            if (!files.length) return;
+
+            var limit = 500 * 1024 * 1024;
+
+            if (files.some(function (file) { return file.size > limit; })) {
+                window.alert('Each file must be 500 MB or smaller.');
+                input.val('');
+                return;
+            }
+
+            var status = toolbar.find('.pp-upload-status');
+
+            if (!status.length) {
+                status = $('<span>', {
+                    class: 'pp-upload-status',
+                    role: 'status',
+                    css: { marginLeft: '10px' }
+                }).appendTo(toolbar);
+            }
+
+            button.prop('disabled', true);
+
+            var succeeded = 0;
+            var failures = [];
+
+            for (var i = 0; i < files.length; i++) {
+                var file = files[i];
+
+                try {
+                    var token = await freshToken();
+
+                    if (!token || !token.csrf_id || !token.csrf_key) {
+                        throw new Error('Could not obtain a CSRF token.');
+                    }
+
+                    var data = new FormData();
+
+                    data.append('pp_action', 'upload_file');
+                    data.append('pp_upload', file, file.name);
+                    data.append('_csrf_id', token.csrf_id);
+                    data.append('_csrf_key', token.csrf_key);
+
+                    var response = await $.ajax({
+                        url: url,
+                        method: 'POST',
+                        data: data,
+                        processData: false,
+                        contentType: false,
+                        dataType: 'json',
+                        xhr: function () {
+                            var xhr = $.ajaxSettings.xhr();
+
+                            if (xhr.upload) {
+                                xhr.upload.addEventListener(
+                                    'progress',
+                                    function (event) {
+                                        if (!event.lengthComputable) return;
+
+                                        var percent = Math.round(
+                                            100 * event.loaded / event.total
+                                        );
+
+                                        status.text(
+                                            'Uploading ' + (i + 1) +
+                                            '/' + files.length + ': ' +
+                                            percent + '%'
+                                        );
+                                    }
+                                );
+                            }
+
+                            return xhr;
+                        }
+                    });
+
+                    if (response && response.ok === true) {
+                        succeeded++;
+                    } else {
+                        failures.push(
+                            file.name + ': ' +
+                            (response && response.error
+                                ? response.error : 'Upload not confirmed')
+                        );
+                    }
+                } catch (error) {
+                    var detail =
+                        error.responseJSON && error.responseJSON.error
+                            ? error.responseJSON.error
+                            : (error.message || 'Upload failed');
+
+                    failures.push(file.name + ': ' + detail);
+                }
+            }
+
+            button.prop('disabled', false);
+            input.val('');
+
+            status.text(
+                succeeded + ' uploaded; ' +
+                failures.length + ' failed.'
+            );
+
+            if (failures.length) {
+                window.alert(failures.join('\n'));
+            }
+
+            if (succeeded > 0) {
+                refreshListing();
+            }
+        });
+})(jQuery);
+</script>
+
+<!-- PlazaPanel File Manager responsive toolbar v1 -->
+<style id="pp-filemanager-responsive-v1">
+
+/* Prevent content from stretching beyond the panel */
+.panel-body:has(.pp-selection-toolbar) {
+    min-width: 0;
+    max-width: 100%;
+}
+
+/* Main command bar */
+.pp-selection-toolbar {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 10px !important;
+
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+
+    padding: 16px !important;
+    margin: 14px 0 18px !important;
+
+    background: #f8fafc !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 12px !important;
+
+    box-sizing: border-box !important;
+    white-space: normal !important;
+}
+
+/* Consistent action buttons */
+.pp-selection-toolbar button,
+.pp-selection-toolbar .btn {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+
+    flex: 0 0 auto !important;
+    min-height: 38px !important;
+
+    padding: 8px 13px !important;
+    margin: 0 !important;
+
+    border-radius: 8px !important;
+
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    line-height: 1.3 !important;
+    white-space: nowrap !important;
+
+    transition: background-color .15s ease,
+                border-color .15s ease,
+                box-shadow .15s ease !important;
+}
+
+/* Keep destructive actions distinct */
+.pp-selection-toolbar .btn-danger {
+    background: #dc3545 !important;
+    border-color: #dc3545 !important;
+    color: #fff !important;
+}
+
+/* Highlight Upload */
+.pp-selection-toolbar .pp-upload-button {
+    background: #2563eb !important;
+    border: 1px solid #2563eb !important;
+    color: white !important;
+}
+
+.pp-selection-toolbar .pp-upload-button:hover {
+    background: #1d4ed8 !important;
+    border-color: #1d4ed8 !important;
+}
+
+/* New Folder */
+.pp-selection-toolbar .pp-create-folder {
+    background: white !important;
+    border: 1px solid #cbd5e1 !important;
+    color: #334155 !important;
+}
+
+/* Trash Manager */
+.pp-selection-toolbar .pp-view-trash {
+    background: #fff !important;
+    border: 1px solid #cbd5e1 !important;
+    color: #334155 !important;
+}
+
+/* Archive filename input */
+.pp-selection-toolbar input[type="text"] {
+    flex: 0 1 190px !important;
+    width: 190px !important;
+    min-width: 130px !important;
+
+    height: 38px !important;
+    margin: 0 !important;
+
+    padding: 7px 11px !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 8px !important;
+    background: #fff !important;
+    box-sizing: border-box !important;
+}
+
+/* Don't let nested items force the toolbar wide */
+.pp-selection-toolbar > * {
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+/* Upload progress */
+.pp-upload-status {
+    flex: 1 1 100% !important;
+    margin: 3px 0 0 !important;
+    padding: 9px 12px !important;
+    border-radius: 7px !important;
+    background: #eff6ff !important;
+    color: #1d4ed8 !important;
+    font-size: 13px !important;
+}
+
+/* File listing stays within the available width */
+.panel-body:has(.pp-selection-toolbar) .table-wrapper {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+/* File table */
+.panel-body:has(.pp-selection-toolbar) .table-wrapper table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+/* More readable table headings */
+.panel-body:has(.pp-selection-toolbar) .table-wrapper th {
+    background: #f1f5f9;
+    color: #334155;
+    font-weight: 700;
+    padding: 13px 14px;
+}
+
+/* Spacious, readable rows */
+.panel-body:has(.pp-selection-toolbar) .table-wrapper td {
+    padding: 12px 14px;
+    vertical-align: middle;
+}
+
+/* Allow long filenames to wrap */
+.panel-body:has(.pp-selection-toolbar) .table-wrapper td {
+    overflow-wrap: anywhere;
+}
+
+/* Trash Manager */
+.pp-trash-manager {
+    max-width: 100% !important;
+    min-width: 0 !important;
+    padding: 15px !important;
+    margin-bottom: 18px !important;
+    background: #fff !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 12px !important;
+    box-sizing: border-box !important;
+}
+
+.pp-trash-list {
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+/* Tablet */
+@media (max-width: 991px) {
+    .pp-selection-toolbar {
+        gap: 8px !important;
+        padding: 13px !important;
+    }
+
+    .pp-selection-toolbar button,
+    .pp-selection-toolbar .btn {
+        flex: 1 1 auto !important;
+    }
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+    .pp-selection-toolbar {
+        gap: 8px !important;
+        padding: 12px !important;
+    }
+
+    .pp-selection-toolbar button,
+    .pp-selection-toolbar .btn {
+        flex: 1 1 calc(50% - 8px) !important;
+        min-width: 0 !important;
+        white-space: normal !important;
+        text-align: center !important;
+    }
+
+    .pp-selection-toolbar input[type="text"] {
+        flex: 1 1 100% !important;
+        width: 100% !important;
+    }
+
+    .pp-selection-toolbar .pp-upload-button,
+    .pp-selection-toolbar .pp-create-folder {
+        flex: 1 1 calc(50% - 8px) !important;
+    }
+
+    .panel-body:has(.pp-selection-toolbar) .table-wrapper th,
+    .panel-body:has(.pp-selection-toolbar) .table-wrapper td {
+        padding: 10px 8px;
+        font-size: 12px;
+    }
+}
+
+</style>
+
+<script>
+(function ($) {
+    "use strict";
+
+    function validName(name) {
+        return typeof name === "string" &&
+            name.length > 0 &&
+            name !== "." &&
+            name !== ".." &&
+            new TextEncoder().encode(name).length <= 255 &&
+            !/[\/\\\x00-\x1f\x7f]/.test(name);
+    }
+
+    function refreshFileManager() {
+        var url = '{tmpl_var name="pp_zip_url"}';
+
+        if (
+            typeof ISPConfig !== "undefined" &&
+            typeof ISPConfig.loadContent === "function"
+        ) {
+            ISPConfig.loadContent(url);
+        } else {
+            window.location.reload();
+        }
+    }
+
+    $(document)
+        .off("click.pprename", ".pp-rename-item")
+        .on("click.pprename", ".pp-rename-item", function () {
+            var button = $(this);
+            var row = button.closest("tr");
+            var selected = row.find(".pp-file-select").first();
+
+            var oldName = selected.val();
+
+            if (!validName(oldName)) {
+                window.alert("Unable to identify this file or folder.");
+                return;
+            }
+
+            var newName = window.prompt(
+                "Enter a new name for:\n" + oldName,
+                oldName
+            );
+
+            if (newName === null) {
+                return;
+            }
+
+            if (!validName(newName)) {
+                window.alert(
+                    "Enter a valid name (maximum 255 UTF-8 bytes)."
+                );
+                return;
+            }
+
+            if (newName === oldName) {
+                return;
+            }
+
+            if (typeof window.plazapanelTrashPost !== "function") {
+                window.alert(
+                    "File Manager request service is unavailable."
+                );
+                return;
+            }
+
+            button.prop("disabled", true).text("Renaming...");
+
+            window.plazapanelTrashPost({
+                data: {
+                    pp_action: "rename_item",
+                    old_name: oldName,
+                    new_name: newName
+                }
+            }).done(function (result) {
+                if (!result || result.ok !== true) {
+                    window.alert(
+                        result && result.error
+                            ? result.error
+                            : "Rename was not confirmed."
+                    );
+                    return;
+                }
+
+                refreshFileManager();
+            }).fail(function (xhr) {
+                var detail =
+                    xhr.responseJSON && xhr.responseJSON.error
+                        ? xhr.responseJSON.error
+                        : "Rename failed. HTTP " + xhr.status;
+
+                window.alert(detail);
+            }).always(function () {
+                button.prop("disabled", false).html(
+                    '<span class="glyphicon glyphicon-pencil" ' +
+                    'aria-hidden="true"></span> Rename'
+                );
+            });
+        });
+
+})(jQuery);
+</script>
+
+<style>
+/* PlazaPanel File Manager — Rename action */
+
+.pp-rename-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 8px !important;
+    border: 1px solid transparent !important;
+    border-radius: 6px !important;
+    color: #64748b !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    text-decoration: none !important;
+    white-space: nowrap;
+    vertical-align: middle;
+}
+
+tr:hover .pp-rename-item,
+.pp-rename-item:focus-visible {
+    color: #2563eb !important;
+    background: #eff6ff !important;
+    border-color: #dbeafe !important;
+    text-decoration: none !important;
+}
+
+.pp-rename-item:focus-visible {
+    outline: 2px solid #2563eb;
+    outline-offset: 2px;
+}
+
+.pp-rename-item:disabled {
+    opacity: .55;
+    cursor: wait;
+}
+
+@media (max-width: 600px) {
+    .pp-rename-item {
+        min-height: 36px;
+        margin-left: 4px !important;
+    }
+}
+</style>
+
+<script>
+(function ($) {
+    "use strict";
+
+    var editor = {
+        name: null,
+        version: null,
+        inode: null,
+        original: null,
+        busy: false
+    };
+
+    var allowed = /\.(html?|css|js|json|txt|md|py|xml|ya?ml|svg)$/i;
+
+    function panel() {
+        return $('.pp-editor-panel:visible').first();
+    }
+
+    function setStatus(message) {
+        panel().find('.pp-editor-status').text(message);
+    }
+
+    function clearEditor() {
+        editor.name = null;
+        editor.version = null;
+        editor.inode = null;
+        editor.original = null;
+        editor.busy = false;
+    }
+
+    function changed() {
+        var box = panel().find('.pp-editor-content');
+        return editor.original !== null &&
+            box.val() !== editor.original;
+    }
+
+    function closeEditor(force) {
+        if (editor.busy) return false;
+
+        if (!force && changed() &&
+            !window.confirm('Discard unsaved changes?')) {
+            return false;
+        }
+
+        $('.pp-editor-panel').hide().prop('hidden', true);
+        clearEditor();
+        return true;
+    }
+
+    $(document)
+        .off('click.ppeditopen', '.pp-edit-item')
+        .on('click.ppeditopen', '.pp-edit-item', function () {
+            var row = $(this).closest('tr');
+            var name = row.find('.pp-file-select').first().val();
+            var block = row.closest('.panel-body')
+                .find('.pp-editor-panel').first();
+
+            if (!name || !(allowed.test(name) || name === '.htaccess')) {
+                window.alert('This file type is not supported by the editor.');
+                return;
+            }
+
+            if (!closeEditor(false)) return;
+
+            if (typeof window.plazapanelTrashPost !== 'function') {
+                window.alert('File service unavailable.');
+                return;
+            }
+
+            block.show().prop('hidden', false);
+            block.find('.pp-editor-file').text(name);
+
+            // Bring the editor into view when opening a file
+            // further down the directory listing.
+            if (block.length) {
+                block[0].scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'start'
+                });
+
+                block.addClass('pp-editor-opening');
+
+                window.setTimeout(function () {
+                    block.removeClass('pp-editor-opening');
+                }, 1200);
+            }
+            block.find('.pp-editor-content')
+                .prop('disabled', true).val('');
+            block.find('.pp-editor-save').prop('disabled', true);
+            block.find('.pp-editor-status').text('Opening file...');
+
+            window.plazapanelTrashPost({
+                data: {
+                    pp_action: 'edit_read',
+                    name: name
+                }
+            }).done(function (result) {
+                if (!result || result.ok !== true) {
+                    block.find('.pp-editor-status')
+                        .text(result.error || 'Unable to open file.');
+                    return;
+                }
+
+                editor.name = name;
+                editor.version = result.version;
+                editor.inode = result.inode;
+                editor.original = result.content;
+
+                block.find('.pp-editor-content')
+                    .val(result.content)
+                    .prop('disabled', false)
+                    .trigger('input')
+                    .trigger('focus');
+
+                // Keep the editor visible once its contents are loaded.
+                if (block.length) {
+                    block[0].scrollIntoView({
+                        behavior: 'auto',
+                        block: 'start'
+                    });
+                }
+
+                block.find('.pp-editor-save').prop('disabled', false);
+                block.find('.pp-editor-status').text('Ready to edit.');
+            }).fail(function (xhr) {
+                block.find('.pp-editor-status').text(
+                    xhr.responseJSON && xhr.responseJSON.error
+                        ? xhr.responseJSON.error
+                        : 'Unable to open file.'
+                );
+            });
+        });
+
+    $(document)
+        .off('click.ppeditsave', '.pp-editor-save')
+        .on('click.ppeditsave', '.pp-editor-save', function () {
+            var closeAfterSave = $(this).data('close-after-save') === true;
+            $(this).removeData('close-after-save');
+
+            var block = $(this).closest('.pp-editor-panel');
+            var content = block.find('.pp-editor-content').val();
+
+            if (!editor.name || editor.busy) return;
+
+            if (new TextEncoder().encode(content).length > 262144) {
+                setStatus('File exceeds the 256 KB editor limit.');
+                return;
+            }
+
+            editor.busy = true;
+            block.find('.pp-editor-save').prop('disabled', true);
+            setStatus('Saving changes...');
+
+            window.plazapanelTrashPost({
+                data: {
+                    pp_action: 'edit_save',
+                    name: editor.name,
+                    content: content,
+                    version: editor.version,
+                    inode: String(editor.inode)
+                }
+            }).done(function (result) {
+                if (!result || result.ok !== true) {
+                    setStatus(result && result.error
+                        ? result.error : 'Save failed.');
+                    return;
+                }
+
+                editor.original = content;
+                editor.version = result.version;
+                editor.inode = result.inode;
+
+                setStatus('Changes saved successfully.');
+
+                if (closeAfterSave) {
+                    block.data('close-after-success', true);
+                }
+            }).fail(function (xhr) {
+                setStatus(
+                    xhr.responseJSON && xhr.responseJSON.error
+                        ? xhr.responseJSON.error
+                        : 'Unable to save changes.'
+                );
+            }).always(function () {
+                editor.busy = false;
+                block.find('.pp-editor-save').prop('disabled', false);
+
+                if (block.data('close-after-success') === true) {
+                    block.removeData('close-after-success');
+                    closeEditor(true);
+                }
+            });
+        });
+
+    $(document)
+        .off('click.ppeditcancel', '.pp-editor-cancel')
+        .on('click.ppeditcancel', '.pp-editor-cancel', function () {
+            closeEditor(false);
+        });
+
+    // Warn before a full page exit when there are unsaved edits.
+    window.addEventListener('beforeunload', function (event) {
+        if (!changed()) return;
+        event.preventDefault();
+        event.returnValue = '';
+    });
+})(jQuery);
+</script>
+
+<style>
+.pp-editor-panel {
+    margin: 20px 0;
+    padding: 18px;
+    background: #ffffff;
+    border: 1px solid #dbe3f0;
+    border-radius: 14px;
+    box-shadow: 0 5px 20px rgba(15,23,42,.05);
+}
+
+.pp-editor-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.pp-editor-file {
+    color: #17243a;
+    font-size: 17px;
+    overflow-wrap: anywhere;
+}
+
+.pp-editor-limit {
+    color: #64748b;
+    font-size: 12px;
+}
+
+.pp-editor-content {
+    display: block;
+    width: 100%;
+    min-height: 420px;
+    resize: vertical;
+    padding: 16px;
+    font: 14px/1.6 Consolas, Monaco, monospace;
+    white-space: pre;
+    overflow: auto;
+    tab-size: 4;
+}
+
+.pp-editor-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 14px;
+}
+
+.pp-editor-status {
+    color: #475569;
+    font-size: 13px;
+}
+
+.pp-edit-item {
+    margin-left: 8px;
+    color: #2563eb !important;
+    font-weight: 600;
+}
+
+@media (max-width: 767px) {
+    .pp-editor-panel {
+        padding: 12px;
+    }
+
+    .pp-editor-content {
+        min-height: 300px;
+        font-size: 13px;
+        padding: 10px;
+    }
+}
+</style>
+
+<script>
+(function ($) {
+    "use strict";
+
+    var allowedExtensions = /\.(?:html?|css|js|json|txt|md|py|xml|ya?ml|svg)$/i;
+
+    var blockedNames = {
+        ".env": true,
+        ".htpasswd": true,
+        "credentials.json": true,
+        "secrets.json": true,
+        "settings.py": true,
+        "wp-config.php": true
+    };
+
+    var blockedSuffixes = /\.(?:pem|key|p12|pfx|sqlite|sqlite3|db|bak|sql)$/i;
+
+    function isEditableName(name) {
+        if (typeof name !== "string" || !name) return false;
+
+        var lower = name.toLowerCase();
+
+        if (blockedNames[lower] || blockedSuffixes.test(lower)) {
+            return false;
+        }
+
+        if (lower === ".htaccess") return true;
+
+        if (name.charAt(0) === ".") return false;
+
+        return allowedExtensions.test(name);
+    }
+
+    function updateEditButtons(context) {
+        $(context).find(".pp-edit-item").each(function () {
+            var button = $(this);
+            var row = button.closest("tr");
+            var name = row.find(".pp-file-select").first().val();
+            var isFolder = row.find("a[data-load-content]").length > 0;
+
+            button.toggleClass(
+                "pp-edit-allowed",
+                !isFolder && isEditableName(name)
+            );
+        });
+    }
+
+
+    function syncGutter(textarea) {
+        var workspace = $(textarea).closest(".pp-editor-workspace");
+        var gutter = workspace.find(".pp-editor-gutter")[0];
+        var numbers = workspace.find(".pp-editor-lines")[0];
+
+        if (!gutter || !numbers) return;
+
+        // The textarea is the only scrolling element.
+        // Move all gutter numbers by the same pixel offset.
+        gutter.scrollTop = 0;
+
+        numbers.style.setProperty(
+            "transform",
+            "translate3d(0, " + (-textarea.scrollTop) + "px, 0)",
+            "important"
+        );
+    }
+
+    function updateLineNumbers(textarea) {
+        var workspace = $(textarea).closest(".pp-editor-workspace");
+        var numbers = workspace.find(".pp-editor-lines")[0];
+
+        if (!numbers) return;
+
+        var value = textarea.value || "";
+        var count = 1;
+
+        for (var i = 0; i < value.length; i++) {
+            if (value.charCodeAt(i) === 10) count++;
+        }
+
+        // Rebuild only when the number of lines changes.
+        if (numbers.dataset.lineCount !== String(count)) {
+            var output = [];
+
+            for (var n = 1; n <= count; n++) {
+                output.push(String(n));
+            }
+
+            numbers.textContent = output.join("\n");
+            numbers.dataset.lineCount = String(count);
+        }
+
+        syncGutter(textarea);
+    }
+
+    // Remove the old line-number event handlers.
+    $(document).off(".ppEditorLines");
+    $(document).off(".ppEditorLinesInit");
+
+    $(document)
+        .on("input.ppEditorLines", ".pp-editor-content", function () {
+            updateLineNumbers(this);
+        })
+        .on("click.ppEditorLinesInit", ".pp-edit-item", function () {
+            var textarea = $(this).closest(".panel-body")
+                .find(".pp-editor-content")[0];
+
+            if (textarea) {
+                updateLineNumbers(textarea);
+            }
+        });
+
+    // Scroll does not bubble reliably to delegated jQuery handlers.
+    // Capture the textarea's native scroll event directly.
+    if (!window.ppEditorNativeScrollInstalled) {
+        window.ppEditorNativeScrollInstalled = true;
+
+        document.addEventListener("scroll", function (event) {
+            var target = event.target;
+
+            if (
+                target &&
+                target.matches &&
+                target.matches(".pp-editor-content")
+            ) {
+                var workspace = target.closest(".pp-editor-workspace");
+                var gutter = workspace
+                    ? workspace.querySelector(".pp-editor-lines")
+                    : null;
+
+                if (gutter) {
+                    gutter.style.setProperty(
+                        "transform",
+                        "translate3d(0, " +
+                        (-target.scrollTop) +
+                        "px, 0)",
+                        "important"
+                    );
+                }
+            }
+        }, true);
+    }
+
+    // Initialize any editor already present in the page.
+    $(".pp-editor-content").each(function () {
+        updateLineNumbers(this);
+    });
+
+    updateEditButtons(document);
+
+    if (!window.ppEditButtonObserver &&
+        document.getElementById("pageContent")) {
+
+        window.ppEditButtonObserver = new MutationObserver(function (changes) {
+            var needsUpdate = changes.some(function (change) {
+                return change.type === "childList" &&
+                    change.addedNodes.length > 0;
+            });
+
+            if (needsUpdate) {
+                updateEditButtons(
+                    document.getElementById("pageContent")
+                );
+            }
+        });
+
+        window.ppEditButtonObserver.observe(
+            document.getElementById("pageContent"),
+            { childList: true, subtree: true }
+        );
+    }
+
+})(jQuery);
+</script>
+
+<style>
+/* PlazaPanel File Editor — numbered workspace */
+
+.pp-editor-workspace {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    height: 460px;
+    overflow: hidden;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    background: #ffffff;
+}
+
+.pp-editor-gutter {
+    flex: 0 0 54px;
+    width: 54px;
+    height: 100%;
+    overflow: hidden;
+    padding: 16px 9px 16px 0;
+    background: #f1f5f9;
+    border-right: 1px solid #dbe3ee;
+    color: #64748b;
+    text-align: right;
+    user-select: none;
+    box-sizing: border-box;
+}
+
+.pp-editor-lines {
+    font: 14px/1.6 Consolas, Monaco, monospace;
+    white-space: pre;
+    margin: 0;
+    padding: 0;
+    will-change: transform;
+}
+
+.pp-editor-workspace .pp-editor-content {
+    flex: 1 1 auto;
+    display: block;
+    width: 100%;
+    min-width: 0;
+    height: 100%;
+    min-height: 0;
+    margin: 0;
+    padding: 16px;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    resize: none;
+    overflow: auto;
+    font: 14px/1.6 Consolas, Monaco, monospace;
+    white-space: pre;
+    overflow-wrap: normal;
+    word-break: normal;
+    tab-size: 4;
+}
+
+.pp-editor-workspace .pp-editor-content:focus {
+    outline: none;
+    box-shadow: inset 0 0 0 2px #93c5fd;
+}
+
+/* Hide Edit by default; only eligible files receive this class */
+.pp-edit-item {
+    display: none !important;
+}
+
+.pp-edit-item.pp-edit-allowed {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 5px;
+}
+
+@media (max-width: 767px) {
+    .pp-editor-workspace {
+        height: 340px;
+    }
+
+    .pp-editor-gutter {
+        flex-basis: 44px;
+        width: 44px;
+        padding: 12px 6px 12px 0;
+    }
+
+    .pp-editor-lines,
+    .pp-editor-workspace .pp-editor-content {
+        font-size: 12px;
+        line-height: 1.6;
+    }
+
+    .pp-editor-workspace .pp-editor-content {
+        padding: 12px;
+    }
+}
+</style>
+
+<style>
+/* PlazaPanel editor — synchronized line-number gutter */
+
+.pp-editor-workspace {
+    display: flex !important;
+    position: relative;
+    height: 480px;
+    min-width: 0;
+    overflow: hidden;
+    align-items: stretch;
+}
+
+.pp-editor-workspace .pp-editor-gutter {
+    flex: 0 0 58px !important;
+    width: 58px !important;
+    height: 100% !important;
+    min-height: 0;
+    overflow: hidden !important;
+    padding: 16px 10px 16px 0 !important;
+    box-sizing: border-box;
+    background: #f1f5f9;
+    border-right: 1px solid #dbe3ee;
+}
+
+.pp-editor-workspace .pp-editor-lines {
+    display: block;
+    width: 100%;
+    margin: 0 !important;
+    padding: 0 !important;
+    transform: none !important;
+    white-space: pre !important;
+    text-align: right;
+    font-family: Consolas, Monaco, monospace !important;
+    font-size: 14px !important;
+    font-weight: 400 !important;
+    line-height: 22px !important;
+    color: #64748b;
+}
+
+.pp-editor-workspace textarea.pp-editor-content {
+    flex: 1 1 auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 16px !important;
+    overflow: auto !important;
+    resize: none !important;
+    white-space: pre !important;
+    overflow-wrap: normal !important;
+    font-family: Consolas, Monaco, monospace !important;
+    font-size: 14px !important;
+    font-weight: 400 !important;
+    line-height: 22px !important;
+    box-sizing: border-box !important;
+}
+
+@media (max-width: 767px) {
+    .pp-editor-workspace {
+        height: 360px;
+    }
+
+    .pp-editor-workspace .pp-editor-gutter {
+        flex-basis: 46px !important;
+        width: 46px !important;
+        padding: 12px 7px 12px 0 !important;
+    }
+
+    .pp-editor-workspace .pp-editor-lines,
+    .pp-editor-workspace textarea.pp-editor-content {
+        font-size: 12px !important;
+        line-height: 20px !important;
+    }
+
+    .pp-editor-workspace textarea.pp-editor-content {
+        padding: 12px !important;
+    }
+}
+</style>
+
+<style>
+/* Final line-number alignment correction */
+
+.pp-editor-workspace .pp-editor-gutter {
+    overflow-x: hidden !important;
+    overflow-y: hidden !important;
+    scrollbar-width: none;
+}
+
+.pp-editor-workspace .pp-editor-lines {
+    white-space: pre !important;
+    overflow-wrap: normal !important;
+    word-break: normal !important;
+    line-height: 22px !important;
+    font-variant-numeric: tabular-nums;
+}
+
+.pp-editor-workspace textarea.pp-editor-content {
+    line-height: 22px !important;
+}
+
+@media (max-width: 767px) {
+    .pp-editor-workspace .pp-editor-lines,
+    .pp-editor-workspace textarea.pp-editor-content {
+        line-height: 20px !important;
+    }
+}
+</style>
+
+<style>
+/* PlazaPanel File Editor — single-scroll gutter fix */
+
+.pp-editor-workspace .pp-editor-gutter {
+    position: relative !important;
+    overflow: hidden !important;
+}
+
+.pp-editor-workspace .pp-editor-lines {
+    display: block !important;
+    position: relative !important;
+    width: 100% !important;
+    white-space: pre !important;
+    overflow: visible !important;
+    font-variant-numeric: tabular-nums;
+    transform-origin: top left !important;
+    transition: none !important;
+    will-change: transform;
+}
+
+.pp-editor-workspace textarea.pp-editor-content {
+    overflow-y: auto !important;
+    overflow-x: auto !important;
+    white-space: pre !important;
+    overflow-wrap: normal !important;
+}
+</style>
+
+<script>
+(function ($) {
+    "use strict";
+
+    var extensions = /\.(?:html?|css|js|json|txt|md|py|xml|ya?ml|svg)$/i;
+
+    var blockedNames = {
+        ".env": true,
+        ".htpasswd": true,
+        "credentials.json": true,
+        "secrets.json": true,
+        "settings.py": true,
+        "wp-config.php": true
+    };
+
+    function validNewFileName(name) {
+        if (typeof name !== "string" ||
+            !name ||
+            name === "." ||
+            name === ".." ||
+            /[\/\\\x00-\x1f\x7f]/.test(name) ||
+            new TextEncoder().encode(name).length > 255) {
+            return false;
+        }
+
+        var lower = name.toLowerCase();
+
+        if (blockedNames[lower]) return false;
+
+        if (lower === ".htaccess") return true;
+        if (name.charAt(0) === ".") return false;
+
+        return extensions.test(name);
+    }
+
+    $(document)
+        .off("click.ppCreateFile", ".pp-create-file")
+        .on("click.ppCreateFile", ".pp-create-file", function () {
+            var button = $(this);
+
+            var name = window.prompt(
+                "Enter a filename (for example index.html or styles.css):",
+                "new-file.txt"
+            );
+
+            if (name === null) return;
+
+            name = name.trim();
+
+            if (!validNewFileName(name)) {
+                window.alert(
+                    "Enter a supported text filename. Examples: " +
+                    "index.html, styles.css, script.js, notes.txt."
+                );
+                return;
+            }
+
+            if (typeof window.plazapanelTrashPost !== "function") {
+                window.alert("File Manager request service is unavailable.");
+                return;
+            }
+
+            button.prop("disabled", true);
+
+            window.plazapanelTrashPost({
+                data: {
+                    pp_action: "create_file",
+                    name: name
+                }
+            }).done(function (result) {
+                if (!result || result.ok !== true) {
+                    window.alert(
+                        result && result.error
+                            ? result.error
+                            : "File creation was not confirmed."
+                    );
+                    return;
+                }
+
+                var url = '{tmpl_var name="pp_zip_url"}';
+
+                if (typeof ISPConfig !== "undefined" &&
+                    typeof ISPConfig.loadContent === "function") {
+                    ISPConfig.loadContent(url);
+                } else {
+                    window.location.reload();
+                }
+            }).fail(function (xhr) {
+                window.alert(
+                    xhr.responseJSON && xhr.responseJSON.error
+                        ? xhr.responseJSON.error
+                        : "Unable to create file. HTTP " + xhr.status
+                );
+            }).always(function () {
+                button.prop("disabled", false);
+            });
+        });
+
+})(jQuery);
+</script>
+
+<style>
+.pp-create-file {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 34px;
+    white-space: nowrap;
+    font-weight: 600 !important;
+}
+
+.pp-create-file .glyphicon {
+    color: #2563eb;
+}
+
+.pp-create-file:hover {
+    color: #2563eb !important;
+    background: #eff6ff !important;
+    border-color: #bfdbfe !important;
+}
+</style>
+
+<script>
+(function ($) {
+    "use strict";
+
+    $(document)
+        .off("click.ppSaveClose", ".pp-editor-save-close")
+        .on("click.ppSaveClose", ".pp-editor-save-close", function () {
+            var block = $(this).closest(".pp-editor-panel");
+            var save = block.find(".pp-editor-save").first();
+
+            if (!save.length || save.prop("disabled")) {
+                return;
+            }
+
+            save.data("close-after-save", true);
+            save.trigger("click");
+        });
+
+})(jQuery);
+</script>
+
+<style>
+/* PlazaPanel File Editor — Save / Save & Close / Close */
+
+.pp-editor-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.pp-editor-save-close {
+    color: #2563eb !important;
+    border-color: #bfdbfe !important;
+    background: #eff6ff !important;
+    font-weight: 650 !important;
+}
+
+.pp-editor-save-close:hover {
+    color: #ffffff !important;
+    background: #2563eb !important;
+    border-color: #2563eb !important;
+}
+
+@media (max-width: 575px) {
+    .pp-editor-actions button {
+        flex: 1 1 auto;
+        min-height: 42px;
+    }
+
+    .pp-editor-actions .pp-editor-status {
+        flex: 1 0 100%;
+    }
+}
+</style>
+
+<style>
+/* PlazaPanel — Editor opening and automatic navigation */
+
+.pp-editor-panel {
+    scroll-margin-top: 85px;
+}
+
+.pp-editor-panel.pp-editor-opening {
+    border-color: #60a5fa !important;
+    box-shadow:
+        0 0 0 3px rgba(37, 99, 235, .12),
+        0 10px 28px rgba(15, 23, 42, .08) !important;
+}
+
+@media (max-width: 767px) {
+    .pp-editor-panel {
+        scroll-margin-top: 105px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pp-editor-panel {
+        scroll-behavior: auto;
+    }
+}
+</style>
+
+
+
+
+<!-- PlazaPanel compact File Manager toolbar v3 -->
+<style id="pp-compact-toolbar-v3">
+.pp-selection-toolbar {
+    display:flex !important;
+    flex-wrap:wrap !important;
+    align-items:center !important;
+    gap:5px !important;
+    padding:8px !important;
+    margin:10px 0 !important;
+    background:#f8fafc !important;
+    border:1px solid #e2e8f0 !important;
+    border-radius:8px !important;
+}
+.pp-selection-toolbar .btn,
+.pp-selection-toolbar button {
+    display:inline-flex !important;
+    align-items:center;
+    justify-content:center;
+    gap:4px;
+    min-height:31px !important;
+    padding:5px 8px !important;
+    margin:0 !important;
+    border-radius:5px !important;
+    font-size:12px !important;
+    white-space:nowrap;
+    box-shadow:none !important;
+}
+.pp-selection-toolbar .pp-selected-count {
+    order:1;
+    padding:6px 8px;
+    margin:0 !important;
+    background:#eaf0f8;
+    border-radius:5px;
+    color:#334155;
+    font-size:12px;
+    white-space:nowrap;
+}
+.pp-selection-toolbar .pp-create-file {order:2}
+.pp-selection-toolbar .pp-create-folder {order:3}
+.pp-selection-toolbar .pp-upload-button {order:4}
+.pp-selection-toolbar .pp-copy-selected {order:5}
+.pp-selection-toolbar .pp-move-selected {order:6}
+.pp-selection-toolbar .pp-download-selected {order:7}
+.pp-selection-toolbar .pp-extract-zip {order:8}
+.pp-selection-toolbar .pp-zip-name {order:9}
+.pp-selection-toolbar .pp-zip-selected {order:10}
+.pp-selection-toolbar .pp-trash-selected {order:11}
+.pp-selection-toolbar .pp-clear-selection {order:12}
+.pp-selection-toolbar .pp-view-trash {order:13}
+.pp-selection-toolbar .pp-zip-name {
+    width:125px !important;
+    height:31px !important;
+    padding:5px 8px !important;
+    margin:0 !important;
+    flex:0 1 125px;
+    font-size:12px !important;
+}
+.pp-selection-toolbar .pp-zip-status,
+.pp-selection-toolbar .pp-upload-status {
+    order:20;
+    font-size:12px;
+}
+.pp-selection-toolbar .pp-zip-status:empty,
+.pp-selection-toolbar .pp-upload-status:empty {
+    display:none !important;
+}
+.pp-selection-toolbar .btn-default {
+    background:#fff !important;
+    color:#334155 !important;
+    border-color:#cbd5e1 !important;
+}
+.pp-selection-toolbar .btn-default:hover {
+    background:#f1f5f9 !important;
+}
+.pp-selection-toolbar .btn-danger {
+    background:#dc2626 !important;
+    border-color:#dc2626 !important;
+    color:#fff !important;
+}
+@media(max-width:767px) {
+    .pp-selection-toolbar {
+        padding:7px !important;
+        gap:5px !important;
+    }
+    .pp-selection-toolbar .btn,
+    .pp-selection-toolbar button {
+        font-size:11px !important;
+        padding:5px 7px !important;
+    }
+}
+</style>
+
+
+<!-- PlazaPanel File Manager toolbar icons -->
+<style id="pp-toolbar-icons-v4">
+
+.pp-selection-toolbar .btn::before {
+    display: inline-block;
+    font-family: 'Glyphicons Halflings';
+    font-style: normal;
+    font-weight: normal;
+    line-height: 1;
+    margin-right: 5px;
+    vertical-align: middle;
+    -webkit-font-smoothing: antialiased;
+}
+
+.pp-selection-toolbar .pp-create-file::before {
+    content: "\e022";
+}
+.pp-selection-toolbar .pp-create-folder::before {
+    content: "\e118";
+}
+.pp-selection-toolbar .pp-upload-button::before {
+    content: "\e027";
+}
+.pp-selection-toolbar .pp-copy-selected::before {
+    content: "\e205";
+}
+.pp-selection-toolbar .pp-move-selected::before {
+    content: "\e178";
+}
+.pp-selection-toolbar .pp-download-selected::before {
+    content: "\e026";
+}
+.pp-selection-toolbar .pp-extract-zip::before {
+    content: "\e117";
+}
+.pp-selection-toolbar .pp-zip-selected::before {
+    content: "\e181";
+}
+.pp-selection-toolbar .pp-trash-selected::before {
+    content: "\e020";
+}
+.pp-selection-toolbar .pp-clear-selection::before {
+    content: "\e014";
+}
+.pp-selection-toolbar .pp-view-trash::before {
+    content: "\e020";
+}
+
+/* Prevent duplication of the existing New File icon. */
+.pp-selection-toolbar .pp-create-file > .glyphicon {
+    display: none;
+}
+
+</style>

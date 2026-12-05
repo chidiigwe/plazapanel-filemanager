@@ -1,0 +1,10 @@
+[Unit]
+Description=PlazaPanel Website Provisioning Reconciliation
+After=network.target
+
+[Service]
+Type=oneshot
+User=root
+ExecStart=/usr/bin/python3 /opt/plazapanel/reconcile_websites.py
+TimeoutStartSec=420
+NoNewPrivileges=true

@@ -1,0 +1,12 @@
+[Unit]
+Description=PlazaPanel web2 upload socket
+
+[Socket]
+ListenStream=/run/plazapanel-upload-web2.sock
+SocketUser=root
+SocketGroup=ispconfig
+SocketMode=0660
+Accept=yes
+
+[Install]
+WantedBy=sockets.target

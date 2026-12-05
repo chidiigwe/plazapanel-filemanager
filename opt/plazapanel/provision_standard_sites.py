@@ -1,0 +1,281 @@
+#!/usr/bin/env python3
+"""PlazaPanel standard website service provisioning.
+
+Root-only. Preview by default.
+Initializes private Trash storage and missing upload services.
+Existing systemd units are never overwritten.
+"""
+
+import argparse
+import grp
+import os
+import pwd
+import stat
+import subprocess
+from pathlib import Path
+
+from provision_file_sockets import (
+    load_registry,
+    validate_site,
+    check_regular_root_file,
+    write_new_unit,
+)
+
+UNITS = Path("/etc/systemd/system")
+UPLOAD_WORKER = Path("/opt/plazapanel/site_upload.py")
+
+
+def parent_writable_by_others(site_dir, user):
+    """True when anyone besides root and the site user can write here.
+
+    The site root carries a POSIX ACL whose mask sets the group-write
+    mode bit even though the owning group itself is read-only, so raw
+    mode bits alone cannot answer this. Inspect the effective ACL.
+    Fail closed when the ACL cannot be inspected.
+    """
+    if site_dir.lstat().st_mode & 0o002:
+        return True
+
+    try:
+        result = subprocess.run(
+            ["getfacl", "-p", "--omit-header", str(site_dir)],
+            capture_output=True, text=True, timeout=10, check=True,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return True
+
+    for line in result.stdout.splitlines():
+        if line.startswith("group::"):
+            if "w" in line.split(":", 2)[2]:
+                return True
+        elif line.startswith("user:") and not line.startswith("user::"):
+            fields = line.split(":")
+            if len(fields) >= 3 and fields[1] != user and "w" in fields[2]:
+                return True
+        elif line.startswith("group:") and not line.startswith("group::"):
+            fields = line.split(":")
+            if len(fields) >= 3 and "w" in fields[2]:
+                return True
+
+    return False
+
+
+def validate_trash(site_dir, user, group):
+    """Validate existing Trash or identify safe new storage."""
+    trash = site_dir / ".plazapanel-trash"
+
+    uid = pwd.getpwnam(user).pw_uid
+    gid = grp.getgrnam(group).gr_gid
+
+    parent = site_dir.lstat()
+
+    if (
+        not stat.S_ISDIR(parent.st_mode)
+        or parent.st_uid != 0
+        or parent_writable_by_others(site_dir, user)
+        or site_dir.resolve(strict=True) != site_dir
+    ):
+        raise RuntimeError(
+            f"Unsafe website parent directory: {site_dir}"
+        )
+
+    try:
+        info = trash.lstat()
+    except FileNotFoundError:
+        return trash, uid, gid, False
+
+    if (
+        not stat.S_ISDIR(info.st_mode)
+        or info.st_uid != uid
+        or info.st_gid != gid
+        or stat.S_IMODE(info.st_mode) != 0o700
+        or trash.resolve(strict=True) != trash
+    ):
+        raise RuntimeError(
+            f"Unsafe existing Trash directory: {trash}"
+        )
+
+    return trash, uid, gid, True
+
+
+def create_trash(trash, uid, gid):
+    # Never change ownership of an existing directory.
+    os.mkdir(trash, 0o700)
+    os.chown(trash, uid, gid)
+    os.chmod(trash, 0o700)
+
+
+def make_upload_units(user, group, web_root):
+    base = f"plazapanel-upload-{user}"
+    socket_name = base + ".socket"
+    service_name = base + "@.service"
+
+    socket_data = f"""[Unit]
+Description=PlazaPanel website upload socket - {user}
+
+[Socket]
+ListenStream=/run/{base}.sock
+SocketUser=root
+SocketGroup=ispconfig
+SocketMode=0660
+Accept=yes
+RemoveOnStop=yes
+
+[Install]
+WantedBy=sockets.target
+"""
+
+    service_data = f"""[Unit]
+Description=PlazaPanel website upload - {user}
+
+[Service]
+Type=simple
+User={user}
+Group={group}
+ExecStart=/usr/bin/python3 -B {UPLOAD_WORKER} {web_root}
+StandardInput=socket
+StandardOutput=inherit
+StandardError=journal
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths={web_root}
+RestrictAddressFamilies=AF_UNIX
+CapabilityBoundingSet=
+UMask=0077
+TimeoutStartSec=1000
+RuntimeMaxSec=1000
+"""
+
+    return (
+        socket_name,
+        service_name,
+        socket_data,
+        service_data,
+    )
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--apply",
+        action="store_true",
+        help="Provision missing standard website services",
+    )
+    args = parser.parse_args()
+
+    if os.geteuid() != 0:
+        parser.error("Root privileges required")
+
+    check_regular_root_file(UPLOAD_WORKER)
+
+    registry = load_registry()
+
+    if len(registry["sites"]) > 10000:
+        raise RuntimeError("Website registry limit exceeded")
+
+    planned = []
+    seen_users = set()
+
+    # Validate all sites before making changes.
+    for key, site in sorted(
+        registry["sites"].items(),
+        key=lambda item: int(item[0]),
+    ):
+        user, group, web_root = validate_site(
+            key, site, registry["server_id"]
+        )
+
+        if user in seen_users:
+            raise RuntimeError(
+                f"Duplicate website Unix account: {user}"
+            )
+        seen_users.add(user)
+
+        site_dir = Path(web_root)
+
+        trash, uid, gid, trash_exists = validate_trash(
+            site_dir, user, group
+        )
+
+        socket_name, service_name, socket_data, service_data = (
+            make_upload_units(user, group, web_root)
+        )
+
+        socket_file = UNITS / socket_name
+        service_file = UNITS / service_name
+
+        socket_exists = (
+            socket_file.exists() or socket_file.is_symlink()
+        )
+        service_exists = (
+            service_file.exists() or service_file.is_symlink()
+        )
+
+        if socket_exists != service_exists:
+            raise RuntimeError(
+                f"Incomplete upload unit pair: {user}"
+            )
+
+        print(f"WEBSITE: {key} ({user}:{group})")
+        print(
+            "  Trash:",
+            "EXISTING" if trash_exists else "NEW",
+            trash,
+        )
+        print(
+            "  Upload:",
+            "EXISTING" if socket_exists else "NEW",
+            socket_name,
+        )
+
+        planned.append((
+            trash, uid, gid, trash_exists,
+            socket_name, socket_file, service_file,
+            socket_data, service_data, socket_exists,
+        ))
+
+    if not args.apply:
+        print("PREVIEW COMPLETE: no changes made")
+        return
+
+    new_sockets = []
+
+    for (
+        trash, uid, gid, trash_exists,
+        socket_name, socket_file, service_file,
+        socket_data, service_data, socket_exists,
+    ) in planned:
+
+        if not trash_exists:
+            create_trash(trash, uid, gid)
+            print(f"CREATED TRASH: {trash}")
+
+        if socket_exists:
+            continue
+
+        write_new_unit(service_file, service_data)
+        write_new_unit(socket_file, socket_data)
+
+        new_sockets.append(socket_name)
+        print(f"CREATED UPLOAD: {socket_name}")
+
+    if new_sockets:
+        subprocess.run(
+            ["systemctl", "daemon-reload"],
+            check=True,
+        )
+
+        for socket_name in new_sockets:
+            subprocess.run(
+                ["systemctl", "enable", "--now", socket_name],
+                check=True,
+            )
+            print(f"ENABLED: {socket_name}")
+
+    print("STANDARD WEBSITE PROVISIONING COMPLETE")
+
+
+if __name__ == "__main__":
+    main()

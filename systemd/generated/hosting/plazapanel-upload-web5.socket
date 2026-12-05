@@ -1,0 +1,13 @@
+[Unit]
+Description=PlazaPanel website upload socket - web5
+
+[Socket]
+ListenStream=/run/plazapanel-upload-web5.sock
+SocketUser=root
+SocketGroup=ispconfig
+SocketMode=0660
+Accept=yes
+RemoveOnStop=yes
+
+[Install]
+WantedBy=sockets.target
