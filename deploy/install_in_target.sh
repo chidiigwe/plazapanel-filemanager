@@ -85,6 +85,7 @@ note "release manifest verified"
 
 # ------------------------------------------------------------- install
 note "installing files from staging"
+mkdir -p /opt/plazapanel || fail "cannot create /opt/plazapanel"
 cp -a "$STAGING/opt/plazapanel/." /opt/plazapanel/ \
     || fail "install of /opt/plazapanel failed"
 mkdir -p /usr/local/ispconfig/interface/web/sites/lib/menu.d \
@@ -112,6 +113,16 @@ cp -a "$STAGING/etc/systemd/system/plazapanel-reconcile.service" \
     || fail "install of reconcile units failed"
 
 chown -R root:root /opt/plazapanel
+# Provision scripts are root-only executables live (mode 700); git
+# normalises that to 755, so restore the live mode here.
+chmod 700 /opt/plazapanel/enable_django_site.py \
+          /opt/plazapanel/provision_django_extract_sockets.py \
+          /opt/plazapanel/provision_django_site.py \
+          /opt/plazapanel/provision_django_sockets.py \
+          /opt/plazapanel/provision_django_upload_sockets.py \
+          /opt/plazapanel/provision_file_sockets.py \
+          /opt/plazapanel/provision_standard_sites.py \
+          /opt/plazapanel/provision_web_extract_sockets.py
 chown ispconfig:ispconfig \
     /usr/local/ispconfig/interface/web/sites/plazapanel_*.php \
     /usr/local/ispconfig/interface/web/sites/plazapanel_django.php \
