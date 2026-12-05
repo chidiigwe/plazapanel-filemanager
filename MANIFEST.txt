@@ -1,5 +1,5 @@
 PlazaPanel fork manifest
-generated: 2026-12-05 21:32:49 UTC
+generated: 2026-12-05 22:49:31 UTC
 host: hosting.websiteplaza.net
 ispconfig: 3.3.3p2
 supersedes: plazapanel-manifest-20261204.txt (theme v1 only, 330 lines)
@@ -11,7 +11,7 @@ git record:
   theme status: 0 uncommitted change(s) in repo working tree
   note: the repo working tree is clean at v2.2.3; the v2.2.4-v2.2.8 delta lives only in the deployed files below
   file-manager repo: /opt/plazapanel-filemanager
-  file-manager HEAD: aa9a479018cd790966502c5021c9c250f23132d0
+  file-manager HEAD: e8249f95ddda4ec587934a609e51d818f38dde67
   file-manager remote: none (local only, never pushed)
 
 columns: <bytes> <sha256> <origin> <shipped-in-release> <deployed-path>
@@ -191,7 +191,7 @@ live source file count: 53
 
 === 4. Interface PHP + menu registration — origin NEW, shipped yes ===
 6579 2e41b29d2fe1c5a9be7026bcf38b82f0552e3bd77b9d28b36ff6bf247af136c6 NEW yes /usr/local/ispconfig/interface/web/sites/plazapanel_django.php
-81226 27445bb58328c49c24cfb805093ae459d372a7ebae94a6de8be7dcfd792187b1 NEW yes /usr/local/ispconfig/interface/web/sites/plazapanel_filemanager.php
+81820 cc1172d20f6c723443db579e6fa9a60dc8d1f3295d9e655a2a0e73b8c71b0c09 NEW yes /usr/local/ispconfig/interface/web/sites/plazapanel_filemanager.php
 2339 c0a553e4f6d82db5533ea510a92e0e71b2356502f1f6c395a5c5afcbcd1c858f NEW yes /usr/local/ispconfig/interface/web/sites/plazapanel_shell_accounts.inc.php
 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 NEW yes /usr/local/ispconfig/interface/web/sites/plazapanel_shell_ajax.inc.php
 3048 9c543aabe0a5649cc124968496726708e4d26c7bc72a70248292af2eb3c6ef77 NEW yes /usr/local/ispconfig/interface/web/sites/plazapanel_shell_create.php
@@ -293,7 +293,7 @@ service count: 36
 31 0a7ff127ca9aa2b0a415ed875a8a52a6adcc5592615c90252f3d4e5a00e24954 GENERATED no /etc/systemd/system/plazapanel-upload-web2@.service.d/upload-timeout.conf
 
 === 6. Registry (generated, not shipped) ===
-1478 bb80dd7e57d4a639d931efd7632d4a75bd79e02dbb09b2f72bb97650d6f7119d GENERATED no /etc/plazapanel/website-registry.json
+1478 bb30f38299e79e173bd5414b4f973f697d22451250c831d42c877f53875a90b6 GENERATED no /etc/plazapanel/website-registry.json
 note: the registry is rebuilt on each target by build_registry.php from that target's own dbispconfig
 
 === 7. Database migration ===

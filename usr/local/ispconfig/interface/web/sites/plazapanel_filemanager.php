@@ -115,6 +115,19 @@ if (isset($_GET['domain_id'])) {
         $current_directory = 'home';
     }
 
+    // Folder links are built as 'home/<name>' (Website Home is
+    // 'home'), so strip a single leading 'home/' before validation:
+    // home/django means the django/ folder at the site root. The
+    // safety checks below still run on what remains: home/.ssh
+    // becomes '.ssh' (rejected), home/home becomes 'home' (the site
+    // root itself, never the real home/ folder).
+    if (strpos($current_directory, 'home/') === 0) {
+        $current_directory = substr($current_directory, 5);
+        if ($current_directory === '') {
+            $current_directory = 'home';
+        }
+    }
+
     $parts = explode('/', $current_directory);
     // The file socket is rooted at the site root now, so any
     // non-hidden top-level directory of the site may be browsed;
