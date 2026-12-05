@@ -1,5 +1,5 @@
 PlazaPanel fork manifest
-generated: 2026-12-05 19:14:18 UTC
+generated: 2026-12-05 19:42:29 UTC
 host: hosting.websiteplaza.net
 ispconfig: 3.3.3p2
 supersedes: plazapanel-manifest-20261204.txt (theme v1 only, 330 lines)
@@ -11,7 +11,7 @@ git record:
   theme status: 0 uncommitted change(s) in repo working tree
   note: the repo working tree is clean at v2.2.3; the v2.2.4-v2.2.8 delta lives only in the deployed files below
   file-manager repo: /opt/plazapanel-filemanager
-  file-manager HEAD: 3c9734b2f0a80e15284c514d9ab494c9ad758988
+  file-manager HEAD: 3966061b0a78b24f9ede760416f62c54431456fb
   file-manager remote: none (local only, never pushed)
 
 columns: <bytes> <sha256> <origin> <shipped-in-release> <deployed-path>
@@ -129,7 +129,7 @@ theme deployed file count: 105
 
 === 2. Theme templates + stock-modified login page ===
 6468 52dcc9be166fc68abc67626b660b3b9ec7ca8bf182c5373f07af78a044282c5d NEW yes /usr/local/ispconfig/interface/web/sites/templates/plazapanel_django.htm
-111825 defadda877829c3bdd2f1b0232aacb9dc25a3cb09f13107587dd73891bc34ccd NEW yes /usr/local/ispconfig/interface/web/sites/templates/plazapanel_filemanager.htm
+104194 e865e6335f5bc1633e3274143c49d270c0a696d36123db526a8e89c672021453 NEW yes /usr/local/ispconfig/interface/web/sites/templates/plazapanel_filemanager.htm
 20153 a4e4005f87212abcfa351f1fd5b05e2cc8e2f510f25a4267a66122e9556097ea STOCK-MODIFIED no /usr/local/ispconfig/interface/web/login/index.php
 note: login/index.php differs from login/index.php.before-plazapanel (stock backup kept beside it)
 
@@ -190,7 +190,7 @@ live source file count: 52
 
 === 4. Interface PHP + menu registration — origin NEW, shipped yes ===
 6579 2e41b29d2fe1c5a9be7026bcf38b82f0552e3bd77b9d28b36ff6bf247af136c6 NEW yes /usr/local/ispconfig/interface/web/sites/plazapanel_django.php
-67854 1aef8cf3688cdc91e327a09df8c449fd21ce70d2c936a7e1624b171f20dfabb9 NEW yes /usr/local/ispconfig/interface/web/sites/plazapanel_filemanager.php
+70536 bda5defe1e75b6252329f2a5444fd9f5e419a7d936c3c2675081c15ee7d3c7f5 NEW yes /usr/local/ispconfig/interface/web/sites/plazapanel_filemanager.php
 2339 c0a553e4f6d82db5533ea510a92e0e71b2356502f1f6c395a5c5afcbcd1c858f NEW yes /usr/local/ispconfig/interface/web/sites/plazapanel_shell_accounts.inc.php
 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 NEW yes /usr/local/ispconfig/interface/web/sites/plazapanel_shell_ajax.inc.php
 3048 9c543aabe0a5649cc124968496726708e4d26c7bc72a70248292af2eb3c6ef77 NEW yes /usr/local/ispconfig/interface/web/sites/plazapanel_shell_create.php
@@ -272,7 +272,7 @@ service count: 26
 31 0a7ff127ca9aa2b0a415ed875a8a52a6adcc5592615c90252f3d4e5a00e24954 GENERATED no /etc/systemd/system/plazapanel-upload-web2@.service.d/upload-timeout.conf
 
 === 6. Registry (generated, not shipped) ===
-1478 fd2e36b62f06c92e0c9cb4936b43e424482318c9b6e9ab89aa76e5b9c6dc2e44 GENERATED no /etc/plazapanel/website-registry.json
+1478 5d941bdc43ab83abb1441cbac1f11105ef0c16340f411168e649971528df6b37 GENERATED no /etc/plazapanel/website-registry.json
 note: the registry is rebuilt on each target by build_registry.php from that target's own dbispconfig
 
 === 7. Database migration ===

@@ -97,8 +97,13 @@ if (isset($_GET['domain_id'])) {
     // Website update permission is required for File Manager access.
     // The selected active website is authorized by ISPConfig above.
 
-$current_directory = isset($_GET['dir'])
-        ? $_GET['dir'] : 'home';
+// Shown in the File Manager itself when a requested folder cannot
+    // be opened, instead of ending the page with a bare error.
+    // A trailing slash is navigation noise, not a different folder.
+    $directory_notice = '';
+
+    $current_directory = isset($_GET['dir']) && is_string($_GET['dir'])
+        ? rtrim($_GET['dir'], '/') : 'home';
 
     if (!is_string($current_directory) ||
         strlen($current_directory) > 2048) {
@@ -106,11 +111,19 @@ $current_directory = isset($_GET['dir'])
         exit;
     }
 
+    if ($current_directory === '') {
+        $current_directory = 'home';
+    }
+
     $parts = explode('/', $current_directory);
     // The file socket is rooted at the site root now, so any
     // non-hidden top-level directory of the site may be browsed;
     // 'web' and 'django' keep their existing socket routing below.
-    // 'home' on its own is the site root itself.
+    // 'home' on its own is the site root itself. Hidden folders
+    // (any segment starting with '.') and anything under the real
+    // home/ directory stay unbrowsable: the listing never links to
+    // them, and a direct or stale link falls back to Website Home
+    // with an explanation instead of a dead error page.
     $valid_path = (
         $current_directory === 'home' ||
         (
@@ -134,8 +147,11 @@ $current_directory = isset($_GET['dir'])
     }
 
     if (!$valid_path) {
-        $app->error('Invalid File Manager directory.');
-        exit;
+        $directory_notice = 'That folder cannot be opened in File '
+            . 'Manager. Hidden and system folders are not browsable; '
+            . 'deleted files are recovered through Trash.';
+        $current_directory = 'home';
+        $parts = array('home');
     }
 
     $page = isset($_GET['page']) ? filter_var(
@@ -169,6 +185,7 @@ $current_directory = isset($_GET['dir'])
     $total_pages = 1;
     $total_entries = 0;
     $listing_error = '';
+    $hidden_system_entries = 0;
 
     // PlazaPanel 0.9.34: resolve the website socket from ISPConfig.
     // The selected website must already have passed getAuthSQL().
@@ -1755,6 +1772,30 @@ $current_directory = isset($_GET['dir'])
                         continue;
                     }
 
+                    // Hidden folders are system folders, not user
+                    // files: .plazapanel-trash is reached through the
+                    // Trash button, .ssh through SSH/SFTP, and
+                    // .composer is a cache. They are never linked
+                    // into, because the directory check above rejects
+                    // hidden path segments. Hidden files (.htaccess
+                    // and similar) stay listed and editable.
+                    // The real home/ folder under the site root is
+                    // likewise unopenable for the website user, so it
+                    // is never offered as a link either.
+                    if (
+                        $entry['type'] === 'directory' &&
+                        (
+                            $entry['name'][0] === '.' ||
+                            (
+                                $current_directory === 'home' &&
+                                $entry['name'] === 'home'
+                            )
+                        )
+                    ) {
+                        $hidden_system_entries++;
+                        continue;
+                    }
+
                     $child_url = '';
                     if ($entry['type'] === 'directory' && count($parts) < 32) {
                         $child_url =
@@ -1777,6 +1818,15 @@ $current_directory = isset($_GET['dir'])
                             : '—'
                     );
                 }
+
+                // Folders first, then files, each alphabetical, so
+                // the website's own folders lead the listing.
+                usort($file_entries, function ($a, $b) {
+                    if ($a['kind'] !== $b['kind']) {
+                        return $a['kind'] === 'Folder' ? -1 : 1;
+                    }
+                    return strcasecmp($a['name'], $b['name']);
+                });
             } else {
                 $listing_error = is_array($decoded) &&
                     isset($decoded['error']) && is_string($decoded['error'])
@@ -1826,6 +1876,14 @@ $current_directory = isset($_GET['dir'])
     $app->tpl->setVar(
         'plazapanel_listing_error',
         htmlspecialchars($listing_error, ENT_QUOTES, 'UTF-8')
+    );
+    $app->tpl->setVar(
+        'plazapanel_directory_notice',
+        htmlspecialchars($directory_notice, ENT_QUOTES, 'UTF-8')
+    );
+    $app->tpl->setVar(
+        'plazapanel_hidden_system_entries',
+        $hidden_system_entries
     );
 
     // PlazaPanel 0.9.25: virtual website home navigation.

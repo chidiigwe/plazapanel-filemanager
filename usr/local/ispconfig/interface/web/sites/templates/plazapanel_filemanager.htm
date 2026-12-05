@@ -19,6 +19,16 @@
                 Website selected successfully.
             </p>
 
+            <tmpl_if name="plazapanel_directory_notice">
+                <div class="alert alert-warning" role="status">
+                    {tmpl_var name="plazapanel_directory_notice"}
+                    <a href="#"
+                       data-load-content="{tmpl_var name='plazapanel_home_url'}">
+                        Back to Website Home
+                    </a>
+                </div>
+            </tmpl_if>
+
 
             <tmpl_if name="listing_available">
 
@@ -27,6 +37,13 @@
                     <p class="text-muted">
                         Select a folder to browse website files.
                     </p>
+                    <tmpl_if name="plazapanel_hidden_system_entries">
+                        <p class="text-muted">
+                            System folders (.ssh, .composer, Trash, and
+                            the shell home folder) are hidden here.
+                            Deleted files are recovered through Trash.
+                        </p>
+                    </tmpl_if>
                 <tmpl_else>
                     <h4>
                         <a href="#"
@@ -126,6 +143,7 @@
                 </div>
 
                 <div class="pp-selection-toolbar"
+                     data-pp-current-dir="{tmpl_var name='plazapanel_location'}"
                      style="margin:12px 0; display:flex; gap:12px; align-items:center;">
                     <strong class="pp-selected-count">0 selected</strong>
                     <input type="text"
@@ -135,11 +153,13 @@
                            style="width:190px;display:inline-block;">
 
                     <button type="button"
-                            class="btn btn-primary btn-sm pp-zip-selected">
-                        ZIP
+                            class="btn btn-primary btn-sm pp-zip-selected"
+                            title="Create a ZIP archive from the selected files">
+                        Create ZIP
                     </button>
                     <button type="button"
-                            class="btn btn-success btn-sm pp-extract-zip">
+                            class="btn btn-success btn-sm pp-extract-zip"
+                            title="Extract the selected ZIP file into a new folder">
                         Extract
                     </button>
                     <button type="button"
@@ -155,12 +175,6 @@
                     <button type="button"
                             class="btn btn-default btn-sm pp-clear-selection">
                         Clear
-                    </button>
-                    <button type="button"
-                            class="btn btn-default btn-sm pp-create-file">
-                        <span class="glyphicon glyphicon-file"
-                              aria-hidden="true"></span>
-                        New File
                     </button>
                     <button type="button"
                             class="btn btn-default btn-sm pp-view-trash">
@@ -330,7 +344,22 @@
 
                 <tmpl_if name="has_file_entries">
                 <tmpl_else>
-                    <p>This directory contains no listed files.</p>
+                    <tmpl_if name="plazapanel_at_home">
+                        <div class="alert alert-info" role="status">
+                            This folder is empty. Use
+                            &ldquo;Create folder or file&rdquo; above to
+                            add the first item.
+                        </div>
+                    <tmpl_else>
+                        <div class="alert alert-info" role="status">
+                            This folder is empty. Use
+                            &ldquo;Create folder or file&rdquo; above to
+                            add the first item, or
+                            <a href="#"
+                               data-load-content="{tmpl_var name='plazapanel_home_url'}">
+                                go back to Website Home</a>.
+                        </div>
+                    </tmpl_if>
                 </tmpl_if>
 
                 <p class="text-muted">
@@ -343,6 +372,12 @@
                     The live filesystem listing is unavailable.
                     {tmpl_var name="plazapanel_listing_error"}
                 </div>
+                <p>
+                    <a href="#"
+                       data-load-content="{tmpl_var name='plazapanel_home_url'}">
+                        Back to Website Home
+                    </a>
+                </p>
             </tmpl_if>
 
 
@@ -1579,239 +1614,8 @@
 })(jQuery);
 </script>
 
-<script>
-(function ($) {
-    function installCreateFolderButton() {
-        $('.pp-selection-toolbar').each(function () {
-            var toolbar = $(this);
 
-            if (toolbar.find('.pp-create-folder').length) return;
 
-            $('<button>', {
-                type: 'button',
-                class: 'btn btn-default btn-sm pp-create-folder',
-                text: 'New Folder',
-                css: { marginLeft: '8px' }
-            }).appendTo(toolbar);
-        });
-    }
-
-    $(installCreateFolderButton);
-
-    $(document)
-        .off('click.ppcreatefolder', '.pp-create-folder')
-        .on('click.ppcreatefolder', '.pp-create-folder', function () {
-            var button = $(this);
-            var name = window.prompt('Enter the new folder name:');
-
-            if (name === null) return;
-
-            name = name.trim();
-
-            if (!name || name === '.' || name === '..' ||
-                /[\/\\\x00-\x1f\x7f]/.test(name)) {
-                window.alert('Please enter a valid folder name.');
-                return;
-            }
-
-            if (typeof window.plazapanelTrashPost !== 'function') {
-                window.alert('File Manager request service unavailable.');
-                return;
-            }
-
-            button.prop('disabled', true).text('Creating...');
-
-            window.plazapanelTrashPost({
-                data: {
-                    pp_action: 'create_folder',
-                    name: name
-                }
-            }).done(function (result) {
-                if (!result || result.ok !== true) {
-                    window.alert(
-                        result && result.error
-                            ? result.error
-                            : 'Unable to create folder.'
-                    );
-                    return;
-                }
-
-                var url = '{tmpl_var name="pp_zip_url"}';
-
-                if (typeof ISPConfig !== 'undefined' &&
-                    typeof ISPConfig.loadContent === 'function') {
-                    ISPConfig.loadContent(url);
-                } else {
-                    window.location.reload();
-                }
-            }).fail(function (xhr) {
-                window.alert(
-                    xhr.responseJSON && xhr.responseJSON.error
-                        ? xhr.responseJSON.error
-                        : 'Create Folder failed. HTTP ' + xhr.status
-                );
-            }).always(function () {
-                button.prop('disabled', false).text('New Folder');
-            });
-        });
-})(jQuery);
-</script>
-
-<script>
-(function ($) {
-    function installCreateFolderButton() {
-        $('.pp-selection-toolbar').each(function () {
-            var toolbar = $(this);
-
-            if (toolbar.find('.pp-create-folder').length) return;
-
-            $('<button>', {
-                type: 'button',
-                class: 'btn btn-default btn-sm pp-create-folder',
-                text: 'New Folder',
-                css: { marginLeft: '8px' }
-            }).appendTo(toolbar);
-        });
-    }
-
-    $(installCreateFolderButton);
-
-    $(document)
-        .off('click.ppcreatefolder', '.pp-create-folder')
-        .on('click.ppcreatefolder', '.pp-create-folder', function () {
-            var button = $(this);
-            var name = window.prompt('Enter the new folder name:');
-
-            if (name === null) return;
-
-            name = name.trim();
-
-            if (!name || name === '.' || name === '..' ||
-                /[\/\\\x00-\x1f\x7f]/.test(name)) {
-                window.alert('Please enter a valid folder name.');
-                return;
-            }
-
-            if (typeof window.plazapanelTrashPost !== 'function') {
-                window.alert('File Manager request service unavailable.');
-                return;
-            }
-
-            button.prop('disabled', true).text('Creating...');
-
-            window.plazapanelTrashPost({
-                data: {
-                    pp_action: 'create_folder',
-                    name: name
-                }
-            }).done(function (result) {
-                if (!result || result.ok !== true) {
-                    window.alert(
-                        result && result.error
-                            ? result.error
-                            : 'Unable to create folder.'
-                    );
-                    return;
-                }
-
-                var url = '{tmpl_var name="pp_zip_url"}';
-
-                if (typeof ISPConfig !== 'undefined' &&
-                    typeof ISPConfig.loadContent === 'function') {
-                    ISPConfig.loadContent(url);
-                } else {
-                    window.location.reload();
-                }
-            }).fail(function (xhr) {
-                window.alert(
-                    xhr.responseJSON && xhr.responseJSON.error
-                        ? xhr.responseJSON.error
-                        : 'Create Folder failed. HTTP ' + xhr.status
-                );
-            }).always(function () {
-                button.prop('disabled', false).text('New Folder');
-            });
-        });
-})(jQuery);
-</script>
-
-<script>
-(function ($) {
-    function installCreateFolderButton() {
-        $('.pp-selection-toolbar').each(function () {
-            var toolbar = $(this);
-
-            if (toolbar.find('.pp-create-folder').length) return;
-
-            $('<button>', {
-                type: 'button',
-                class: 'btn btn-default btn-sm pp-create-folder',
-                text: 'New Folder',
-                css: { marginLeft: '8px' }
-            }).appendTo(toolbar);
-        });
-    }
-
-    $(installCreateFolderButton);
-
-    $(document)
-        .off('click.ppcreatefolder', '.pp-create-folder')
-        .on('click.ppcreatefolder', '.pp-create-folder', function () {
-            var button = $(this);
-            var name = window.prompt('Enter the new folder name:');
-
-            if (name === null) return;
-
-            name = name.trim();
-
-            if (!name || name === '.' || name === '..' ||
-                /[\/\\\x00-\x1f\x7f]/.test(name)) {
-                window.alert('Please enter a valid folder name.');
-                return;
-            }
-
-            if (typeof window.plazapanelTrashPost !== 'function') {
-                window.alert('File Manager request service unavailable.');
-                return;
-            }
-
-            button.prop('disabled', true).text('Creating...');
-
-            window.plazapanelTrashPost({
-                data: {
-                    pp_action: 'create_folder',
-                    name: name
-                }
-            }).done(function (result) {
-                if (!result || result.ok !== true) {
-                    window.alert(
-                        result && result.error
-                            ? result.error
-                            : 'Unable to create folder.'
-                    );
-                    return;
-                }
-
-                var url = '{tmpl_var name="pp_zip_url"}';
-
-                if (typeof ISPConfig !== 'undefined' &&
-                    typeof ISPConfig.loadContent === 'function') {
-                    ISPConfig.loadContent(url);
-                } else {
-                    window.location.reload();
-                }
-            }).fail(function (xhr) {
-                window.alert(
-                    xhr.responseJSON && xhr.responseJSON.error
-                        ? xhr.responseJSON.error
-                        : 'Create Folder failed. HTTP ' + xhr.status
-                );
-            }).always(function () {
-                button.prop('disabled', false).text('New Folder');
-            });
-        });
-})(jQuery);
-</script>
 
 <script>
 (function ($) {
@@ -2193,13 +1997,6 @@
     border-color: #1d4ed8 !important;
 }
 
-/* New Folder */
-.pp-selection-toolbar .pp-create-folder {
-    background: white !important;
-    border: 1px solid #cbd5e1 !important;
-    color: #334155 !important;
-}
-
 /* Trash Manager */
 .pp-selection-toolbar .pp-view-trash {
     background: #fff !important;
@@ -2324,8 +2121,7 @@
         width: 100% !important;
     }
 
-    .pp-selection-toolbar .pp-upload-button,
-    .pp-selection-toolbar .pp-create-folder {
+    .pp-selection-toolbar .pp-upload-button {
         flex: 1 1 calc(50% - 8px) !important;
     }
 
@@ -2333,6 +2129,12 @@
     .panel-body:has(.pp-selection-toolbar) .table-wrapper td {
         padding: 10px 8px;
         font-size: 12px;
+    }
+
+    /* Keep short Type / Size values on one line at phone widths. */
+    .panel-body:has(.pp-selection-toolbar) .table-wrapper td:nth-child(3),
+    .panel-body:has(.pp-selection-toolbar) .table-wrapper td:nth-child(4) {
+        white-space: nowrap;
     }
 }
 
@@ -3177,128 +2979,7 @@ tr:hover .pp-rename-item,
 }
 </style>
 
-<script>
-(function ($) {
-    "use strict";
 
-    var extensions = /\.(?:html?|css|js|json|txt|md|py|xml|ya?ml|svg)$/i;
-
-    var blockedNames = {
-        ".env": true,
-        ".htpasswd": true,
-        "credentials.json": true,
-        "secrets.json": true,
-        "settings.py": true,
-        "wp-config.php": true
-    };
-
-    function validNewFileName(name) {
-        if (typeof name !== "string" ||
-            !name ||
-            name === "." ||
-            name === ".." ||
-            /[\/\\\x00-\x1f\x7f]/.test(name) ||
-            new TextEncoder().encode(name).length > 255) {
-            return false;
-        }
-
-        var lower = name.toLowerCase();
-
-        if (blockedNames[lower]) return false;
-
-        if (lower === ".htaccess") return true;
-        if (name.charAt(0) === ".") return false;
-
-        return extensions.test(name);
-    }
-
-    $(document)
-        .off("click.ppCreateFile", ".pp-create-file")
-        .on("click.ppCreateFile", ".pp-create-file", function () {
-            var button = $(this);
-
-            var name = window.prompt(
-                "Enter a filename (for example index.html or styles.css):",
-                "new-file.txt"
-            );
-
-            if (name === null) return;
-
-            name = name.trim();
-
-            if (!validNewFileName(name)) {
-                window.alert(
-                    "Enter a supported text filename. Examples: " +
-                    "index.html, styles.css, script.js, notes.txt."
-                );
-                return;
-            }
-
-            if (typeof window.plazapanelTrashPost !== "function") {
-                window.alert("File Manager request service is unavailable.");
-                return;
-            }
-
-            button.prop("disabled", true);
-
-            window.plazapanelTrashPost({
-                data: {
-                    pp_action: "create_file",
-                    name: name
-                }
-            }).done(function (result) {
-                if (!result || result.ok !== true) {
-                    window.alert(
-                        result && result.error
-                            ? result.error
-                            : "File creation was not confirmed."
-                    );
-                    return;
-                }
-
-                var url = '{tmpl_var name="pp_zip_url"}';
-
-                if (typeof ISPConfig !== "undefined" &&
-                    typeof ISPConfig.loadContent === "function") {
-                    ISPConfig.loadContent(url);
-                } else {
-                    window.location.reload();
-                }
-            }).fail(function (xhr) {
-                window.alert(
-                    xhr.responseJSON && xhr.responseJSON.error
-                        ? xhr.responseJSON.error
-                        : "Unable to create file. HTTP " + xhr.status
-                );
-            }).always(function () {
-                button.prop("disabled", false);
-            });
-        });
-
-})(jQuery);
-</script>
-
-<style>
-.pp-create-file {
-    display: inline-flex !important;
-    align-items: center;
-    justify-content: center;
-    gap: 7px;
-    min-height: 34px;
-    white-space: nowrap;
-    font-weight: 600 !important;
-}
-
-.pp-create-file .glyphicon {
-    color: #2563eb;
-}
-
-.pp-create-file:hover {
-    color: #2563eb !important;
-    background: #eff6ff !important;
-    border-color: #bfdbfe !important;
-}
-</style>
 
 <script>
 (function ($) {
@@ -3423,18 +3104,16 @@ tr:hover .pp-rename-item,
     font-size:12px;
     white-space:nowrap;
 }
-.pp-selection-toolbar .pp-create-file {order:2}
-.pp-selection-toolbar .pp-create-folder {order:3}
-.pp-selection-toolbar .pp-upload-button {order:4}
-.pp-selection-toolbar .pp-copy-selected {order:5}
-.pp-selection-toolbar .pp-move-selected {order:6}
-.pp-selection-toolbar .pp-download-selected {order:7}
-.pp-selection-toolbar .pp-extract-zip {order:8}
-.pp-selection-toolbar .pp-zip-name {order:9}
-.pp-selection-toolbar .pp-zip-selected {order:10}
-.pp-selection-toolbar .pp-trash-selected {order:11}
-.pp-selection-toolbar .pp-clear-selection {order:12}
-.pp-selection-toolbar .pp-view-trash {order:13}
+.pp-selection-toolbar .pp-upload-button {order:2}
+.pp-selection-toolbar .pp-copy-selected {order:3}
+.pp-selection-toolbar .pp-move-selected {order:4}
+.pp-selection-toolbar .pp-download-selected {order:5}
+.pp-selection-toolbar .pp-extract-zip {order:6}
+.pp-selection-toolbar .pp-zip-name {order:7}
+.pp-selection-toolbar .pp-zip-selected {order:8}
+.pp-selection-toolbar .pp-trash-selected {order:9}
+.pp-selection-toolbar .pp-clear-selection {order:10}
+.pp-selection-toolbar .pp-view-trash {order:11}
 .pp-selection-toolbar .pp-zip-name {
     width:125px !important;
     height:31px !important;
@@ -3465,6 +3144,10 @@ tr:hover .pp-rename-item,
     border-color:#dc2626 !important;
     color:#fff !important;
 }
+.pp-selection-toolbar .btn:disabled {
+    opacity:.55 !important;
+    cursor:not-allowed !important;
+}
 @media(max-width:767px) {
     .pp-selection-toolbar {
         padding:7px !important;
@@ -3493,12 +3176,6 @@ tr:hover .pp-rename-item,
     -webkit-font-smoothing: antialiased;
 }
 
-.pp-selection-toolbar .pp-create-file::before {
-    content: "\e022";
-}
-.pp-selection-toolbar .pp-create-folder::before {
-    content: "\e118";
-}
 .pp-selection-toolbar .pp-upload-button::before {
     content: "\e027";
 }
@@ -3527,9 +3204,51 @@ tr:hover .pp-rename-item,
     content: "\e020";
 }
 
-/* Prevent duplication of the existing New File icon. */
-.pp-selection-toolbar .pp-create-file > .glyphicon {
-    display: none;
-}
-
 </style>
+
+<!-- PlazaPanel File Manager toolbar state v1: disable actions that
+     cannot run yet instead of letting them fail silently. -->
+<script>
+(function ($) {
+    "use strict";
+
+    function refreshToolbarState() {
+        $('.pp-selection-toolbar').each(function () {
+            var toolbar = $(this);
+            var scope = toolbar.closest('.panel-body');
+            var count = scope.find('.pp-file-select:checked').length;
+            var dir = toolbar.attr('data-pp-current-dir') || 'home';
+            var uploadsHere = dir === 'web' || dir.indexOf('web/') === 0 ||
+                dir === 'django' || dir.indexOf('django/') === 0;
+
+            toolbar.find('.pp-zip-selected, .pp-copy-selected, ' +
+                '.pp-move-selected, .pp-download-selected, ' +
+                '.pp-trash-selected')
+                .prop('disabled', count === 0);
+
+            toolbar.find('.pp-extract-zip')
+                .prop('disabled', count === 0 || !uploadsHere)
+                .attr('title', uploadsHere
+                    ? 'Extract the selected ZIP file into a new folder'
+                    : 'Extraction is available inside web/ or django/.');
+
+            toolbar.find('.pp-upload-button')
+                .prop('disabled', !uploadsHere)
+                .attr('title', uploadsHere
+                    ? ''
+                    : 'Uploads are available inside web/ or django/.');
+        });
+    }
+
+    $(document)
+        .off('change.ppToolbarState', '.pp-file-select, .pp-select-all')
+        .on('change.ppToolbarState', '.pp-file-select, .pp-select-all',
+            function () { refreshToolbarState(); });
+    $(document)
+        .off('click.ppToolbarState', '.pp-clear-selection')
+        .on('click.ppToolbarState', '.pp-clear-selection',
+            function () { refreshToolbarState(); });
+
+    $(refreshToolbarState);
+})(jQuery);
+</script>
