@@ -1,5 +1,5 @@
 PlazaPanel fork manifest
-generated: 2026-12-05 22:49:31 UTC
+generated: 2026-12-05 23:19:21 UTC
 host: hosting.websiteplaza.net
 ispconfig: 3.3.3p2
 supersedes: plazapanel-manifest-20261204.txt (theme v1 only, 330 lines)
@@ -11,7 +11,7 @@ git record:
   theme status: 0 uncommitted change(s) in repo working tree
   note: the repo working tree is clean at v2.2.3; the v2.2.4-v2.2.8 delta lives only in the deployed files below
   file-manager repo: /opt/plazapanel-filemanager
-  file-manager HEAD: e8249f95ddda4ec587934a609e51d818f38dde67
+  file-manager HEAD: cdece571aea46f22c77712816837a3a176ed9e91
   file-manager remote: none (local only, never pushed)
 
 columns: <bytes> <sha256> <origin> <shipped-in-release> <deployed-path>
@@ -129,7 +129,7 @@ theme deployed file count: 105
 
 === 2. Theme templates + stock-modified login page ===
 6468 52dcc9be166fc68abc67626b660b3b9ec7ca8bf182c5373f07af78a044282c5d NEW yes /usr/local/ispconfig/interface/web/sites/templates/plazapanel_django.htm
-114637 b0087fdbda336bb349e41fcacea94fff22bac1cfd480c8e7e1c8cc57e1e1475c NEW yes /usr/local/ispconfig/interface/web/sites/templates/plazapanel_filemanager.htm
+122194 289ce1a3132f49772af63c4e5ff36fc1ffd6a929db0123976e8c4bfd34997aab NEW yes /usr/local/ispconfig/interface/web/sites/templates/plazapanel_filemanager.htm
 20153 a4e4005f87212abcfa351f1fd5b05e2cc8e2f510f25a4267a66122e9556097ea STOCK-MODIFIED no /usr/local/ispconfig/interface/web/login/index.php
 note: login/index.php differs from login/index.php.before-plazapanel (stock backup kept beside it)
 
@@ -293,7 +293,7 @@ service count: 36
 31 0a7ff127ca9aa2b0a415ed875a8a52a6adcc5592615c90252f3d4e5a00e24954 GENERATED no /etc/systemd/system/plazapanel-upload-web2@.service.d/upload-timeout.conf
 
 === 6. Registry (generated, not shipped) ===
-1478 bb30f38299e79e173bd5414b4f973f697d22451250c831d42c877f53875a90b6 GENERATED no /etc/plazapanel/website-registry.json
+1478 e8add8de4aba6c16a6fcff0b30b5bda439a678f5605d97e6eb4bde97ed01bdbc GENERATED no /etc/plazapanel/website-registry.json
 note: the registry is rebuilt on each target by build_registry.php from that target's own dbispconfig
 
 === 7. Database migration ===

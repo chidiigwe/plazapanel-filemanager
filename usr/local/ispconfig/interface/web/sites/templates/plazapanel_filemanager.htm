@@ -1,13 +1,10 @@
-<div class="page-header">
-    <h1>File Manager</h1>
-    <p class="text-muted">
-        Manage files belonging to your authorized websites.
-    </p>
+<div class="page-header pp-fm-top">
+    <h1>File Manager <span class="text-muted pp-fm-subtitle">Manage files belonging to your authorized websites.</span></h1>
 </div>
 
 <tmpl_if name="show_selected_site">
 
-    <div class="panel panel-default">
+    <div class="panel panel-default pp-site-panel">
         <div class="panel-heading">
             <h3 class="panel-title">
                 {tmpl_var name="selected_site_name"}
@@ -15,9 +12,6 @@
         </div>
 
         <div class="panel-body">
-            <p>
-                Website selected successfully.
-            </p>
 
             <tmpl_if name="plazapanel_directory_notice">
                 <div class="alert alert-warning" role="status">
@@ -33,45 +27,61 @@
             <tmpl_if name="listing_available">
 
                 <tmpl_if name="plazapanel_at_home">
-                    <h4>Website Home</h4>
-                    <p class="text-muted">
-                        Select a folder to browse website files.
-                    </p>
+                    <h4 class="pp-fm-crumb">Website Home <span class="text-muted pp-fm-sub">— select a folder to browse website files.</span></h4>
                     <tmpl_if name="plazapanel_hidden_system_entries">
-                        <p class="text-muted">
+                        <p class="text-muted pp-fm-note">
                             System folders (.ssh, .composer, Trash, and
                             the shell home folder) are hidden here.
                             Deleted files are recovered through Trash.
                         </p>
                     </tmpl_if>
                 <tmpl_else>
-                    <h4>
-                        <a href="#"
-                           data-load-content="{tmpl_var name='plazapanel_home_url'}">
-                            Website Home
-                        </a>
-                        / {tmpl_var name="plazapanel_location"}
-                    </h4>
-                    <p>
+                    <div class="pp-fm-crumb-row">
+                        <h4 class="pp-fm-crumb">
+                            <a href="#"
+                               data-load-content="{tmpl_var name='plazapanel_home_url'}">
+                                Website Home
+                            </a>
+                            / {tmpl_var name="plazapanel_location"}
+                        </h4>
                         <a href="#"
                            data-load-content="{tmpl_var name='plazapanel_parent_url'}">
                             &larr; Up One Level
                         </a>
-                    </p>
-                </tmpl_if>
-
-                <tmpl_if name="plazapanel_is_django">
-                    <div class="alert alert-info" role="status">
-                        <strong>Private Django workspace</strong>
-                        <p style="margin:6px 0 0;">
-                            Files in this directory are outside the public
-                            website folder. You can browse, create folders,
-                            and edit supported files. You can upload project ZIP files up to
-                            500 MB and extract ZIP archives into new folders.
-                        </p>
                     </div>
                 </tmpl_if>
 
+                <tmpl_if name="plazapanel_is_django">
+                    <details class="pp-django-note">
+                        <summary><strong>Private Django workspace</strong> — outside the public web folder. <span class="pp-django-more">Details</span></summary>
+                        <span>Files in this directory are outside the public
+                            website folder. You can browse, create folders,
+                            and edit supported files. You can upload project ZIP files up to
+                            500 MB and extract ZIP archives into new folders.</span>
+                    </details>
+                </tmpl_if>
+
+                <style>
+                    /* Compact File Manager top area: heading, site bar,
+                       breadcrumb and Django note on as few lines as
+                       possible; the files stay the focus. */
+                    .pp-fm-top { margin: 0 0 8px !important; padding-bottom: 6px !important; }
+                    .pp-fm-top h1 { margin: 0 !important; font-size: 22px !important; }
+                    .pp-fm-subtitle { font-size: 13px !important; font-weight: 400 !important; }
+                    .pp-site-panel > .panel-heading { padding: 8px 12px !important; }
+                    .pp-site-panel > .panel-heading .panel-title { font-size: 15px !important; }
+                    .pp-site-panel > .panel-body { padding: 10px 12px !important; }
+                    .pp-fm-crumb { margin: 2px 0 !important; font-size: 16px !important; }
+                    .pp-fm-sub { font-size: 13px !important; font-weight: 400 !important; }
+                    .pp-fm-note { margin: 2px 0 0 !important; font-size: 12px !important; }
+                    .pp-fm-crumb-row { display: flex !important; align-items: baseline !important; flex-wrap: wrap !important; gap: 4px 14px !important; margin: 2px 0 !important; }
+                    .pp-fm-crumb-row .pp-fm-crumb { margin: 0 !important; }
+                    .pp-django-note { margin: 6px 0 0 !important; padding: 6px 10px !important; font-size: 13px !important; background: #eff6ff !important; border: 1px solid #bfdbfe !important; border-radius: 8px !important; color: #1e3a5f !important; }
+                    .pp-django-note summary { cursor: pointer !important; list-style: none !important; }
+                    .pp-django-note summary::-webkit-details-marker { display: none !important; }
+                    .pp-django-note .pp-django-more { color: #2563eb !important; text-decoration: underline !important; }
+                    .pp-django-note > span:last-child { display: block !important; margin-top: 4px !important; }
+                </style>
                 <style>
                     .pp-create-panel {
                         margin: 12px 0;
@@ -206,6 +216,12 @@
                     <div class="pp-editor-header">
                         <strong class="pp-editor-file">File Editor</strong>
                         <span class="pp-editor-limit">UTF-8 · Maximum 256 KB</span>
+                        <span class="pp-editor-eol" role="status"></span>
+                        <button type="button"
+                                class="btn btn-default btn-xs pp-editor-theme"
+                                title="Switch the editor between dark and light">
+                            Light
+                        </button>
                     </div>
 
                     <div class="pp-editor-workspace">
@@ -2515,7 +2531,8 @@ tr:hover .pp-rename-item,
         version: null,
         inode: null,
         original: null,
-        busy: false
+        busy: false,
+        lineEnding: 'lf'
     };
 
     var allowed = /\.(html?|css|js|json|txt|md|py|xml|ya?ml|svg)$/i;
@@ -2534,6 +2551,8 @@ tr:hover .pp-rename-item,
         editor.inode = null;
         editor.original = null;
         editor.busy = false;
+        editor.lineEnding = 'lf';
+        panel().find('.pp-editor-eol').text('');
     }
 
     function changed() {
@@ -2612,7 +2631,15 @@ tr:hover .pp-rename-item,
                 editor.name = name;
                 editor.version = result.version;
                 editor.inode = result.inode;
-                editor.original = result.content;
+                // A textarea normalizes CRLF to LF when its value is
+                // set, so keep the LF form as the "original" for the
+                // dirty check and remember the real line ending to
+                // restore it on save.
+                editor.original = result.content.replace(/\r\n/g, '\n');
+                editor.lineEnding = /\r\n/.test(result.content) ? 'crlf' : 'lf';
+                block.find('.pp-editor-eol').text(
+                    editor.lineEnding === 'crlf' ? 'CRLF \u00b7 preserved on save' : 'LF'
+                );
 
                 block.find('.pp-editor-content')
                     .val(result.content)
@@ -2648,6 +2675,12 @@ tr:hover .pp-rename-item,
             var block = $(this).closest('.pp-editor-panel');
             var content = block.find('.pp-editor-content').val();
 
+            // Restore the file's original line endings: the
+            // textarea normalized CRLF to LF on load.
+            if (editor.lineEnding === 'crlf') {
+                content = content.replace(/\n/g, '\r\n');
+            }
+
             if (!editor.name || editor.busy) return;
 
             if (new TextEncoder().encode(content).length > 262144) {
@@ -2674,7 +2707,7 @@ tr:hover .pp-rename-item,
                     return;
                 }
 
-                editor.original = content;
+                editor.original = block.find('.pp-editor-content').val();
                 editor.version = result.version;
                 editor.inode = result.inode;
 
@@ -2705,6 +2738,68 @@ tr:hover .pp-rename-item,
         .on('click.ppeditcancel', '.pp-editor-cancel', function () {
             closeEditor(false);
         });
+
+    // Tab inserts a real tab character (Shift+Tab removes one
+    // level of indentation) instead of moving focus away — Python
+    // files are indentation, so the editor must not steal the key.
+    function indentSelection(el, dedent) {
+        var start = el.selectionStart;
+        var end = el.selectionEnd;
+        var value = el.value;
+
+        if (start === end && !dedent) {
+            el.setRangeText('\t', start, end, 'end');
+            $(el).trigger('input');
+            return;
+        }
+
+        var lineStart = value.lastIndexOf('\n', start - 1) + 1;
+        var lineEnd = value.indexOf('\n', end);
+        if (lineEnd === -1) lineEnd = value.length;
+
+        var lines = value.slice(lineStart, lineEnd).split('\n');
+        var changedLines = lines.map(function (line) {
+            if (dedent) {
+                if (line.charAt(0) === '\t') return line.slice(1);
+                return line.replace(/^ {1,4}/, '');
+            }
+            return '\t' + line;
+        });
+
+        el.setRangeText(changedLines.join('\n'), lineStart, lineEnd, 'select');
+        $(el).trigger('input');
+    }
+
+    $(document)
+        .off('keydown.ppedittab', '.pp-editor-content')
+        .on('keydown.ppedittab', '.pp-editor-content', function (e) {
+            if (e.key !== 'Tab') return;
+            e.preventDefault();
+            indentSelection(this, e.shiftKey === true);
+        });
+
+    // Editor theme: dark by default, Light/Dark toggle in the
+    // header, choice kept in localStorage per browser.
+    function applyEditorTheme() {
+        var dark = true;
+        try {
+            dark = window.localStorage.getItem('pp-editor-theme') !== 'light';
+        } catch (e) { dark = true; }
+        $('.pp-editor-panel').toggleClass('pp-editor-dark', dark);
+        $('.pp-editor-theme').text(dark ? 'Light' : 'Dark');
+    }
+
+    $(document)
+        .off('click.ppedittheme', '.pp-editor-theme')
+        .on('click.ppedittheme', '.pp-editor-theme', function () {
+            var dark = !$('.pp-editor-panel').hasClass('pp-editor-dark');
+            try {
+                window.localStorage.setItem('pp-editor-theme', dark ? 'dark' : 'light');
+            } catch (e) {}
+            applyEditorTheme();
+        });
+
+    applyEditorTheme();
 
     // Warn before a full page exit when there are unsaved edits.
     window.addEventListener('beforeunload', function (event) {
@@ -3194,6 +3289,77 @@ tr:hover .pp-rename-item,
     overflow-x: auto !important;
     white-space: pre !important;
     overflow-wrap: normal !important;
+}
+</style>
+
+<style>
+/* PlazaPanel File Editor — dark theme (default; Light/Dark toggle
+   in the editor header, choice kept in localStorage). The editor
+   is a plain textarea, so there is no syntax highlighting — the
+   theme covers background, text, gutter and buttons. */
+
+.pp-editor-eol { color: #64748b; font-size: 12px; }
+.pp-editor-eol:empty { display: none; }
+
+.pp-editor-panel.pp-editor-dark {
+    background: #0d1117 !important;
+    border-color: #30363d !important;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, .35) !important;
+}
+
+.pp-editor-panel.pp-editor-dark .pp-editor-file {
+    color: #e6edf3 !important;
+}
+
+.pp-editor-panel.pp-editor-dark .pp-editor-limit,
+.pp-editor-panel.pp-editor-dark .pp-editor-status,
+.pp-editor-panel.pp-editor-dark .pp-editor-eol {
+    color: #8b949e !important;
+}
+
+.pp-editor-panel.pp-editor-dark .pp-editor-workspace {
+    background: #0d1117 !important;
+    border-color: #30363d !important;
+}
+
+.pp-editor-panel.pp-editor-dark .pp-editor-gutter {
+    background: #161b22 !important;
+    border-right-color: #30363d !important;
+    color: #7d8590 !important;
+}
+
+.pp-editor-panel.pp-editor-dark .pp-editor-lines {
+    color: #7d8590 !important;
+}
+
+.pp-editor-panel.pp-editor-dark textarea.pp-editor-content {
+    background: #0d1117 !important;
+    color: #e6edf3 !important;
+    caret-color: #e6edf3 !important;
+}
+
+.pp-editor-panel.pp-editor-dark textarea.pp-editor-content::selection {
+    background: #264f78 !important;
+}
+
+.pp-editor-panel.pp-editor-dark textarea.pp-editor-content:focus {
+    box-shadow: inset 0 0 0 2px #1f6feb !important;
+}
+
+.pp-editor-panel.pp-editor-dark .btn-default {
+    background: #21262d !important;
+    color: #e6edf3 !important;
+    border-color: #30363d !important;
+}
+
+.pp-editor-panel.pp-editor-dark .btn-default:hover,
+.pp-editor-panel.pp-editor-dark .btn-default:focus {
+    background: #30363d !important;
+    color: #e6edf3 !important;
+}
+
+.pp-editor-panel.pp-editor-dark .btn-default:disabled {
+    color: #7d8590 !important;
 }
 </style>
 
