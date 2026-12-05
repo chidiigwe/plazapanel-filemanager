@@ -156,6 +156,64 @@ RuntimeMaxSec=1000
     )
 
 
+def make_root_upload_units(user, group, site_root):
+    """Site-root upload socket pair (toolbar fix, Dec 2026).
+
+    Same worker as the public-web upload socket, rooted at the
+    site root instead of web/. The worker's path-aware executable
+    policy (see upload_policy.py) still refuses script uploads
+    whose target directory is inside web/; only the root is new.
+    """
+    base = f"plazapanel-root-upload-{user}"
+    socket_name = base + ".socket"
+    service_name = base + "@.service"
+
+    socket_data = f"""[Unit]
+Description=PlazaPanel site-root upload socket - {user}
+
+[Socket]
+ListenStream=/run/{base}.sock
+SocketUser=root
+SocketGroup=ispconfig
+SocketMode=0660
+Accept=yes
+RemoveOnStop=yes
+
+[Install]
+WantedBy=sockets.target
+"""
+
+    service_data = f"""[Unit]
+Description=PlazaPanel site-root upload - {user}
+
+[Service]
+Type=simple
+User={user}
+Group={group}
+ExecStart=/usr/bin/python3 -B {UPLOAD_WORKER} {site_root}
+StandardInput=socket
+StandardOutput=inherit
+StandardError=journal
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths={site_root}
+RestrictAddressFamilies=AF_UNIX
+CapabilityBoundingSet=
+UMask=0077
+TimeoutStartSec=1000
+RuntimeMaxSec=1000
+"""
+
+    return (
+        socket_name,
+        service_name,
+        socket_data,
+        service_data,
+    )
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument(
@@ -199,8 +257,12 @@ def main():
             site_dir, user, group
         )
 
+        # The registry root is the site root; the public-web
+        # upload worker stays rooted at web/ inside it. (Before
+        # this fix the site root was passed here, which would have
+        # rooted a new site's plain upload socket at the site root.)
         socket_name, service_name, socket_data, service_data = (
-            make_upload_units(user, group, web_root)
+            make_upload_units(user, group, str(Path(web_root) / "web"))
         )
 
         socket_file = UNITS / socket_name
@@ -218,6 +280,26 @@ def main():
                 f"Incomplete upload unit pair: {user}"
             )
 
+        root_socket_name, root_service_name, root_socket_data, \
+            root_service_data = make_root_upload_units(
+                user, group, web_root
+            )
+
+        root_socket_file = UNITS / root_socket_name
+        root_service_file = UNITS / root_service_name
+
+        root_socket_exists = (
+            root_socket_file.exists() or root_socket_file.is_symlink()
+        )
+        root_service_exists = (
+            root_service_file.exists() or root_service_file.is_symlink()
+        )
+
+        if root_socket_exists != root_service_exists:
+            raise RuntimeError(
+                f"Incomplete root upload unit pair: {user}"
+            )
+
         print(f"WEBSITE: {key} ({user}:{group})")
         print(
             "  Trash:",
@@ -229,11 +311,18 @@ def main():
             "EXISTING" if socket_exists else "NEW",
             socket_name,
         )
+        print(
+            "  Root upload:",
+            "EXISTING" if root_socket_exists else "NEW",
+            root_socket_name,
+        )
 
         planned.append((
             trash, uid, gid, trash_exists,
             socket_name, socket_file, service_file,
             socket_data, service_data, socket_exists,
+            root_socket_name, root_socket_file, root_service_file,
+            root_socket_data, root_service_data, root_socket_exists,
         ))
 
     if not args.apply:
@@ -246,20 +335,27 @@ def main():
         trash, uid, gid, trash_exists,
         socket_name, socket_file, service_file,
         socket_data, service_data, socket_exists,
+        root_socket_name, root_socket_file, root_service_file,
+        root_socket_data, root_service_data, root_socket_exists,
     ) in planned:
 
         if not trash_exists:
             create_trash(trash, uid, gid)
             print(f"CREATED TRASH: {trash}")
 
-        if socket_exists:
-            continue
+        if not socket_exists:
+            write_new_unit(service_file, service_data)
+            write_new_unit(socket_file, socket_data)
 
-        write_new_unit(service_file, service_data)
-        write_new_unit(socket_file, socket_data)
+            new_sockets.append(socket_name)
+            print(f"CREATED UPLOAD: {socket_name}")
 
-        new_sockets.append(socket_name)
-        print(f"CREATED UPLOAD: {socket_name}")
+        if not root_socket_exists:
+            write_new_unit(root_service_file, root_service_data)
+            write_new_unit(root_socket_file, root_socket_data)
+
+            new_sockets.append(root_socket_name)
+            print(f"CREATED ROOT UPLOAD: {root_socket_name}")
 
     if new_sockets:
         subprocess.run(

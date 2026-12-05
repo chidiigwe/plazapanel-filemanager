@@ -245,9 +245,14 @@ if (isset($_GET['domain_id'])) {
                 ? '' : $current_directory;
         }
 
-        // Upload and extraction sockets stay rooted at the public
-        // web/ docroot, so they need the web-relative directory.
-        // Outside web/ (and outside django/) they cannot run.
+        // Upload and extraction routing. django/ uses the Django
+        // sockets with the django-relative directory, web/ uses the
+        // public-web sockets with the web-relative directory, and
+        // every other directory of the site root -- including
+        // Website Home itself -- uses the site-root sockets with
+        // the site-root-relative directory. The site-root workers
+        // enforce the path-aware executable policy: .php refused
+        // everywhere, other scripts refused inside web/ only.
         $web_relative_path = $relative_path;
         if (!$is_django_directory) {
             if ($current_directory === 'web') {
@@ -257,6 +262,35 @@ if (isset($_GET['domain_id'])) {
             } else {
                 $web_relative_path = null;
             }
+        }
+
+        if ($is_django_directory) {
+            $transfer_socket =
+                'unix:///run/plazapanel-django-upload-' .
+                $system_user . '.sock';
+            $transfer_directory = $relative_path;
+            $transfer_extract_socket =
+                '/run/plazapanel-django-extract-' .
+                $system_user . '.sock';
+            $transfer_extract_directory = $relative_path;
+        } elseif ($web_relative_path !== null) {
+            $transfer_socket =
+                'unix:///run/plazapanel-upload-' .
+                $system_user . '.sock';
+            $transfer_directory = $web_relative_path;
+            $transfer_extract_socket =
+                '/run/plazapanel-extract-' .
+                $system_user . '.sock';
+            $transfer_extract_directory = $web_relative_path;
+        } else {
+            $transfer_socket =
+                'unix:///run/plazapanel-root-upload-' .
+                $system_user . '.sock';
+            $transfer_directory = $relative_path;
+            $transfer_extract_socket =
+                '/run/plazapanel-root-extract-' .
+                $system_user . '.sock';
+            $transfer_extract_directory = $relative_path;
         }
 
         // Issue a new single-use CSRF token for authenticated actions.
@@ -387,9 +421,9 @@ if (isset($_GET['domain_id'])) {
             );
             $status = 400;
 
-            $upload_socket = 'unix:///run/plazapanel-' .
-                ($is_django_directory ? 'django-upload-' : 'upload-') .
-                $system_user . '.sock';
+            // Routing (django / web / site root) was resolved
+            // above into $transfer_socket / $transfer_directory.
+            $upload_socket = $transfer_socket;
 
             if (
                 (int)$selected_site['server_id'] !== 1 ||
@@ -430,9 +464,6 @@ if (isset($_GET['domain_id'])) {
                     if (!$valid) {
                         $result['error'] =
                             'Invalid filename or file exceeds 500 MB.';
-                    } elseif ($web_relative_path === null) {
-                        $result['error'] =
-                            'Uploads are available inside web/ or django/.';
                     } else {
                         $checksum = hash_file('sha256', $temp);
                         $length = filesize($temp);
@@ -461,7 +492,7 @@ if (isset($_GET['domain_id'])) {
                             stream_set_timeout($conn, 900);
 
                             $header = json_encode(array(
-                                'directory' => $web_relative_path,
+                                'directory' => $transfer_directory,
                                 'filename' => $name,
                                 'size' => $size,
                                 'sha256' => $checksum
@@ -565,27 +596,27 @@ if (isset($_GET['domain_id'])) {
                 ) &&
                 $destination[0] !== '.';
 
+            // Routing (django / web / site root) was resolved
+            // above into $transfer_extract_socket /
+            // $transfer_extract_directory.
+            $extract_path = $transfer_extract_socket;
+
             if (
-                !is_string($web_relative_path) ||
-                strlen($web_relative_path) > 2048
+                !is_string($transfer_extract_directory) ||
+                strlen($transfer_extract_directory) > 2048
             ) {
                 $result['error'] =
-                    'Extraction is available inside web/ or django/.';
+                    'Extraction is unavailable in this folder.';
 
             } elseif (!$valid_archive || !$valid_destination) {
                 $result['error'] =
                     'Select one ZIP and enter a valid new folder name.';
 
             } else {
-                $extract_path =
-                    '/run/plazapanel-' .
-                    ($is_django_directory ? 'django-extract-' : 'extract-') .
-                    $system_user . '.sock';
-
                 $request = json_encode(array(
                     'archive' => $archive,
                     'destination' => $destination,
-                    'directory' => $web_relative_path
+                    'directory' => $transfer_extract_directory
                 ));
 
                 $conn = @stream_socket_client(

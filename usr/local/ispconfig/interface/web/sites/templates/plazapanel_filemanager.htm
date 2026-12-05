@@ -171,6 +171,7 @@
                         Move
                     </button>
                     <span class="pp-zip-status" role="status"></span>
+                    <span class="pp-toolbar-hint" role="status"></span>
 
                     <button type="button"
                             class="btn btn-default btn-sm pp-clear-selection">
@@ -3127,6 +3128,15 @@ tr:hover .pp-rename-item,
     order:20;
     font-size:12px;
 }
+.pp-selection-toolbar .pp-toolbar-hint {
+    order:21;
+    flex:1 1 100%;
+    font-size:12px;
+    color:#475569;
+}
+.pp-selection-toolbar .pp-toolbar-hint:empty {
+    display:none !important;
+}
 .pp-selection-toolbar .pp-zip-status:empty,
 .pp-selection-toolbar .pp-upload-status:empty {
     display:none !important;
@@ -3206,8 +3216,12 @@ tr:hover .pp-rename-item,
 
 </style>
 
-<!-- PlazaPanel File Manager toolbar state v1: disable actions that
-     cannot run yet instead of letting them fail silently. -->
+<!-- PlazaPanel File Manager toolbar state v2: disable only
+     actions that genuinely cannot run, and say why in plain
+     text on the page (hover titles alone do not exist on a
+     phone). Upload works in every folder, including Website
+     Home, through the site-root upload socket; Extract needs
+     exactly one ZIP file selected. -->
 <script>
 (function ($) {
     "use strict";
@@ -3216,27 +3230,51 @@ tr:hover .pp-rename-item,
         $('.pp-selection-toolbar').each(function () {
             var toolbar = $(this);
             var scope = toolbar.closest('.panel-body');
-            var count = scope.find('.pp-file-select:checked').length;
-            var dir = toolbar.attr('data-pp-current-dir') || 'home';
-            var uploadsHere = dir === 'web' || dir.indexOf('web/') === 0 ||
-                dir === 'django' || dir.indexOf('django/') === 0;
+            var selected = scope.find('.pp-file-select:checked')
+                .map(function () { return this.value; }).get();
+            var count = selected.length;
+            var singleZip = count === 1 && /\.zip$/i.test(selected[0]);
 
             toolbar.find('.pp-zip-selected, .pp-copy-selected, ' +
-                '.pp-move-selected, .pp-download-selected, ' +
-                '.pp-trash-selected')
+                '.pp-move-selected, .pp-trash-selected, ' +
+                '.pp-clear-selection')
                 .prop('disabled', count === 0);
 
-            toolbar.find('.pp-extract-zip')
-                .prop('disabled', count === 0 || !uploadsHere)
-                .attr('title', uploadsHere
-                    ? 'Extract the selected ZIP file into a new folder'
-                    : 'Extraction is available inside web/ or django/.');
+            toolbar.find('.pp-download-selected')
+                .prop('disabled', count !== 1)
+                .attr('title', count === 1
+                    ? 'Download the selected file'
+                    : 'Download needs exactly one file selected.');
 
+            toolbar.find('.pp-extract-zip')
+                .prop('disabled', !singleZip)
+                .attr('title', singleZip
+                    ? 'Extract the selected ZIP file into a new folder'
+                    : 'Extract needs exactly one ZIP file selected.');
+
+            // Upload is available in every folder now, including
+            // Website Home: the site-root upload socket serves it.
             toolbar.find('.pp-upload-button')
-                .prop('disabled', !uploadsHere)
-                .attr('title', uploadsHere
-                    ? ''
-                    : 'Uploads are available inside web/ or django/.');
+                .prop('disabled', false)
+                .attr('title', 'Upload files to this folder');
+
+            var message;
+            if (count === 0) {
+                message = 'Upload works in this folder. ' +
+                    'Select a file or folder to copy, move, zip, ' +
+                    'download or delete.';
+            } else if (singleZip) {
+                message = '1 ZIP file selected. Copy, move, ' +
+                    'download, zip, extract and delete are available.';
+            } else if (count === 1) {
+                message = '1 file selected. Copy, move, download, ' +
+                    'zip and delete are available.';
+            } else {
+                message = count + ' selected. Copy, move, zip and ' +
+                    'delete are available. Download and extract ' +
+                    'need exactly one file selected.';
+            }
+            toolbar.find('.pp-toolbar-hint').text(message);
         });
     }
 

@@ -17,7 +17,9 @@ Client processes are spawned with runuser so each socket connection
 carries the peer uid it claims to carry; the --client mode below is
 that spawned client. All test artefacts live under
 web/plazapanel-live-tests/socket-tests (and the Django equivalent),
-are named ``lt-*``, and are removed by tearDownClass. No production
+are named ``lt-*``, and are removed by tearDownClass. Root-socket
+tests place ``lt-*`` files at the site root itself and trash + purge
+them in the test, so nothing remains there either. No production
 site, no user file, and no executable file is ever uploaded or
 requested over HTTP by these tests.
 """
@@ -42,6 +44,8 @@ from live_test_config import (  # noqa: E402
     FILE_SOCKET,
     PILOT_WORKSPACE,
     PREFIX,
+    ROOT_EXTRACT_SOCKET,
+    ROOT_UPLOAD_SOCKET,
     SCRATCH,
     SHELL_CREATE_SOCKET,
     SHELL_GATEWAY_SOCKET,
@@ -153,6 +157,7 @@ class LiveSocketTests(unittest.TestCase):
         for path in (
             FILE_SOCKET, DJANGO_SOCKET, UPLOAD_SOCKET,
             DJANGO_UPLOAD_SOCKET, EXTRACT_SOCKET, DJANGO_EXTRACT_SOCKET,
+            ROOT_UPLOAD_SOCKET, ROOT_EXTRACT_SOCKET,
             SHELL_GATEWAY_SOCKET, SHELL_LIST_SOCKET, SHELL_SOCKET,
             SHELL_CREATE_SOCKET,
         ):
@@ -382,6 +387,114 @@ class LiveSocketTests(unittest.TestCase):
         self.assertTrue(purged["ok"], purged)
         self.assertEqual(purged["deleted_count"], 1)
 
+    # -- site-root sockets (toolbar fix: upload/extract at home) --
+
+    def _trash_purge_root(self, names):
+        """Trash then permanently purge lt-* files at the site root."""
+        trashed = client_request("ispconfig", FILE_SOCKET, {
+            "operation": "trash_selected",
+            "directory": "", "names": names,
+        })
+        self.assertTrue(trashed["ok"], trashed)
+        listed = client_request("ispconfig", FILE_SOCKET, {
+            "operation": "trash_list", "directory": "",
+        })
+        mine = [
+            item for item in listed["items"]
+            if item["name"] in names
+        ]
+        self.assertEqual(len(mine), len(names), listed)
+        purged = client_request("ispconfig", FILE_SOCKET, {
+            "operation": "trash_purge_files",
+            "directory": "", "item_ids": [item["id"] for item in mine],
+        })
+        self.assertTrue(purged["ok"], purged)
+        self.assertEqual(purged["deleted_count"], len(names))
+
+    def _root_names(self):
+        listed = client_request("ispconfig", FILE_SOCKET, {
+            "operation": "list", "directory": "",
+            "page": 1, "per_page": 25,
+        })
+        self.assertTrue(listed["ok"], listed)
+        return [entry["name"] for entry in listed["entries"]]
+
+    def test_ipc_rejects_www_data_on_root_upload_socket(self):
+        reply = client_upload(
+            "www-data", ROOT_UPLOAD_SOCKET, "",
+            PREFIX + "denied.txt", b"denied\n",
+        )
+        self.assertFalse(reply["ok"])
+        self.assertEqual(reply["error"], "Unauthorized IPC client")
+
+    def test_ipc_rejects_www_data_on_root_extract_socket(self):
+        reply = client_json("www-data", "request", ROOT_EXTRACT_SOCKET,
+                            json.dumps({
+                                "archive": PREFIX + "clean.zip",
+                                "destination": PREFIX + "denied",
+                                "directory": "",
+                            }))
+        self.assertFalse(reply["ok"])
+        self.assertEqual(reply["error"], "Unauthorized IPC client")
+
+    def test_root_upload_txt_accepted_then_trashed_and_purged(self):
+        data = b"live root socket upload\n"
+        reply = client_upload(
+            "ispconfig", ROOT_UPLOAD_SOCKET, "",
+            PREFIX + "root-upload.txt", data,
+        )
+        self.assertTrue(reply["ok"], reply)
+        self.assertEqual(reply["size"], len(data))
+        self.assertIn(PREFIX + "root-upload.txt", self._root_names())
+
+        downloaded = client_request("ispconfig", FILE_SOCKET, {
+            "operation": "download_file",
+            "directory": "",
+            "filename": PREFIX + "root-upload.txt",
+        })
+        self.assertTrue(downloaded["ok"], downloaded)
+        import base64
+        self.assertEqual(
+            base64.b64decode(downloaded["content"]), data
+        )
+        self._trash_purge_root([PREFIX + "root-upload.txt"])
+        self.assertNotIn(
+            PREFIX + "root-upload.txt", self._root_names()
+        )
+
+    def test_root_upload_php_refused_and_no_file_created(self):
+        reply = client_upload(
+            "ispconfig", ROOT_UPLOAD_SOCKET, "",
+            PREFIX + "evil.php", b"<?php echo 'x'; ?>\n",
+        )
+        self.assertFalse(reply["ok"], reply)
+        self.assertIn("Executable file type", reply["error"])
+        self.assertNotIn(PREFIX + "evil.php", self._root_names())
+
+    def test_root_upload_py_accepted_at_root_refused_in_web(self):
+        # Path-aware policy: .py may land at the site root, where
+        # the web server cannot execute it, but never inside web/.
+        accepted = client_upload(
+            "ispconfig", ROOT_UPLOAD_SOCKET, "",
+            PREFIX + "root-script.py", b"print('root')\n",
+        )
+        self.assertTrue(accepted["ok"], accepted)
+
+        refused = client_upload(
+            "ispconfig", ROOT_UPLOAD_SOCKET, "web",
+            PREFIX + "web-script.py", b"print('web')\n",
+        )
+        self.assertFalse(refused["ok"], refused)
+        self.assertIn("Executable file type", refused["error"])
+
+        self._trash_purge_root([PREFIX + "root-script.py"])
+        listed = client_request("ispconfig", FILE_SOCKET, {
+            "operation": "list", "directory": "web",
+            "page": 1, "per_page": 25,
+        })
+        names = [entry["name"] for entry in listed["entries"]]
+        self.assertNotIn(PREFIX + "web-script.py", names)
+
     def test_upload_duplicate_name_refused(self):
         data = b"first\n"
         first = client_upload(
@@ -541,6 +654,102 @@ class LiveSocketTests(unittest.TestCase):
                 WEB_ROOT, SOCKET_DIR, PREFIX + "extracted")],
             timeout=60,
         )
+
+    def _zip_bytes(self, entries):
+        import io
+        import zipfile
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as archive:
+            for name, data in entries.items():
+                archive.writestr(name, data)
+        return buf.getvalue()
+
+    def test_root_extract_clean_zip(self):
+        # The archive itself arrives through the root upload socket.
+        uploaded = client_upload(
+            "ispconfig", ROOT_UPLOAD_SOCKET, "",
+            PREFIX + "root-clean.zip",
+            self._zip_bytes({
+                "hello.txt": b"hello from the root extract test\n",
+                "nested/inner.txt": b"inner\n",
+            }),
+        )
+        self.assertTrue(uploaded["ok"], uploaded)
+
+        reply = client_json("ispconfig", "request", ROOT_EXTRACT_SOCKET,
+                            json.dumps({
+                                "archive": PREFIX + "root-clean.zip",
+                                "destination": PREFIX + "root-extracted",
+                                "directory": "",
+                            }))
+        self.assertTrue(reply["ok"], reply)
+        self.assertIn(PREFIX + "root-extracted", self._root_names())
+
+        inner = client_request("ispconfig", FILE_SOCKET, {
+            "operation": "list",
+            "directory": PREFIX + "root-extracted",
+            "page": 1, "per_page": 25,
+        })
+        self.assertTrue(inner["ok"], inner)
+        self.assertIn(
+            "hello.txt",
+            [entry["name"] for entry in inner["entries"]],
+        )
+        # Clean up: trash the extracted folder and the archive;
+        # purge covers files only, so the archive is purged, the
+        # folder is restored, then removed from the filesystem.
+        client_request("ispconfig", FILE_SOCKET, {
+            "operation": "trash_selected",
+            "directory": "",
+            "names": [PREFIX + "root-extracted",
+                      PREFIX + "root-clean.zip"],
+        })
+        listed = client_request("ispconfig", FILE_SOCKET, {
+            "operation": "trash_list", "directory": "",
+        })
+        by_name = {
+            item["name"]: item for item in listed["items"]
+        }
+        purged = client_request("ispconfig", FILE_SOCKET, {
+            "operation": "trash_purge_files",
+            "directory": "",
+            "item_ids": [by_name[PREFIX + "root-clean.zip"]["id"]],
+        })
+        self.assertTrue(purged["ok"], purged)
+        self.assertEqual(purged["deleted_count"], 1)
+        client_request("ispconfig", FILE_SOCKET, {
+            "operation": "trash_restore",
+            "directory": "",
+            "item_id": by_name[PREFIX + "root-extracted"]["id"],
+        })
+        run_as(
+            "web2",
+            ["rm", "-rf", os.path.join(
+                SITE_ROOT, PREFIX + "root-extracted")],
+            timeout=60,
+        )
+
+    def test_root_extract_php_zip_refused(self):
+        uploaded = client_upload(
+            "ispconfig", ROOT_UPLOAD_SOCKET, "",
+            PREFIX + "root-php.zip",
+            self._zip_bytes({
+                "evil.php": b"<?php echo 'must not extract'; ?>\n",
+                "ok.txt": b"ok\n",
+            }),
+        )
+        self.assertTrue(uploaded["ok"], uploaded)
+
+        reply = client_json("ispconfig", "request", ROOT_EXTRACT_SOCKET,
+                            json.dumps({
+                                "archive": PREFIX + "root-php.zip",
+                                "destination": PREFIX + "root-php-out",
+                                "directory": "",
+                            }))
+        self.assertFalse(reply["ok"], reply)
+        self.assertIn("Executable files", reply["error"])
+        self.assertNotIn(PREFIX + "root-php-out", self._root_names())
+        self._trash_purge_root([PREFIX + "root-php.zip"])
 
     # -- PHP -> socket round trip -------------------------------
 

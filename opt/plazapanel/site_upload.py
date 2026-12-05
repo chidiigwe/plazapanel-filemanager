@@ -14,6 +14,7 @@ from upload_policy import (
     BlockedExecutableError,
     check_filename,
     is_public_web_root,
+    is_web_directory,
 )
 
 MAX_FILE = 500 * 1024 * 1024
@@ -122,7 +123,17 @@ def upload(sock, root):
 
     name = component(header["filename"])
 
-    check_filename(name, is_public_web_root(root))
+    # Path-aware executable policy: a worker rooted at web/ treats
+    # every target as public web; a worker rooted at the site root
+    # treats only targets inside web/ as public web, so script
+    # files (.py/.sh/.cgi/.pl) may land at the root or in django/
+    # -- where the web server cannot execute them -- but never
+    # inside web/. PHP-family extensions stay refused everywhere.
+    directory = header["directory"]
+    public_web = is_public_web_root(root) or (
+        isinstance(directory, str) and is_web_directory(directory)
+    )
+    check_filename(name, public_web)
 
     size = header["size"]
     digest = header["sha256"]

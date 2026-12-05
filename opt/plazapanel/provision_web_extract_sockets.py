@@ -51,6 +51,36 @@ def public_units(user, group, root):
     return name, service, socket_data, service_data
 
 
+def root_units(user, group, root):
+    # Site-root extraction (toolbar fix, Dec 2026): the same
+    # extraction worker, rooted at the site root instead of web/.
+    # Its path-aware executable policy still refuses archives
+    # containing scripts when the target directory is inside web/.
+    name, service, socket_data, service_data = make_units(
+        user, group, Path(root)
+    )
+
+    # Reuse the tested extraction service template,
+    # with separate site-root socket names.
+    old = f"plazapanel-django-extract-{user}"
+    new = f"plazapanel-root-extract-{user}"
+
+    name = name.replace(old, new)
+    service = service.replace(old, new)
+
+    socket_data = socket_data.replace(old, new)
+    service_data = service_data.replace(old, new)
+
+    socket_data = socket_data.replace(
+        "Django extraction", "site-root extraction"
+    )
+    service_data = service_data.replace(
+        "Django extraction", "site-root extraction"
+    )
+
+    return name, service, socket_data, service_data
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--apply", action="store_true")
@@ -84,9 +114,13 @@ def main():
         name, service, socket_data, service_data = (
             public_units(user, group, root)
         )
+        root_name, root_service, root_socket_data, \
+            root_service_data = root_units(user, group, root)
 
         socket_file = UNIT_DIR / name
         service_file = UNIT_DIR / service
+        root_socket_file = UNIT_DIR / root_name
+        root_service_file = UNIT_DIR / root_service
 
         socket_exists = (
             socket_file.exists() or socket_file.is_symlink()
@@ -94,22 +128,42 @@ def main():
         service_exists = (
             service_file.exists() or service_file.is_symlink()
         )
+        root_socket_exists = (
+            root_socket_file.exists() or root_socket_file.is_symlink()
+        )
+        root_service_exists = (
+            root_service_file.exists() or root_service_file.is_symlink()
+        )
 
         if socket_exists != service_exists:
             raise RuntimeError(
                 f"Incomplete extraction service: {user}"
             )
 
+        if root_socket_exists != root_service_exists:
+            raise RuntimeError(
+                f"Incomplete root extraction service: {user}"
+            )
+
         if socket_exists:
             print(f"EXISTING: {user}")
-            continue
+        else:
+            print(f"NEW: {user}:{group} -> {root}")
 
-        print(f"NEW: {user}:{group} -> {root}")
+            planned.append((
+                name, socket_file, service_file,
+                socket_data, service_data
+            ))
 
-        planned.append((
-            name, socket_file, service_file,
-            socket_data, service_data
-        ))
+        if root_socket_exists:
+            print(f"EXISTING ROOT: {user}")
+        else:
+            print(f"NEW ROOT: {user}:{group} -> {root}")
+
+            planned.append((
+                root_name, root_socket_file, root_service_file,
+                root_socket_data, root_service_data
+            ))
 
     if not args.apply:
         print(f"PREVIEW: {len(planned)} extraction sockets")

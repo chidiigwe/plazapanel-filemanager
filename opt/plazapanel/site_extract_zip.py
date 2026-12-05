@@ -16,7 +16,11 @@ import tempfile
 import zipfile
 from pathlib import Path
 
-from upload_policy import blocked_extension, is_public_web_root
+from upload_policy import (
+    blocked_extension,
+    is_public_web_root,
+    is_web_directory,
+)
 
 MAX_ZIP = 500 * 1024 * 1024
 MAX_TOTAL = 2 * 1024 * 1024 * 1024
@@ -38,9 +42,32 @@ def check_root(path):
         raise ValueError("Invalid workspace")
 
     if info.st_uid != os.geteuid():
-        raise ValueError("Workspace ownership mismatch")
+        # ISPConfig site roots are root-owned; anchor identity on
+        # the web/ docroot, owned by this worker's user -- the same
+        # anchor open_target_directory uses below. The site root
+        # carries a POSIX ACL whose mask sets group-write mode bits,
+        # so raw mode bits cannot judge it; the anchor, the
+        # root-owned group, and the ban on other-write bound it
+        # instead. The group-writable branch below is skipped for
+        # a root-owned site root.
+        if info.st_uid != 0 or info.st_gid != 0:
+            raise ValueError("Workspace ownership mismatch")
 
-    if info.st_mode & 0o022:
+        if info.st_mode & 0o002:
+            raise ValueError("Unsafe workspace permissions")
+
+        web_path = path / "web"
+        web_info = web_path.lstat()
+
+        if (
+            not stat.S_ISDIR(web_info.st_mode)
+            or web_info.st_uid != os.geteuid()
+            or web_info.st_dev != info.st_dev
+            or web_path.resolve(strict=True) != web_path
+        ):
+            raise ValueError("Workspace ownership mismatch")
+
+    elif info.st_mode & 0o022:
         # ISPConfig public web directories may use mode 0770.
         # Never allow other-writable directories.
         if info.st_mode & 0o002:
@@ -175,12 +202,15 @@ def inspect_zip(z, public_web=False):
 
 
 
-def set_public_permissions(stage, root):
+def set_public_permissions(stage, public_web):
     """Prepare newly extracted public website files for Apache.
 
     Never modify existing website files or Django workspace files.
+    Applies whenever the extraction target is the public web
+    docroot, whether the worker itself is rooted at web/ or at
+    the site root with a target directory inside web/.
     """
-    if root.name != "web":
+    if not public_web:
         return
 
     owner = os.geteuid()
@@ -302,8 +332,17 @@ def main():
                 raise ValueError("Invalid archive ownership or size")
 
             with zipfile.ZipFile(archive_file) as z:
+                # Path-aware executable policy, as in
+                # site_upload.py: the target is public web when
+                # the worker is rooted at web/ or the target
+                # directory is inside web/. A .py inside an
+                # archive extracted at the site root is allowed;
+                # the same archive extracted into web/ is refused.
+                public_web = is_public_web_root(root) or (
+                    is_web_directory(args.directory)
+                )
                 checked, total = inspect_zip(
-                    z, public_web=is_public_web_root(root)
+                    z, public_web=public_web
                 )
 
                 print("Archive:", args.archive)
@@ -381,7 +420,7 @@ def main():
 
                 # Atomic installation; never replace an existing
                 # target, including an empty directory or symlink.
-                set_public_permissions(stage, root)
+                set_public_permissions(stage, public_web)
                 install_no_replace(
                     root_fd, stage.name, args.destination
                 )

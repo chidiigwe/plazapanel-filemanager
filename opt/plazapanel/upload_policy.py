@@ -17,6 +17,19 @@ depth around that proven fact:
   They stay allowed outside web/: notably .py, the Django language,
   which must flow into django/ workspaces at the site root.
 
+Site-root rule (toolbar fix, Dec 2026): the site root itself is
+not the docroot -- the vhost DocumentRoot is web/, PHP executes
+only under web/ (FilesMatch -> php-fcgi), and the Django WSGI
+application serves only its configured wsgi.py, so no file placed
+at the site root can execute through the web server. Uploads and
+extracts at the site root therefore use the same path-aware rule:
+WEB_BLOCKED extensions are refused when the target directory is
+inside web/ and allowed at the root, in django/, and in other
+site-root folders. The check is path-aware, not socket-aware: a
+worker rooted at the site root still refuses a .py whose target
+directory is web/, and a worker rooted at web/ refuses every
+WEB_BLOCKED extension whatever directory it is given.
+
 Note: .py files already live under some web/ trees (e.g. a Django
 project deployed under web/regina). This policy blocks NEW .py
 uploads/extracts into web/; it never touches existing files.
