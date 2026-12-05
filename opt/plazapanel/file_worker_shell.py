@@ -53,8 +53,35 @@ def main():
     try:
         fd = os.open(root, flags)
 
-        if os.fstat(fd).st_uid != os.geteuid():
-            fail("Site ownership does not match worker identity.")
+        root_info = os.fstat(fd)
+
+        if root_info.st_uid != os.geteuid():
+            # ISPConfig site roots are root-owned; anchor identity
+            # on the web/ docroot, owned by this worker's user.
+            # This is the same rule file_worker.py applies, so
+            # the Shell Browser lists the same site root as the
+            # File Manager. A home directory owned by this user
+            # still passes the plain ownership check above.
+            if root_info.st_uid != 0:
+                fail("Site ownership does not match worker identity.")
+
+            web_fd = os.open(
+                "web",
+                os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW,
+                dir_fd=fd,
+            )
+
+            try:
+                web_info = os.fstat(web_fd)
+            finally:
+                os.close(web_fd)
+
+            if (
+                not stat.S_ISDIR(web_info.st_mode)
+                or web_info.st_uid != os.geteuid()
+                or web_info.st_dev != root_info.st_dev
+            ):
+                fail("Site ownership does not match worker identity.")
 
         for part in parts:
             next_fd = os.open(part, flags, dir_fd=fd)

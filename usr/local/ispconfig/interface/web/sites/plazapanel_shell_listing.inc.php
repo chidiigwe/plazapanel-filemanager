@@ -1,16 +1,26 @@
 <?php
 /*
- * PlazaPanel SSH File Manager.
- * Read-only listings for authorized accounts.
- * Write toolbar limited to the SSH pilot workspace.
+ * PlazaPanel Shell Browser.
+ *
+ * One file root per website, shared with the File Manager:
+ * the website root (/var/www/clients/clientN/webN). The
+ * gateway resolves the selected SSH/SFTP account to that
+ * root, so this page lists the same files the File Manager
+ * shows for the same website, and changes made here appear
+ * there (and the other way around).
+ *
+ * Authorization is ISPConfig record-level authorization for
+ * the selected account (see plazapanel_shell_accounts.inc.php);
+ * every operation is validated again by the gateway and by
+ * the filesystem worker. Uploads and extractions use the
+ * per-website upload/extract sockets, rooted at web/ and
+ * django/, exactly as the File Manager uses them.
+ *
+ * The bare directory name 'home' is the website root itself,
+ * as in the File Manager: the real home/ directory cannot be
+ * listed (it is traverse-only), so home/<account> stays out
+ * of reach until that is decided separately.
  */
-
-$pilot_userid = (int)$app->auth->get_user_id();
-$pilot_type = $_SESSION['s']['user']['typ'] ?? '';
-
-$pilot_allowed =
-    ($pilot_userid === 1 && $pilot_type === 'admin') ||
-    ($pilot_userid === 2 && $pilot_type === 'user');
 
 function pp_shell_gateway_call($data) {
     $socket = @stream_socket_client(
@@ -57,6 +67,11 @@ if ($selected !== null) {
         exit;
     }
 
+    // 'home' is the website root itself, as in the File Manager.
+    if ($dir === 'home') {
+        $dir = '';
+    }
+
     $parts = $dir === '' ? array() : explode('/', $dir);
 
     if (count($parts) > 32) {
@@ -79,10 +94,17 @@ if ($selected !== null) {
     $base_url = 'sites/plazapanel_shell_files.php'
         . '?shell_user_id=' . $id;
 
-    $workspace = 'plazapanel-pilot-949bd70e20';
+    $site_root = (string)($selected['document_root'] ?? '');
+    $domain_id = (int)($selected['parent_domain_id'] ?? 0);
 
-    // Show File Manager controls for every authorized SSH account.
-    // Backend authorization remains unchanged.
+    $filemanager_url = $domain_id > 0
+        ? 'sites/plazapanel_filemanager.php?domain_id='
+            . $domain_id
+            . ($dir !== '' ? '&dir=' . rawurlencode($dir) : '')
+        : 'sites/plazapanel_filemanager.php';
+
+    // The File Manager controls are offered for every authorized
+    // SSH/SFTP account. Backend authorization is unchanged.
     $can_write = true;
 
     $result = pp_shell_gateway_call(array(
@@ -95,8 +117,18 @@ if ($selected !== null) {
 
     echo '<div class="panel panel-default">';
     echo '<div class="panel-heading">';
-    echo '<strong>SSH/SFTP File Manager</strong>';
+    echo '<strong>Shell Browser</strong>';
     echo '</div><div class="panel-body">';
+
+    echo '<div class="alert alert-info">';
+    echo 'Same files as the File Manager. Website files: <code>';
+    echo pp_shell_escape($site_root);
+    echo '</code> — changes here appear in the File Manager, ';
+    echo 'and the other way around. ';
+    echo '<a href="#" data-load-content="';
+    echo pp_shell_escape($filemanager_url);
+    echo '">Open in File Manager</a>';
+    echo '</div>';
 
     if (!is_array($result) ||
         ($result['ok'] ?? false) !== true ||
@@ -144,7 +176,10 @@ if ($selected !== null) {
                 . pp_shell_escape($token['csrf_key']) . '">';
 
             echo '<div class="alert alert-info">';
-            echo 'Pilot write access enabled in this test workspace.';
+            echo 'Create, edit, upload, zip and extract work here ';
+            echo 'on the same website files as the File Manager. ';
+            echo 'Uploads and extractions are available inside ';
+            echo 'web/ or django/.';
             echo '</div>';
 
             echo '<div class="row">';
@@ -216,6 +251,132 @@ if ($selected !== null) {
             echo '</p>';
 
             echo '</form>';
+
+            echo '<div class="row" style="margin-top:12px">';
+
+            echo '<div class="col-md-6">';
+            echo '<form method="post" action="'
+                . $form_url . '" enctype="multipart/form-data">';
+            echo $hidden;
+            echo '<label>Upload file</label>';
+            echo '<input type="file" name="pp_upload" required>';
+            echo '<p style="margin-top:8px">';
+            echo '<button class="btn btn-primary btn-sm" '
+                . 'name="operation" value="upload_file">';
+            echo 'Upload</button></p>';
+            echo '<p class="text-muted">Uploads are available '
+                . 'inside web/ or django/. Executable files '
+                . '(.php, and scripts inside web/) are refused.</p>';
+            echo '</form></div>';
+
+            echo '<div class="col-md-6">';
+            echo '<form method="post" action="'
+                . $form_url . '">';
+            echo $hidden;
+            echo '<label>Extract ZIP archive</label>';
+            echo '<input class="form-control" '
+                . 'name="archive_name" '
+                . 'placeholder="archive.zip" required>';
+            echo '<input class="form-control" '
+                . 'name="destination_name" '
+                . 'placeholder="New folder name" required>';
+            echo '<p style="margin-top:8px">';
+            echo '<button class="btn btn-success btn-sm" '
+                . 'name="operation" value="extract_zip">';
+            echo 'Extract</button></p>';
+            echo '<p class="text-muted">Extraction is available '
+                . 'inside web/ or django/.</p>';
+            echo '</form></div></div>';
+
+            $trash_url = $base_url
+                . ($dir !== ''
+                    ? '&dir=' . rawurlencode($dir) : '')
+                . '&trash=1';
+
+            echo '<p style="margin-top:12px">';
+            echo '<a href="#" data-load-content="';
+            echo pp_shell_escape($trash_url);
+            echo '">View Trash</a></p>';
+
+            if (($_GET['trash'] ?? '') === '1') {
+                $trash = pp_shell_gateway_call(array(
+                    'username' => $selected['username'],
+                    'operation' => 'trash_list',
+                    'directory' => ''
+                ));
+
+                echo '<div class="panel panel-default">';
+                echo '<div class="panel-heading"><strong>';
+                echo 'Trash</strong></div><div class="panel-body">';
+
+                if (!is_array($trash) ||
+                    ($trash['ok'] ?? false) !== true ||
+                    !is_array($trash['items'] ?? null)) {
+                    echo '<p>Trash is unavailable.</p>';
+                } elseif (count($trash['items']) === 0) {
+                    echo '<p>Trash is empty.</p>';
+                } else {
+                    echo '<table class="table table-striped">';
+                    echo '<thead><tr><th>Name</th>'
+                        . '<th>Was in</th><th>Deleted</th>'
+                        . '<th>Actions</th></tr></thead><tbody>';
+
+                    foreach ($trash['items'] as $item) {
+                        if (!is_array($item) ||
+                            !is_string($item['id'] ?? null) ||
+                            !is_string($item['name'] ?? null)) {
+                            continue;
+                        }
+
+                        $item_id = $item['id'];
+
+                        echo '<tr><td>';
+                        echo pp_shell_escape($item['name']);
+                        echo '</td><td>';
+                        echo pp_shell_escape(
+                            $item['directory'] ?? ''
+                        );
+                        echo '</td><td>';
+                        echo pp_shell_escape(
+                            $item['deleted_at'] ?? ''
+                        );
+                        echo '</td><td>';
+
+                        echo '<form method="post" action="'
+                            . $form_url . '" '
+                            . 'style="display:inline">';
+                        echo $hidden;
+                        echo '<input type="hidden" '
+                            . 'name="item_id" value="'
+                            . pp_shell_escape($item_id) . '">';
+                        echo '<button class="btn btn-default '
+                            . 'btn-sm" name="operation" '
+                            . 'value="trash_restore">'
+                            . 'Restore</button></form> ';
+
+                        echo '<form method="post" action="'
+                            . $form_url . '" '
+                            . 'style="display:inline" '
+                            . 'onsubmit="return confirm('
+                            . "'Delete this item permanently?'"
+                            . ')">';
+                        echo $hidden;
+                        echo '<input type="hidden" '
+                            . 'name="item_ids[]" value="'
+                            . pp_shell_escape($item_id) . '">';
+                        echo '<button class="btn btn-danger '
+                            . 'btn-sm" name="operation" '
+                            . 'value="trash_purge_files">'
+                            . 'Delete forever</button></form>';
+
+                        echo '</td></tr>';
+                    }
+
+                    echo '</tbody></table>';
+                }
+
+                echo '</div></div>';
+            }
         }
 
         $edit = $_GET['edit'] ?? null;
@@ -307,7 +468,14 @@ if ($selected !== null) {
 
             $name = $entry['name'];
 
-            if ($name === '' || $name[0] === '.' ||
+            // Dotfiles are shown, as in the File Manager
+            // (a .htaccess created there must be visible here).
+            // Dot-directories stay hidden: neither surface lets
+            // a directory path start with '.', so they cannot
+            // be entered (.ssh included).
+            if ($name === '' || $name === '.' || $name === '..' ||
+                ($entry['type'] === 'directory'
+                    && $name[0] === '.') ||
                 strpos($name, '/') !== false ||
                 strpos($name, '\\') !== false ||
                 strpos($name, chr(0)) !== false) {
@@ -349,6 +517,16 @@ if ($selected !== null) {
                     echo ' <a href="#" data-load-content="';
                     echo pp_shell_escape($url);
                     echo '">[Edit]</a>';
+
+                    $download_url =
+                        'sites/plazapanel_shell_manage.php'
+                        . '?shell_user_id=' . $id
+                        . '&directory=' . rawurlencode($dir)
+                        . '&download=' . rawurlencode($name);
+
+                    echo ' <a href="';
+                    echo pp_shell_escape($download_url);
+                    echo '">[Download]</a>';
                 }
             }
 

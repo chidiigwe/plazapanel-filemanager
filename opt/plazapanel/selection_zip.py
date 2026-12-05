@@ -52,7 +52,10 @@ def create_selection_zip(root, directory, names, destination):
                 os.close(folder)
                 folder = following
 
-            validate_directory(folder)
+            # The site root itself is ISPConfig-owned (root);
+            # validate_directory accepts it only when the
+            # root fd is passed, as create_folder does.
+            validate_directory(folder, root_fd)
 
             temporary = ".plazapanel-zip-" + secrets.token_hex(16)
             fd = os.open(

@@ -48,8 +48,32 @@ def directory_parts(directory):
 def open_directory(root, parts):
     fd = os.open(root, DIR)
     try:
-        if os.fstat(fd).st_uid != os.geteuid():
-            raise ValueError("Website ownership mismatch")
+        info = os.fstat(fd)
+        uid = os.geteuid()
+        device = info.st_dev
+
+        if info.st_uid != uid:
+            # ISPConfig site roots are root-owned; anchor identity
+            # on the web/ docroot, owned by this worker's user.
+            # Same rule as site_trash.open_directory, so the Shell
+            # Browser trashes at the site root exactly like the
+            # File Manager does.
+            if info.st_uid != 0:
+                raise ValueError("Website ownership mismatch")
+
+            web_fd = os.open("web", DIR, dir_fd=fd)
+
+            try:
+                web_info = os.fstat(web_fd)
+            finally:
+                os.close(web_fd)
+
+            if (
+                not stat.S_ISDIR(web_info.st_mode)
+                or web_info.st_uid != uid
+                or web_info.st_dev != device
+            ):
+                raise ValueError("Website ownership mismatch")
 
         for part in parts:
             nxt = os.open(part, DIR, dir_fd=fd)

@@ -1,5 +1,12 @@
 #!/usr/bin/env python3
-"""PlazaPanel 0.9.27: unprivileged read-only site socket."""
+"""PlazaPanel 0.9.27: unprivileged site socket for SSH/SFTP accounts.
+
+Serves the Shell Browser through the system-wide gateway,
+rooted at the website root shared with the File Manager.
+File operations are the same shared modules the File Manager
+socket uses; upload and extraction keep their own sockets,
+rooted at web/ and django/.
+"""
 
 import json
 import os
@@ -356,9 +363,26 @@ def main():
 
     if (
         not stat.S_ISDIR(info.st_mode)
-        or info.st_uid != os.geteuid()
+        or (info.st_uid != os.geteuid() and info.st_uid != 0)
     ):
         sys.exit("Website ownership mismatch")
+
+    if info.st_uid == 0:
+        # ISPConfig site roots are root-owned; anchor identity on
+        # the web/ docroot, which must belong to this worker's user.
+        try:
+            web_info = os.stat(
+                os.path.join(root, "web"), follow_symlinks=False
+            )
+        except OSError:
+            sys.exit("Website ownership mismatch")
+
+        if (
+            not stat.S_ISDIR(web_info.st_mode)
+            or web_info.st_uid != os.geteuid()
+            or web_info.st_dev != info.st_dev
+        ):
+            sys.exit("Website ownership mismatch")
 
     # systemd passes the listening socket as file descriptor 3.
     if int(os.environ.get("LISTEN_FDS", "0")) != 1:

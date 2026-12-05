@@ -1,7 +1,8 @@
 <?php
 /*
- * PlazaPanel SSH/SFTP File Manager
+ * PlazaPanel Shell Browser
  * Authorized SSH/SFTP file management.
+ * One file root per website, shared with the File Manager.
  * Filesystem actions are restricted by the gateway.
  */
 
@@ -59,9 +60,10 @@ function pp_shell_escape($value) {
 }
 
 echo '<div class="page-header">';
-echo '<h1>File Manager — SSH/SFTP Pilot</h1>';
+echo '<h1>Shell Browser</h1>';
 echo '<p class="text-muted">';
-echo 'Select an SSH/SFTP account already created in ISPConfig.';
+echo 'Select an SSH/SFTP account already created in ISPConfig. ';
+echo 'Each account opens the same website files as the File Manager.';
 echo '</p></div>';
 
 if ($selected !== null) {
@@ -71,8 +73,10 @@ if ($selected !== null) {
     echo '<p>Website: ';
     echo pp_shell_escape($selected['domain']);
     echo '</p>';
-    echo '<p>Account authorization passed. ';
-    echo 'Available actions depend on account permissions and workspace restrictions.</p>';
+    echo '<p>Website files: <code>';
+    echo pp_shell_escape($selected['document_root']);
+    echo '</code> — the same files the File Manager shows for ';
+    echo 'this website.</p>';
     echo '</div>';
 }
 
@@ -87,7 +91,7 @@ if (count($accounts) === 0) {
 } else {
     echo '<table class="table table-striped">';
     echo '<thead><tr>';
-    echo '<th>Website</th><th>SSH/SFTP Account</th><th>Action</th>';
+    echo '<th>Website</th><th>Website Files</th><th>SSH/SFTP Account</th><th>Action</th>';
     echo '</tr></thead><tbody>';
 
     foreach ($accounts as $account) {
@@ -97,7 +101,9 @@ if (count($accounts) === 0) {
 
         echo '<tr><td>';
         echo pp_shell_escape($account['domain']);
-        echo '</td><td>';
+        echo '</td><td><code>';
+        echo pp_shell_escape($account['document_root']);
+        echo '</code></td><td>';
         echo pp_shell_escape($account['username']);
         echo '</td><td>';
         echo '<a href="#" class="btn btn-default btn-sm" ';

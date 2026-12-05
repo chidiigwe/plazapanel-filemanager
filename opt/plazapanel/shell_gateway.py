@@ -1,5 +1,19 @@
 #!/usr/bin/env python3
-"""PlazaPanel SSH gateway with restricted pilot write operations."""
+"""PlazaPanel SSH gateway: one site root per website.
+
+Every SSH/SFTP account resolves to the website root shared
+with the File Manager (``/var/www/clients/clientN/webN``), so
+the Shell Browser and the File Manager show the same files.
+The former pilot scoping (a single pilot username and a pilot
+workspace directory) was dead code -- ``in_pilot_workspace()``
+was defined but never called, and the listing page already
+offered writes to every authorized account -- so it is removed
+rather than wired in: authorization is ISPConfig record-level
+authorization for the selected account, plus the gateway's
+per-request validation and the worker's filesystem checks.
+Uploads and extractions keep their own sockets, rooted at
+web/ and django/, exactly as the File Manager uses them.
+"""
 
 import json
 import os
@@ -7,17 +21,19 @@ import socket
 import subprocess
 import sys
 
-from shell_account_identity import resolve_home
+from shell_account_identity import resolve_site_root
 
 MAX_REQUEST = 2 * 1024 * 1024
 MAX_RESPONSE = 12 * 1024 * 1024
 
-PILOT_USERNAME = "chidiigwetestingssh"
-PILOT_WORKSPACE = "plazapanel-pilot-949bd70e20"
-
 READ_ONLY = {"list"}
 
-PILOT_OPERATIONS = {
+# Operations the gateway runs for any authorized SSH/SFTP
+# account, in the account's website root. Upload and extract
+# are not JSON operations: the PHP layer talks to the
+# per-website upload/extract sockets directly, as the
+# File Manager does.
+ACCOUNT_OPERATIONS = {
     "create_folder",
     "create_file",
     "edit_read",
@@ -27,6 +43,9 @@ PILOT_OPERATIONS = {
     "move_selected",
     "zip_selected",
     "trash_selected",
+    "trash_list",
+    "trash_restore",
+    "trash_purge_files",
     "download_file",
     "list_folders",
 }
@@ -66,25 +85,6 @@ def read_line(conn, limit):
     return bytes(data[:-1])
 
 
-def in_pilot_workspace(path):
-    if not isinstance(path, str):
-        return False
-
-    chunks = path.split("/")
-
-    return (
-        len(chunks) >= 1
-        and chunks[0] == PILOT_WORKSPACE
-        and all(
-            chunk not in ("", ".", "..", ".plazapanel-trash")
-            and "\\" not in chunk
-            and "\x00" not in chunk
-            for chunk in chunks
-        )
-    )
-
-
-
 def validate_account_request(request):
     """Validate filesystem requests for an existing Unix account."""
     operation = request.get("operation")
@@ -109,6 +109,9 @@ def validate_account_request(request):
             "directory", "destination", "names"
         },
         "trash_selected": {"directory", "names"},
+        "trash_list": {"directory"},
+        "trash_restore": {"directory", "item_id"},
+        "trash_purge_files": {"directory", "item_ids"},
         "download_file": {"directory", "filename"},
         "list_folders": {"directory", "page"},
     }
@@ -202,11 +205,37 @@ def validate_account_request(request):
         if type(page) is not int or not 1 <= page <= 100:
             raise ValueError("Invalid page")
 
+    if operation in ("trash_restore", "trash_purge_files"):
+        # Trash item ids are 32 lowercase hex characters
+        # (see site_trash_shell.valid_id); the worker
+        # re-validates them before touching the trash.
+        if operation == "trash_restore":
+            item_ids = [request["item_id"]]
+        else:
+            item_ids = request["item_ids"]
+
+        if (
+            not isinstance(item_ids, list)
+            or not 1 <= len(item_ids) <= 50
+            or any(
+                not isinstance(item_id, str)
+                or len(item_id) != 32
+                or any(
+                    c not in "0123456789abcdef"
+                    for c in item_id
+                )
+                for item_id in item_ids
+            )
+            or len(set(item_ids)) != len(item_ids)
+        ):
+            raise ValueError("Invalid trash item")
+
+
 def run_worker(account, request):
     command = [
         "/usr/bin/python3",
         "/opt/plazapanel/shell_operation_worker.py",
-        account["home"],
+        account["site_root"],
     ]
 
     encoded = (
@@ -269,7 +298,7 @@ def handle(conn):
         username = data.get("username")
         operation = data.get("operation")
 
-        if operation not in READ_ONLY | PILOT_OPERATIONS:
+        if operation not in READ_ONLY | ACCOUNT_OPERATIONS:
             raise ValueError("Operation not enabled")
 
         if operation == "list":
@@ -284,7 +313,7 @@ def handle(conn):
         else:
             validate_account_request(data)
 
-        account = resolve_home(username)
+        account = resolve_site_root(username)
 
         worker_request = {
             key: value

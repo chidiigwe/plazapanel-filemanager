@@ -218,6 +218,24 @@ if (isset($_GET['domain_id'])) {
         (int)$site['domain_id'] .
         '&dir=django'
     );
+
+    // The Shell Browser opens the same website files as the
+    // File Manager, at the same website root. Link straight
+    // to this website's first authorized SSH/SFTP account
+    // when one exists, otherwise to the account list.
+    require_once __DIR__ . '/plazapanel_shell_accounts.inc.php';
+
+    $shell_url = 'sites/plazapanel_shell_files.php';
+
+    foreach (pp_shell_authorized_accounts($app) as $account) {
+        if ((int)$account['parent_domain_id'] === $id) {
+            $shell_url .= '?shell_user_id=' .
+                (int)$account['shell_user_id'];
+            break;
+        }
+    }
+
+    $app->tpl->setVar('django_shell_url', $shell_url);
 }
 
 $app->tpl->pparse();
