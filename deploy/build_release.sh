@@ -54,6 +54,11 @@ while read -r f; do
     cp -a "$REPO/$f" "$STAGE/root/$f"
 done < "$STAGE/files.txt"
 cp -a "$STAGE/MANIFEST-release.sha256" "$STAGE/root/MANIFEST-release.sha256"
+# Normalise modes: the staging tree must be readable by every user,
+# because the deploy verification runs the verify client as the
+# ispconfig and www-data users. (A copied file once arrived with
+# mode 771 and an unmapped group, which made runuser reads fail.)
+chmod -R a+rX "$STAGE/root"
 
 TARBALL="$OUT/$NAME.tar.gz"
 tar czf "$TARBALL" -C "$STAGE/root" . || { echo "ERROR: tar failed" >&2; exit 2; }

@@ -79,6 +79,9 @@ note "db dump complete: $(stat -c %s "$BACKUP_DIR/dbispconfig.sql") bytes"
 note "verifying staged release against its manifest"
 [ -f "$STAGING/MANIFEST-release.sha256" ] \
     || fail "staged release has no MANIFEST-release.sha256"
+# Make the staging tree readable by every user: the verification
+# step runs the verify client as the ispconfig and www-data users.
+chmod -R a+rX "$STAGING" || fail "cannot fix staging modes"
 (cd "$STAGING" && sha256sum -c MANIFEST-release.sha256) \
     || fail "staged release failed manifest verification"
 note "release manifest verified"

@@ -142,15 +142,26 @@ def cmd_sockets(_args):
     if not sockets:
         print("FAIL sockets: no plazapanel socket units found")
         return 1
+    # Only enabled units must be active. A socket can be correctly
+    # disabled: the Django reconciler revokes the Django sockets of
+    # websites without Django approval, and those stay inactive.
     failed = []
+    enabled = 0
+    disabled = 0
     for unit in sockets:
+        rc, _ = run(["systemctl", "is-enabled", "--quiet", unit])
+        if rc != 0:
+            disabled += 1
+            continue
+        enabled += 1
         rc, out = run(["systemctl", "is-active", "--quiet", unit])
         if rc != 0:
             failed.append(unit)
     if failed:
-        print(f"FAIL sockets: inactive: {', '.join(failed)}")
+        print(f"FAIL sockets: enabled but inactive: {', '.join(failed)}")
         return 1
-    print(f"PASS sockets: {len(sockets)} plazapanel socket units active")
+    print(f"PASS sockets: {enabled} enabled plazapanel socket units active "
+          f"({disabled} correctly disabled)")
     return 0
 
 
@@ -174,14 +185,19 @@ def cmd_sites(_args):
         return 1
     failed = []
     checked = 0
+    # Sites are checked over plain HTTP on port 80. Port 443 on this
+    # host speaks plain HTTP as well (a TLS handshake fails there
+    # with "wrong version number"); HTTPS terminates at the
+    # Cloudflare proxy in front of the host, so :443 is not a
+    # serving check from inside the container.
     for site in registry.get("sites", {}).values():
         domain = site.get("domain")
         if not domain:
             continue
         checked += 1
-        rc, code = run(["curl", "-sk", "-o", "/dev/null", "-w", "%{http_code}",
-                        "--max-time", "15", "--resolve",
-                        f"{domain}:443:127.0.0.1", f"https://{domain}/"])
+        rc, code = run(["curl", "-s", "-o", "/dev/null", "-w", "%{http_code}",
+                        "--max-time", "20", "--resolve",
+                        f"{domain}:80:127.0.0.1", f"http://{domain}/"])
         if code.strip() not in ("200", "301", "302", "303"):
             failed.append(f"{domain}={code.strip() or 'no-answer'}")
     if failed:
