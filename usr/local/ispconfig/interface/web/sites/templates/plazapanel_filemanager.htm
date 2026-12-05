@@ -189,6 +189,12 @@
                             border:1px solid #ddd;border-radius:4px;
                             box-sizing:border-box;background:#fff;">
                     <h4 style="margin-top:0;">Trash Manager</h4>
+                    <p>
+                        <button type="button"
+                                class="btn btn-default btn-sm pp-trash-back">
+                            &larr; Back to files
+                        </button>
+                    </p>
                     <div class="pp-trash-message"
                          role="status">Loading trash...</div>
                     <div class="pp-trash-list"
@@ -1320,13 +1326,35 @@
                 return;
             }
 
+            // Trash is its own view: while it is open the file
+            // listing, create panel and toolbar are hidden, so the
+            // page is not two long tables stacked on each other.
+            var body = panel.closest('.panel-body');
+
             if (panel.is(':visible')) {
                 panel.hide();
+                body.removeClass('pp-trash-open');
                 return;
             }
 
             panel.show();
+            body.addClass('pp-trash-open');
             loadTrash(panel);
+        });
+
+    $(document)
+        .off('click.pptrashback', '.pp-trash-back')
+        .on('click.pptrashback', '.pp-trash-back', function () {
+            var panel = $(this).closest('.pp-trash-manager');
+            var body = panel.closest('.panel-body');
+
+            panel.hide();
+            body.removeClass('pp-trash-open');
+
+            // Reset a half-finished permanent-delete confirmation.
+            panel.find('.pp-purge-selected')
+                .removeData('confirm')
+                .text('Delete Permanently');
         });
 })(jQuery);
 </script>
@@ -1356,6 +1384,13 @@
 
             var restored = 0;
             var failed = [];
+            // Names are shown in failure messages, never the
+            // internal trash IDs.
+            var names = {};
+            panel.find('.pp-trash-item-select:checked').each(function () {
+                names[this.value] = $(this).closest('tr')
+                    .find('td').eq(1).text();
+            });
 
             for (var i = 0; i < ids.length; i++) {
                 message.text(
@@ -1378,9 +1413,12 @@
                     if (result && result.ok === true) {
                         restored++;
                     } else {
-                        failed.push(ids[i] + ': ' +
-                            (result && result.error
-                                ? result.error : 'Not confirmed'));
+                        failed.push({
+                            id: ids[i],
+                            name: names[ids[i]] || ids[i],
+                            detail: (result && result.error
+                                ? result.error : 'Not confirmed')
+                        });
                     }
                 } catch (xhr) {
                     var detail =
@@ -1394,7 +1432,11 @@
                                 .trim()
                                 .substring(0, 500);
 
-                    failed.push(ids[i] + ': ' + detail);
+                    failed.push({
+                        id: ids[i],
+                        name: names[ids[i]] || ids[i],
+                        detail: detail
+                    });
                 }
             }
 
@@ -1403,7 +1445,7 @@
             // Remove checkmarks only for successfully restored entries.
             panel.find('.pp-trash-item-select:checked').each(function () {
                 if (!failed.some(function (entry) {
-                    return entry.startsWith(this.value + ': ');
+                    return entry.id === this.value;
                 }, this)) {
                     $(this).closest('tr').remove();
                 }
@@ -1411,7 +1453,10 @@
 
             message.text(
                 restored + ' restored; ' + failed.length + ' failed.' +
-                (failed.length ? ' ' + failed.slice(0, 3).join('; ') : '')
+                (failed.length ? ' ' + failed.slice(0, 3).map(
+                    function (entry) {
+                        return entry.name + ': ' + entry.detail;
+                    }).join('; ') : '')
             );
 
             if (restored > 0) {
@@ -1560,8 +1605,8 @@
                 button.data('confirm', signature);
                 button.text('Confirm Permanent Delete (' + ids.length + ')');
                 message.text(
-                    'Warning: selected files will be permanently deleted. ' +
-                    'This action cannot be undone. Folders are not supported.'
+                    'Warning: selected files and folders will be ' +
+                    'permanently deleted. This action cannot be undone.'
                 );
                 return;
             }
@@ -1585,6 +1630,8 @@
                 }
 
                 var deleted = result.deleted || [];
+                // Failures carry the item name and a plain reason;
+                // internal trash IDs are never shown to the user.
                 var failed = result.failed || [];
 
                 deleted.forEach(function (id) {
@@ -1597,7 +1644,17 @@
                     deleted.length + ' permanently deleted; ' +
                     failed.length + ' failed.' +
                     (failed.length
-                        ? ' Failed IDs: ' + failed.slice(0, 5).join(', ')
+                        ? ' ' + failed.slice(0, 5).map(
+                            function (entry) {
+                                if (
+                                    entry && typeof entry === 'object'
+                                ) {
+                                    return (entry.name || entry.id) +
+                                        ': ' + (entry.reason ||
+                                            'could not be deleted');
+                                }
+                                return String(entry);
+                            }).join('; ')
                         : '')
                 );
             }).fail(function (xhr) {
@@ -1766,27 +1823,54 @@
         });
     }
 
+    // Upload: several files at once, or a whole folder.
+    // Folder upload uses the standard directory picker
+    // (webkitdirectory); each file carries its folder-relative
+    // path, the server recreates the nested folders, and every
+    // file is checked against the upload policy on its own
+    // target directory -- a refused file is reported by name
+    // and the rest of the folder still uploads.
+    var MAX_UPLOAD_FILES = 100;
+
     function installUpload() {
         $('.pp-selection-toolbar').each(function () {
             var toolbar = $(this);
 
             if (toolbar.find('.pp-upload-button').length) return;
 
-            var input = $('<input>', {
+            var filesInput = $('<input>', {
                 type: 'file',
                 multiple: true,
                 class: 'pp-upload-input',
                 css: { display: 'none' }
             });
 
-            var button = $('<button>', {
+            var folderInput = $('<input>', {
+                type: 'file',
+                multiple: true,
+                class: 'pp-upload-folder-input',
+                css: { display: 'none' }
+            });
+            folderInput.attr('webkitdirectory', '');
+
+            var filesButton = $('<button>', {
                 type: 'button',
                 class: 'btn btn-default btn-sm pp-upload-button',
-                text: 'Upload',
+                text: 'Upload files',
+                title: 'Upload one or more files to this folder',
                 css: { marginLeft: '8px' }
             });
 
-            toolbar.append(input, button);
+            var folderButton = $('<button>', {
+                type: 'button',
+                class: 'btn btn-default btn-sm pp-upload-folder-button',
+                text: 'Upload folder',
+                title: 'Upload a whole folder, keeping its subfolders',
+                css: { marginLeft: '8px' }
+            });
+
+            toolbar.append(filesInput, folderInput,
+                filesButton, folderButton);
         });
     }
 
@@ -1801,11 +1885,37 @@
         });
 
     $(document)
-        .off('change.ppupload', '.pp-upload-input')
-        .on('change.ppupload', '.pp-upload-input', async function () {
+        .off('click.ppuploadfolder', '.pp-upload-folder-button')
+        .on('click.ppuploadfolder', '.pp-upload-folder-button',
+            function () {
+                $(this).closest('.pp-selection-toolbar')
+                    .find('.pp-upload-folder-input')
+                    .trigger('click');
+            });
+
+    function relativeDirectory(file) {
+        // Folder-relative directory of a file picked with the
+        // directory picker, e.g. "photos/sub" for
+        // "photos/sub/image.jpg". '' for a plain file upload.
+        var path = file.webkitRelativePath || '';
+
+        if (!path || path.indexOf('/') === -1) return '';
+
+        return path.slice(0, path.lastIndexOf('/'));
+    }
+
+    function uploadDisplayName(file) {
+        return file.webkitRelativePath || file.name;
+    }
+
+    $(document)
+        .off('change.ppupload', '.pp-upload-input, .pp-upload-folder-input')
+        .on('change.ppupload', '.pp-upload-input, .pp-upload-folder-input',
+            async function () {
             var input = $(this);
             var toolbar = input.closest('.pp-selection-toolbar');
-            var button = toolbar.find('.pp-upload-button');
+            var button = toolbar.find(
+                '.pp-upload-button, .pp-upload-folder-button');
             var files = Array.prototype.slice.call(this.files || []);
 
             if (!files.length) return;
@@ -1818,6 +1928,15 @@
                 return;
             }
 
+            if (files.length > MAX_UPLOAD_FILES) {
+                window.alert(
+                    'Please upload no more than ' + MAX_UPLOAD_FILES +
+                    ' files at once. The first ' + MAX_UPLOAD_FILES +
+                    ' will be uploaded.'
+                );
+                files = files.slice(0, MAX_UPLOAD_FILES);
+            }
+
             var status = toolbar.find('.pp-upload-status');
 
             if (!status.length) {
@@ -1828,6 +1947,17 @@
                 }).appendTo(toolbar);
             }
 
+            var results = toolbar.find('.pp-upload-results');
+
+            if (!results.length) {
+                results = $('<div>', {
+                    class: 'pp-upload-results',
+                    role: 'status'
+                }).appendTo(toolbar);
+            }
+
+            results.empty();
+
             button.prop('disabled', true);
 
             var succeeded = 0;
@@ -1835,6 +1965,13 @@
 
             for (var i = 0; i < files.length; i++) {
                 var file = files[i];
+                var displayName = uploadDisplayName(file);
+                var folder = relativeDirectory(file);
+
+                status.text(
+                    'Uploading ' + (i + 1) +
+                    '/' + files.length + ': ' + displayName
+                );
 
                 try {
                     var token = await freshToken();
@@ -1847,6 +1984,9 @@
 
                     data.append('pp_action', 'upload_file');
                     data.append('pp_upload', file, file.name);
+                    if (folder) {
+                        data.append('pp_relative_path', folder);
+                    }
                     data.append('_csrf_id', token.csrf_id);
                     data.append('_csrf_key', token.csrf_key);
 
@@ -1873,7 +2013,7 @@
                                         status.text(
                                             'Uploading ' + (i + 1) +
                                             '/' + files.length + ': ' +
-                                            percent + '%'
+                                            displayName + ' ' + percent + '%'
                                         );
                                     }
                                 );
@@ -1885,12 +2025,21 @@
 
                     if (response && response.ok === true) {
                         succeeded++;
+                        $('<div>').addClass('pp-upload-ok')
+                            .text(displayName + ' — uploaded.')
+                            .appendTo(results);
                     } else {
                         failures.push(
-                            file.name + ': ' +
+                            displayName + ': ' +
                             (response && response.error
                                 ? response.error : 'Upload not confirmed')
                         );
+                        $('<div>').addClass('pp-upload-failed')
+                            .text(displayName + ': ' +
+                                (response && response.error
+                                    ? response.error
+                                    : 'Upload not confirmed'))
+                            .appendTo(results);
                     }
                 } catch (error) {
                     var detail =
@@ -1898,7 +2047,10 @@
                             ? error.responseJSON.error
                             : (error.message || 'Upload failed');
 
-                    failures.push(file.name + ': ' + detail);
+                    failures.push(displayName + ': ' + detail);
+                    $('<div>').addClass('pp-upload-failed')
+                        .text(displayName + ': ' + detail)
+                        .appendTo(results);
                 }
             }
 
@@ -1909,10 +2061,6 @@
                 succeeded + ' uploaded; ' +
                 failures.length + ' failed.'
             );
-
-            if (failures.length) {
-                window.alert(failures.join('\n'));
-            }
 
             if (succeeded > 0) {
                 refreshListing();
@@ -2072,7 +2220,13 @@
     overflow-wrap: anywhere;
 }
 
-/* Trash Manager */
+/* Trash Manager: its own view. While it is open, the file
+   listing, create panel, toolbar and editor are hidden, so the
+   page is not two long tables stacked on each other. */
+.panel-body.pp-trash-open > :not(.pp-trash-manager) {
+    display: none !important;
+}
+
 .pp-trash-manager {
     max-width: 100% !important;
     min-width: 0 !important;
@@ -2087,6 +2241,69 @@
 .pp-trash-list {
     max-width: 100%;
     overflow-x: auto;
+}
+
+/* Compact spacing v1: the File Manager page had large empty
+   vertical gaps -- card padding, heading margins, the gaps
+   around the create panel and toolbar, and tall table rows.
+   These rules tighten them so the listing is visible without
+   scrolling past empty space. Content, operations and touch
+   targets are unchanged: buttons keep their 38px height. */
+.panel-body:has(.pp-selection-toolbar) {
+    padding: 12px 14px !important;
+}
+.panel-body:has(.pp-selection-toolbar) > p:first-child {
+    margin: 0 0 6px !important;
+}
+.panel-body:has(.pp-selection-toolbar) .alert {
+    margin: 8px 0 !important;
+    padding: 8px 12px !important;
+}
+.panel-body:has(.pp-selection-toolbar) h4 {
+    margin: 6px 0 2px !important;
+}
+.panel-body:has(.pp-selection-toolbar) h4 + p.text-muted {
+    margin: 0 0 6px !important;
+}
+.pp-create-panel {
+    margin: 8px 0 !important;
+    padding: 10px 12px !important;
+}
+.pp-create-panel .pp-create-row {
+    margin-top: 6px !important;
+}
+.pp-create-panel .pp-create-status,
+.pp-create-panel .pp-create-hint {
+    margin-top: 6px !important;
+}
+.panel-body:has(.pp-selection-toolbar) .table-wrapper th {
+    padding: 8px 10px !important;
+}
+.panel-body:has(.pp-selection-toolbar) .table-wrapper td {
+    padding: 7px 10px !important;
+}
+.pp-trash-manager {
+    padding: 10px !important;
+    margin-bottom: 10px !important;
+}
+.pp-trash-manager h4 {
+    margin: 0 0 6px !important;
+}
+.pp-trash-manager > p {
+    margin: 0 0 8px !important;
+}
+.pp-upload-status {
+    padding: 6px 10px !important;
+}
+.page-header {
+    margin: 0 0 10px !important;
+    padding-bottom: 6px !important;
+}
+.page-header h1 {
+    margin: 0 0 2px !important;
+}
+.page-header p.text-muted {
+    margin: 0 !important;
 }
 
 /* Tablet */
@@ -3106,6 +3323,23 @@ tr:hover .pp-rename-item,
     white-space:nowrap;
 }
 .pp-selection-toolbar .pp-upload-button {order:2}
+.pp-selection-toolbar .pp-upload-folder-button {order:2}
+.pp-selection-toolbar .pp-upload-results {
+    order:22;
+    flex:1 1 100%;
+    font-size:12px;
+    max-height:120px;
+    overflow-y:auto;
+}
+.pp-selection-toolbar .pp-upload-results:empty {
+    display:none !important;
+}
+.pp-selection-toolbar .pp-upload-results .pp-upload-ok {
+    color:#166534;
+}
+.pp-selection-toolbar .pp-upload-results .pp-upload-failed {
+    color:#b91c1c;
+}
 .pp-selection-toolbar .pp-copy-selected {order:3}
 .pp-selection-toolbar .pp-move-selected {order:4}
 .pp-selection-toolbar .pp-download-selected {order:5}
@@ -3254,13 +3488,18 @@ tr:hover .pp-rename-item,
 
             // Upload is available in every folder now, including
             // Website Home: the site-root upload socket serves it.
-            toolbar.find('.pp-upload-button')
+            // Both upload buttons stay enabled: files, or a folder.
+            toolbar.find('.pp-upload-button, .pp-upload-folder-button')
                 .prop('disabled', false)
                 .attr('title', 'Upload files to this folder');
 
+            toolbar.find('.pp-upload-folder-button')
+                .attr('title',
+                    'Upload a whole folder, keeping its subfolders');
+
             var message;
             if (count === 0) {
-                message = 'Upload works in this folder. ' +
+                message = 'Upload files, or a whole folder, here. ' +
                     'Select a file or folder to copy, move, zip, ' +
                     'download or delete.';
             } else if (singleZip) {

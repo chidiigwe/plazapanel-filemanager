@@ -407,6 +407,142 @@ if (isset($_GET['domain_id'])) {
             exit;
         }
 
+        // Folder upload: the directory part of a file's
+        // webkitRelativePath, relative to the current folder.
+        // Mirrors upload_policy.py (upload_policy is authoritative;
+        // this pre-check only refuses early so a refused file does
+        // not leave empty folders behind).
+        // BEGIN plazapanel_upload_helpers
+        function plazapanel_validate_relative_path($relative_path) {
+            // Returns the directory components, or false when invalid.
+            // '' means the file goes directly into the current folder.
+            if (!is_string($relative_path)) {
+                return false;
+            }
+            if ($relative_path === '') {
+                return array();
+            }
+            if (
+                strlen($relative_path) > 2048 ||
+                $relative_path[0] === '/' ||
+                substr($relative_path, -1) === '/'
+            ) {
+                return false;
+            }
+            $parts = explode('/', $relative_path);
+            foreach ($parts as $part) {
+                if (
+                    $part === '' || $part === '.' || $part === '..' ||
+                    strlen($part) > 255 ||
+                    preg_match('~[\\\\/\x00-\x1f\x7f]~', $part)
+                ) {
+                    return false;
+                }
+            }
+            return $parts;
+        }
+
+        function plazapanel_blocked_upload_extension($name, $public_web) {
+            // Mirror of upload_policy.blocked_extension: PHP-family
+            // extensions are blocked everywhere; other script
+            // extensions only inside the public web docroot.
+            $lower = strtolower($name);
+            if (strpos($lower, '.') === false) {
+                return null;
+            }
+            if ($lower[0] === '.' && substr_count($lower, '.') === 1) {
+                $ext = $lower;
+            } else {
+                $ext = '.' . substr($lower, strrpos($lower, '.') + 1);
+            }
+            $always = array(
+                '.php', '.php3', '.php4', '.php5', '.php7', '.php8',
+                '.phtml', '.phar'
+            );
+            if (in_array($ext, $always, true)) {
+                return $ext;
+            }
+            if ($public_web) {
+                $web = array('.cgi', '.pl', '.py', '.sh');
+                if (in_array($ext, $web, true)) {
+                    return $ext;
+                }
+            }
+            return null;
+        }
+
+        function plazapanel_socket_json($socket_path, $payload, $timeout) {
+            // One JSON request + one JSON reply over a Unix socket.
+            // Returns the decoded reply array, or null on failure.
+            $conn = @stream_socket_client(
+                'unix://' . $socket_path, $errno, $errstr, 5
+            );
+            if ($conn === false || $payload === false) {
+                if (is_resource($conn)) {
+                    fclose($conn);
+                }
+                return null;
+            }
+            stream_set_timeout($conn, $timeout);
+            $payload .= "\n";
+            $offset = 0;
+            while ($offset < strlen($payload)) {
+                $n = @fwrite($conn, substr($payload, $offset));
+                if ($n === false || $n === 0) {
+                    break;
+                }
+                $offset += $n;
+            }
+            $raw = $offset === strlen($payload)
+                ? @fgets($conn, 16384) : false;
+            $meta = stream_get_meta_data($conn);
+            fclose($conn);
+            if ($meta['timed_out'] || !is_string($raw)) {
+                return null;
+            }
+            $decoded = json_decode($raw, true);
+            return is_array($decoded) ? $decoded : null;
+        }
+
+        function plazapanel_ensure_subfolders(
+            $site_socket_path, $base_directory, $parts
+        ) {
+            // Creates each component of $parts under $base_directory
+            // through the file socket, treating "already exists" as
+            // success. Returns true, or an error string.
+            $current = $base_directory;
+            foreach ($parts as $part) {
+                $reply = plazapanel_socket_json(
+                    $site_socket_path,
+                    json_encode(array(
+                        'operation' => 'create_folder',
+                        'directory' => $current,
+                        'name' => $part
+                    )),
+                    30
+                );
+                if (!is_array($reply) || !is_bool($reply['ok'] ?? null)) {
+                    return 'Folder creation was not confirmed.';
+                }
+                if ($reply['ok'] !== true) {
+                    $error = $reply['error'] ?? '';
+                    if ($error !==
+                        'A file or folder with this name already exists.'
+                    ) {
+                        return $error !== ''
+                            ? $error : 'Folder creation failed.';
+                    }
+                    // Already exists: the upload worker refuses the
+                    // target when it is not a directory, so a file
+                    // of that name fails safely below.
+                }
+                $current = $current === ''
+                    ? $part : $current . '/' . $part;
+            }
+            return true;
+        }
+        // END plazapanel_upload_helpers
+
         // Development pilot: per-website streaming file uploads.
         // This code is reached after normal site authorization.
         if (
@@ -461,10 +597,85 @@ if (isset($_GET['domain_id'])) {
                         is_string($temp) &&
                         is_uploaded_file($temp);
 
+                    $sub_parts = null;
+                    $target_directory = $transfer_directory;
+
                     if (!$valid) {
                         $result['error'] =
                             'Invalid filename or file exceeds 500 MB.';
                     } else {
+                        // Folder upload: the file's folder-relative
+                        // directory (webkitRelativePath minus the file
+                        // name). Each component is validated, the
+                        // subfolders are created through the file
+                        // socket, and the upload goes to the combined
+                        // target directory -- so the policy is enforced
+                        // by the worker on the real target directory.
+                        $sub_parts = plazapanel_validate_relative_path(
+                            $_POST['pp_relative_path'] ?? ''
+                        );
+                        if ($sub_parts === false) {
+                            $result['error'] =
+                                'Invalid upload folder path.';
+                            $sub_parts = null;
+                        }
+
+                        if ($sub_parts !== null) {
+                            $target_directory = $transfer_directory;
+                            foreach ($sub_parts as $part) {
+                                $target_directory = $target_directory === ''
+                                    ? $part
+                                    : $target_directory . '/' . $part;
+                            }
+
+                            // PHP-side mirror of the upload policy, so
+                            // a refused file is reported before any
+                            // folder is created. The worker re-checks
+                            // and is authoritative. Django workspaces
+                            // are never public web; the web socket is
+                            // rooted at web/ so every target is public
+                            // web; the root socket's target is
+                            // site-root-relative, so only a target at
+                            // web/ or under it is public web.
+                            if ($is_django_directory) {
+                                $target_public_web = false;
+                            } elseif ($web_relative_path !== null) {
+                                $target_public_web = true;
+                            } else {
+                                $target_public_web =
+                                    $target_directory === 'web' ||
+                                    strpos(
+                                        $target_directory, 'web/'
+                                    ) === 0;
+                            }
+                            $blocked = plazapanel_blocked_upload_extension(
+                                $name, $target_public_web
+                            );
+                            if ($blocked !== null) {
+                                $result['error'] =
+                                    'Executable file type \'' . $blocked .
+                                    '\' is not allowed' .
+                                    ($target_public_web
+                                        ? ' in the public web directory.'
+                                        : '.');
+                                $sub_parts = null;
+                            }
+                        }
+
+                        if ($sub_parts !== null && count($sub_parts) > 0) {
+                            $ensured = plazapanel_ensure_subfolders(
+                                $site_socket_path,
+                                $relative_path,
+                                $sub_parts
+                            );
+                            if ($ensured !== true) {
+                                $result['error'] = $ensured;
+                                $sub_parts = null;
+                            }
+                        }
+                    }
+
+                    if ($sub_parts !== null && $valid) {
                         $checksum = hash_file('sha256', $temp);
                         $length = filesize($temp);
                         $source = @fopen($temp, 'rb');
@@ -492,7 +703,7 @@ if (isset($_GET['domain_id'])) {
                             stream_set_timeout($conn, 900);
 
                             $header = json_encode(array(
-                                'directory' => $transfer_directory,
+                                'directory' => $target_directory,
                                 'filename' => $name,
                                 'size' => $size,
                                 'sha256' => $checksum

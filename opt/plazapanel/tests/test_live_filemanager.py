@@ -386,21 +386,35 @@ class LiveModuleTests(LiveTestCase):
         self.assertEqual(items[PREFIX + "trash.txt"]["type"], "file")
         self.assertEqual(items[PREFIX + "trashdir"]["type"], "folder")
 
-        # Only regular files can be purged; the folder is reported
-        # as failed, by design, and stays in the trash.
+        # Folders can be purged too, with their contents: the file
+        # and the folder are both permanently deleted.
         purged = purge_trash_files(
             SITE_ROOT,
             [items[PREFIX + "trash.txt"]["id"],
              items[PREFIX + "trashdir"]["id"]],
         )
-        self.assertEqual(
-            purged["deleted"], [items[PREFIX + "trash.txt"]["id"]]
-        )
-        self.assertEqual(
-            purged["failed"], [items[PREFIX + "trashdir"]["id"]]
-        )
+        self.assertEqual(purged["deleted_count"], 2)
+        self.assertEqual(purged["failed_count"], 0)
+        self.assertEqual(purged["failed"], [])
+        self.assertFalse(os.path.exists(self.web(PREFIX + "trashdir")))
+        remaining = {
+            item["name"]
+            for item in list_trash(SITE_ROOT)["items"]
+        }
+        self.assertNotIn(PREFIX + "trash.txt", remaining)
+        self.assertNotIn(PREFIX + "trashdir", remaining)
 
         # The folder restores to its original directory, intact.
+        os.makedirs(self.web(PREFIX + "trashdir"), exist_ok=True)
+        write_file(self.web(PREFIX + "trashdir/inner.txt"), b"inner\n")
+        result = move_to_trash(
+            SITE_ROOT, directory, [PREFIX + "trashdir"],
+        )
+        self.assertTrue(result["ok"])
+        items = {
+            item["name"]: item
+            for item in list_trash(SITE_ROOT)["items"]
+        }
         restored = restore_from_trash(
             SITE_ROOT, items[PREFIX + "trashdir"]["id"]
         )
@@ -408,6 +422,48 @@ class LiveModuleTests(LiveTestCase):
         self.assertTrue(os.path.exists(
             self.web(PREFIX + "trashdir/inner.txt")
         ))
+        # Leave the restored folder for tearDown cleanup.
+        shutil.rmtree(self.web(PREFIX + "trashdir"))
+
+    def test_trash_purge_folder_with_symlink_fails_by_name(self):
+        from site_trash import (
+            list_trash,
+            move_to_trash,
+            purge_trash_files,
+        )
+
+        directory = "web/" + SCRATCH
+        folder = self.web(PREFIX + "linkdir")
+        os.makedirs(folder, exist_ok=True)
+        write_file(folder + "/inner.txt", b"inner\n")
+        os.symlink("inner.txt", folder + "/link.txt")
+
+        result = move_to_trash(
+            SITE_ROOT, directory, [PREFIX + "linkdir"],
+        )
+        self.assertTrue(result["ok"])
+        items = {
+            item["name"]: item
+            for item in list_trash(SITE_ROOT)["items"]
+        }
+        self.assertIn(PREFIX + "linkdir", items)
+
+        # A folder containing a symlink is refused, and the failure
+        # names the folder and says why -- never a raw trash ID.
+        purged = purge_trash_files(
+            SITE_ROOT, [items[PREFIX + "linkdir"]["id"]],
+        )
+        self.assertEqual(purged["deleted_count"], 0)
+        self.assertEqual(purged["failed_count"], 1)
+        self.assertEqual(purged["failed"][0]["name"], PREFIX + "linkdir")
+        self.assertIn("symlink", purged["failed"][0]["reason"])
+
+        # The folder stays in the trash, still restorable.
+        remaining = {
+            item["name"]
+            for item in list_trash(SITE_ROOT)["items"]
+        }
+        self.assertIn(PREFIX + "linkdir", remaining)
 
     def test_trash_rejects_bad_selection(self):
         from site_trash import move_to_trash

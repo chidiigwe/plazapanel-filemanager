@@ -338,11 +338,67 @@ def restore_from_trash(root, item_id):
         os.close(trash_fd)
 
 
-def purge_trash_files(root, item_ids):
-    """Permanently remove selected regular files already in private trash.
+def _purge_entry(trash_fd, stored_name, depth, budget):
+    """Permanently remove one trashed entry, recursing into folders.
 
-    Does not recursively delete directories or follow symlinks.
-    Partial successes are reported explicitly.
+    Everything happens through file descriptors rooted at the trash
+    directory: no path is ever followed, symlinks and special files
+    are refused rather than followed, and every entry must be owned
+    by this website user. Returns (True, '') on success, or
+    (False, reason) when the entry -- or anything inside it -- could
+    not be removed; entries already removed before the failure stay
+    removed, and the item stays in the trash so the user can retry.
+    ``budget`` caps the total entries removed for one item.
+    """
+    if depth > 64:
+        return False, "folder is nested too deeply to delete safely"
+    if budget[0] <= 0:
+        return False, "folder contains too many items to delete at once"
+
+    info = os.stat(stored_name, dir_fd=trash_fd, follow_symlinks=False)
+
+    if info.st_uid != os.geteuid():
+        return False, "not owned by this website user"
+
+    if stat.S_ISREG(info.st_mode):
+        if info.st_nlink != 1:
+            return False, "hard-linked file cannot be permanently deleted"
+        os.unlink(stored_name, dir_fd=trash_fd)
+        budget[0] -= 1
+        return True, ""
+
+    if not stat.S_ISDIR(info.st_mode):
+        return False, "unsupported entry (symlink or special file)"
+
+    dir_fd = os.open(stored_name, DIR, dir_fd=trash_fd)
+    try:
+        dir_info = os.fstat(dir_fd)
+        if dir_info.st_uid != os.geteuid():
+            return False, "not owned by this website user"
+
+        with os.scandir(dir_fd) as entries:
+            names = [entry.name for entry in entries]
+
+        for name in names:
+            ok, reason = _purge_entry(dir_fd, name, depth + 1, budget)
+            if not ok:
+                return False, reason
+    finally:
+        os.close(dir_fd)
+
+    os.rmdir(stored_name, dir_fd=trash_fd)
+    budget[0] -= 1
+    return True, ""
+
+
+def purge_trash_files(root, item_ids):
+    """Permanently remove selected items already in private trash.
+
+    Regular files and folders (with their contents) can both be
+    purged. Symlinks, special files, hard-linked files, and entries
+    not owned by this website user are refused. Partial successes
+    are reported explicitly, by item name and plain reason -- never
+    by internal ID.
     """
     if (
         not isinstance(item_ids, list)
@@ -368,25 +424,27 @@ def purge_trash_files(root, item_ids):
             try:
                 record = read_metadata(trash_fd, item_id)
                 stored_name = item_id + "__" + record["name"]
+                name = record["name"]
 
-                info = os.stat(
-                    stored_name,
-                    dir_fd=trash_fd,
-                    follow_symlinks=False
+                # The entry must still exist before anything is
+                # removed; a missing entry is a failure, not a
+                # silent success.
+                os.stat(stored_name, dir_fd=trash_fd, follow_symlinks=False)
+
+                ok, reason = _purge_entry(
+                    trash_fd, stored_name, 0, [10000]
                 )
+                if not ok:
+                    failed.append({
+                        "id": item_id,
+                        "name": name,
+                        "reason": reason,
+                    })
+                    continue
 
-                if (
-                    not stat.S_ISREG(info.st_mode)
-                    or info.st_uid != os.geteuid()
-                    or info.st_nlink != 1
-                ):
-                    raise ValueError(
-                        "Only owner-controlled regular files can be purged"
-                    )
-
-                # Remove the actual file first. If metadata cleanup fails,
-                # the orphan metadata cannot restore a missing file.
-                os.unlink(stored_name, dir_fd=trash_fd)
+                # Remove the metadata only once the entry itself is
+                # gone. If metadata cleanup fails, the orphan metadata
+                # cannot restore a missing entry.
                 os.unlink(
                     metadata_filename(item_id),
                     dir_fd=trash_fd
@@ -394,7 +452,16 @@ def purge_trash_files(root, item_ids):
                 deleted.append(item_id)
 
             except (OSError, ValueError, KeyError, TypeError):
-                failed.append(item_id)
+                try:
+                    record = read_metadata(trash_fd, item_id)
+                    name = record["name"]
+                except (OSError, ValueError, KeyError, TypeError):
+                    name = item_id
+                failed.append({
+                    "id": item_id,
+                    "name": name,
+                    "reason": "could not be permanently deleted",
+                })
 
         return {
             "ok": True,

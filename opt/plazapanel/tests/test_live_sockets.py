@@ -495,6 +495,102 @@ class LiveSocketTests(unittest.TestCase):
         names = [entry["name"] for entry in listed["entries"]]
         self.assertNotIn(PREFIX + "web-script.py", names)
 
+    # -- folder upload (nested target directories) -----------
+
+    def test_root_upload_nested_directory_after_mkdir(self):
+        # Folder upload, socket half: the PHP handler creates the
+        # nested folders through the file socket, then the upload
+        # worker writes into the nested target directory.
+        nested = SOCKET_DIR + "/nested/deep"
+        made = client_request("ispconfig", FILE_SOCKET, {
+            "operation": "create_folder",
+            "directory": "web/" + SOCKET_DIR,
+            "name": "nested",
+        })
+        self.assertTrue(made["ok"], made)
+        made = client_request("ispconfig", FILE_SOCKET, {
+            "operation": "create_folder",
+            "directory": "web/" + SOCKET_DIR + "/nested",
+            "name": "deep",
+        })
+        self.assertTrue(made["ok"], made)
+
+        data = b"nested upload\n"
+        reply = client_upload(
+            "ispconfig", ROOT_UPLOAD_SOCKET, "web/" + nested,
+            PREFIX + "nested.txt", data,
+        )
+        self.assertTrue(reply["ok"], reply)
+
+        downloaded = client_request("ispconfig", FILE_SOCKET, {
+            "operation": "download_file",
+            "directory": "web/" + nested,
+            "filename": PREFIX + "nested.txt",
+        })
+        self.assertTrue(downloaded["ok"], downloaded)
+        import base64
+        self.assertEqual(base64.b64decode(downloaded["content"]), data)
+
+        # Clean up the file through trash + purge; the nested
+        # folders are removed by tearDownClass with the scratch tree.
+        trashed = client_request("ispconfig", FILE_SOCKET, {
+            "operation": "trash_selected",
+            "directory": "web/" + nested,
+            "names": [PREFIX + "nested.txt"],
+        })
+        self.assertTrue(trashed["ok"], trashed)
+        listed = client_request("ispconfig", FILE_SOCKET, {
+            "operation": "trash_list", "directory": "",
+        })
+        mine = [
+            item for item in listed["items"]
+            if item["name"] == PREFIX + "nested.txt"
+        ]
+        self.assertEqual(len(mine), 1, listed)
+        purged = client_request("ispconfig", FILE_SOCKET, {
+            "operation": "trash_purge_files",
+            "directory": "", "item_ids": [mine[0]["id"]],
+        })
+        self.assertTrue(purged["ok"], purged)
+        self.assertEqual(purged["deleted_count"], 1)
+
+    def test_upload_traversal_directory_refused(self):
+        # A crafted folder path must not escape the target.
+        reply = client_upload(
+            "ispconfig", ROOT_UPLOAD_SOCKET, "../escape",
+            PREFIX + "escape.txt", b"escape\n",
+        )
+        self.assertFalse(reply["ok"], reply)
+        reply = client_upload(
+            "ispconfig", ROOT_UPLOAD_SOCKET, "web/../../escape",
+            PREFIX + "escape.txt", b"escape\n",
+        )
+        self.assertFalse(reply["ok"], reply)
+
+    def test_upload_py_refused_in_web_nested_directory(self):
+        # Path-aware policy, nested: .py is refused inside web/
+        # even in a subfolder of web/, never mind the socket used.
+        made = client_request("ispconfig", FILE_SOCKET, {
+            "operation": "create_folder",
+            "directory": "web/" + SOCKET_DIR,
+            "name": "pysub",
+        })
+        self.assertTrue(made["ok"], made)
+        refused = client_upload(
+            "ispconfig", UPLOAD_SOCKET, SOCKET_DIR + "/pysub",
+            PREFIX + "nested.py", b"print('web')\n",
+        )
+        self.assertFalse(refused["ok"], refused)
+        self.assertIn("Executable file type", refused["error"])
+        # And through the root socket with a web/ target, too.
+        refused = client_upload(
+            "ispconfig", ROOT_UPLOAD_SOCKET,
+            "web/" + SOCKET_DIR + "/pysub",
+            PREFIX + "nested.py", b"print('web')\n",
+        )
+        self.assertFalse(refused["ok"], refused)
+        self.assertIn("Executable file type", refused["error"])
+
     def test_upload_duplicate_name_refused(self):
         data = b"first\n"
         first = client_upload(

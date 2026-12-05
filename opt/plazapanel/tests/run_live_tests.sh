@@ -32,6 +32,10 @@ echo "=== 3. client isolation (DB-level checks) ==="
 php check_client_isolation.php 2>&1
 [ $? -ne 0 ] && overall=1
 
+echo "=== 3b. PHP upload helpers (folder upload) ==="
+php test_php_upload_helpers.php 2>&1
+[ $? -ne 0 ] && overall=1
+
 echo "=== 4. leftover check ==="
 leftovers=$(runuser -u web2 -- python3 -B -c "
 import os, sys
