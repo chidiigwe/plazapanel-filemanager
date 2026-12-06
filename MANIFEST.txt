@@ -1,5 +1,5 @@
 PlazaPanel fork manifest
-generated: 2026-12-06 06:53:46 UTC
+generated: 2026-12-06 07:02:09 UTC
 host: hosting.websiteplaza.net
 ispconfig: 3.3.3p2
 supersedes: plazapanel-manifest-20261204.txt (theme v1 only, 330 lines)
@@ -11,8 +11,8 @@ git record:
   theme status: 0 uncommitted change(s) in repo working tree
   note: theme v2.2.4-v2.2.9 committed and pushed to origin main; deployed files match the repo
   file-manager repo: /opt/plazapanel-filemanager
-  file-manager HEAD: 3b5e2d672e8cbcef69272ef6b35091eb5b4a6803
-  file-manager remote: none (local only, never pushed)
+  file-manager HEAD: b36ea9ef40a920ba23b00417a30dc5650918cc6b
+  file-manager remote: git@github-plazapanel-fm:chidiigwe/plazapanel-filemanager.git
 
 columns: <bytes> <sha256> <origin> <shipped-in-release> <deployed-path>
 origin: NEW = PlazaPanel-new file; STOCK-MODIFIED = upstream file edited by PlazaPanel;
@@ -293,7 +293,7 @@ service count: 36
 31 0a7ff127ca9aa2b0a415ed875a8a52a6adcc5592615c90252f3d4e5a00e24954 GENERATED no /etc/systemd/system/plazapanel-upload-web2@.service.d/upload-timeout.conf
 
 === 6. Registry (generated, not shipped) ===
-1478 1289c8382d5009068c8535fcfd80877feb657bc180cb8db3b7aa11c27a1798de GENERATED no /etc/plazapanel/website-registry.json
+1478 907f5a07c35c482cb4142ec670b4f672b314f421c88fd0fe0feed35341b56cca GENERATED no /etc/plazapanel/website-registry.json
 note: the registry is rebuilt on each target by build_registry.php from that target's own dbispconfig
 
 === 7. Database migration ===
@@ -435,4 +435,3 @@ main.tpl.htm backup files in theme: 2
 - Django Hosting has no menu entry (one-tab model: File Manager only); its approval toggle lives on the unlinked Django Hosting page.
 
 === end manifest ===
- end manifest ===

@@ -45,26 +45,30 @@ note "release=$RELEASE staging=$STAGING"
 # ---------------------------------------------------------------- backup
 note "backing up current PlazaPanel state to $BACKUP_DIR"
 mkdir -p "$BACKUP_DIR" || fail "cannot create backup dir"
+# On a first install none of this state exists yet: every copy below
+# must tolerate a missing source (an unmatched glob makes cp fail),
+# so the block as a whole always succeeds and only copies what is there.
 {
-    cp -a /opt/plazapanel "$BACKUP_DIR/opt-plazapanel" 2>/dev/null
+    cp -a /opt/plazapanel "$BACKUP_DIR/opt-plazapanel" 2>/dev/null || true
     mkdir -p "$BACKUP_DIR/interface-web-sites"
     cp -a /usr/local/ispconfig/interface/web/sites/plazapanel_*.php \
           /usr/local/ispconfig/interface/web/sites/plazapanel_django.php \
-          "$BACKUP_DIR/interface-web-sites/" 2>/dev/null
+          "$BACKUP_DIR/interface-web-sites/" 2>/dev/null || true
     mkdir -p "$BACKUP_DIR/menu.d"
     cp -a /usr/local/ispconfig/interface/web/sites/lib/menu.d/plazapanel.menu.php \
-          "$BACKUP_DIR/menu.d/" 2>/dev/null
+          "$BACKUP_DIR/menu.d/" 2>/dev/null || true
     mkdir -p "$BACKUP_DIR/templates"
     cp -a /usr/local/ispconfig/interface/web/sites/templates/plazapanel_*.htm \
-          "$BACKUP_DIR/templates/" 2>/dev/null
-    cp -a /etc/plazapanel "$BACKUP_DIR/etc-plazapanel" 2>/dev/null
+          "$BACKUP_DIR/templates/" 2>/dev/null || true
+    cp -a /etc/plazapanel "$BACKUP_DIR/etc-plazapanel" 2>/dev/null || true
     mkdir -p "$BACKUP_DIR/systemd"
     cp -a /etc/systemd/system/plazapanel-reconcile.service \
           /etc/systemd/system/plazapanel-reconcile.timer \
-          "$BACKUP_DIR/systemd/" 2>/dev/null
+          "$BACKUP_DIR/systemd/" 2>/dev/null || true
     cp -a /etc/systemd/system/plazapanel-*.socket \
           /etc/systemd/system/plazapanel-*.service \
-          "$BACKUP_DIR/systemd/" 2>/dev/null
+          "$BACKUP_DIR/systemd/" 2>/dev/null || true
+    true
 } || fail "backup copy failed"
 note "backup complete: $(find "$BACKUP_DIR" -type f | wc -l) files"
 
