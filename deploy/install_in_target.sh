@@ -52,7 +52,6 @@ mkdir -p "$BACKUP_DIR" || fail "cannot create backup dir"
     cp -a /opt/plazapanel "$BACKUP_DIR/opt-plazapanel" 2>/dev/null || true
     mkdir -p "$BACKUP_DIR/interface-web-sites"
     cp -a /usr/local/ispconfig/interface/web/sites/plazapanel_*.php \
-          /usr/local/ispconfig/interface/web/sites/plazapanel_django.php \
           "$BACKUP_DIR/interface-web-sites/" 2>/dev/null || true
     mkdir -p "$BACKUP_DIR/menu.d"
     cp -a /usr/local/ispconfig/interface/web/sites/lib/menu.d/plazapanel.menu.php \
@@ -64,6 +63,8 @@ mkdir -p "$BACKUP_DIR" || fail "cannot create backup dir"
     mkdir -p "$BACKUP_DIR/systemd"
     cp -a /etc/systemd/system/plazapanel-reconcile.service \
           /etc/systemd/system/plazapanel-reconcile.timer \
+          /etc/systemd/system/plazapanel-trash-expiry.service \
+          /etc/systemd/system/plazapanel-trash-expiry.timer \
           "$BACKUP_DIR/systemd/" 2>/dev/null || true
     cp -a /etc/systemd/system/plazapanel-*.socket \
           /etc/systemd/system/plazapanel-*.service \
@@ -97,18 +98,23 @@ cp -a "$STAGING/opt/plazapanel/." /opt/plazapanel/ \
     || fail "install of /opt/plazapanel failed"
 mkdir -p /usr/local/ispconfig/interface/web/sites/lib/menu.d \
          /usr/local/ispconfig/interface/web/sites/templates
-cp -a "$STAGING/usr/local/ispconfig/interface/web/sites/plazapanel_django.php" \
-      "$STAGING/usr/local/ispconfig/interface/web/sites/plazapanel_filemanager.php" \
-      "$STAGING/usr/local/ispconfig/interface/web/sites/plazapanel_shell_accounts.inc.php" \
-      "$STAGING/usr/local/ispconfig/interface/web/sites/plazapanel_shell_ajax.inc.php" \
-      "$STAGING/usr/local/ispconfig/interface/web/sites/plazapanel_shell_create.php" \
-      "$STAGING/usr/local/ispconfig/interface/web/sites/plazapanel_shell_files.php" \
-      "$STAGING/usr/local/ispconfig/interface/web/sites/plazapanel_shell_listing.inc.php" \
-      "$STAGING/usr/local/ispconfig/interface/web/sites/plazapanel_shell_manage.php" \
+cp -a "$STAGING/usr/local/ispconfig/interface/web/sites/plazapanel_filemanager.php" \
       /usr/local/ispconfig/interface/web/sites/ \
     || fail "install of interface PHP failed"
-cp -a "$STAGING/usr/local/ispconfig/interface/web/sites/templates/plazapanel_django.htm" \
-      "$STAGING/usr/local/ispconfig/interface/web/sites/templates/plazapanel_filemanager.htm" \
+# The Django Hosting and Shell Browser pages were removed in
+# the Dec 6, 2026 cleanup (the Django toggle lives in the File
+# Manager now). Remove them from the target so a deploy does
+# not leave orphaned pages behind; the backup above already
+# holds copies.
+rm -f /usr/local/ispconfig/interface/web/sites/plazapanel_django.php \
+      /usr/local/ispconfig/interface/web/sites/plazapanel_shell_files.php \
+      /usr/local/ispconfig/interface/web/sites/plazapanel_shell_accounts.inc.php \
+      /usr/local/ispconfig/interface/web/sites/plazapanel_shell_ajax.inc.php \
+      /usr/local/ispconfig/interface/web/sites/plazapanel_shell_create.php \
+      /usr/local/ispconfig/interface/web/sites/plazapanel_shell_listing.inc.php \
+      /usr/local/ispconfig/interface/web/sites/plazapanel_shell_manage.php \
+      /usr/local/ispconfig/interface/web/sites/templates/plazapanel_django.htm
+cp -a "$STAGING/usr/local/ispconfig/interface/web/sites/templates/plazapanel_filemanager.htm" \
       /usr/local/ispconfig/interface/web/sites/templates/ \
     || fail "install of templates failed"
 cp -a "$STAGING/usr/local/ispconfig/interface/web/sites/lib/menu.d/plazapanel.menu.php" \
@@ -116,8 +122,10 @@ cp -a "$STAGING/usr/local/ispconfig/interface/web/sites/lib/menu.d/plazapanel.me
     || fail "install of menu.d fragment failed"
 cp -a "$STAGING/etc/systemd/system/plazapanel-reconcile.service" \
       "$STAGING/etc/systemd/system/plazapanel-reconcile.timer" \
+      "$STAGING/etc/systemd/system/plazapanel-trash-expiry.service" \
+      "$STAGING/etc/systemd/system/plazapanel-trash-expiry.timer" \
       /etc/systemd/system/ \
-    || fail "install of reconcile units failed"
+    || fail "install of reconcile/trash-expiry units failed"
 
 chown -R root:root /opt/plazapanel
 # Provision scripts are root-only executables live (mode 700); git
@@ -132,11 +140,9 @@ chmod 700 /opt/plazapanel/enable_django_site.py \
           /opt/plazapanel/provision_web_extract_sockets.py
 chown ispconfig:ispconfig \
     /usr/local/ispconfig/interface/web/sites/plazapanel_*.php \
-    /usr/local/ispconfig/interface/web/sites/plazapanel_django.php \
     /usr/local/ispconfig/interface/web/sites/templates/plazapanel_*.htm \
     /usr/local/ispconfig/interface/web/sites/lib/menu.d/plazapanel.menu.php
 chmod 750 /usr/local/ispconfig/interface/web/sites/plazapanel_*.php \
-          /usr/local/ispconfig/interface/web/sites/plazapanel_django.php \
           /usr/local/ispconfig/interface/web/sites/templates/plazapanel_*.htm \
           /usr/local/ispconfig/interface/web/sites/lib/menu.d/plazapanel.menu.php
 note "files installed"
@@ -144,7 +150,6 @@ note "files installed"
 # ------------------------------------------------------------ php lint
 note "linting installed PHP files"
 for f in /usr/local/ispconfig/interface/web/sites/plazapanel_*.php \
-         /usr/local/ispconfig/interface/web/sites/plazapanel_django.php \
          /usr/local/ispconfig/interface/web/sites/lib/menu.d/plazapanel.menu.php \
          /opt/plazapanel/build_registry.php; do
     php -l "$f" >/dev/null || fail "php -l failed: $f"
@@ -207,10 +212,14 @@ systemctl daemon-reload || fail "daemon-reload failed"
 # One batched call: a single systemctl invocation on panel takes
 # seconds, so one call per unit would blow the install timeout.
 note "restarting persistent PlazaPanel socket daemons (new code)"
+# Template (@.service) units are per-connection workers that spawn
+# fresh per connection and need no restart; systemctl also refuses
+# to restart a template without an instance name, so they are
+# filtered out of the list.
 DAEMON_UNITS=$(ls /etc/systemd/system/plazapanel-file-*.service \
     /etc/systemd/system/plazapanel-django-*.service \
     /etc/systemd/system/plazapanel-shell-*.service 2>/dev/null \
-    | xargs -n1 basename 2>/dev/null | sort -u)
+    | xargs -n1 basename 2>/dev/null | grep -v '@' | sort -u)
 if [ -n "$DAEMON_UNITS" ]; then
     # shellcheck disable=SC2086
     systemctl try-restart $DAEMON_UNITS \
@@ -218,6 +227,8 @@ if [ -n "$DAEMON_UNITS" ]; then
 fi
 systemctl enable --now plazapanel-reconcile.timer \
     || fail "cannot enable plazapanel-reconcile.timer"
+systemctl enable --now plazapanel-trash-expiry.timer \
+    || fail "cannot enable plazapanel-trash-expiry.timer"
 note "graceful Apache reload (ISPConfig interface)"
 systemctl reload apache2 || fail "apache2 reload failed"
 note "restarts complete (systemd, reconcile timer, apache2 reload only)"

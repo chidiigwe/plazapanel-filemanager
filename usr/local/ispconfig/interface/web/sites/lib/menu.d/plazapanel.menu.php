@@ -30,14 +30,13 @@
  * account's files are the same website root, so a file
  * created over SFTP appears in the File Manager and the
  * other way around. The Django Hosting and Shell Browser
- * pages still exist but are not linked from the menu; their
- * cleanup is a separate step.
+ * pages were removed in the Dec 6, 2026 cleanup; the Django
+ * approval toggle lives in the File Manager itself.
  *
  * Known limitations (see docs/file-manager-menu-registration.md):
- * - The Django Hosting approval flag is toggled on the
- *   (currently unlinked) Django Hosting page. Moving that
- *   approval control is a separate decision; file access
- *   itself needs no approval toggle.
+ * - File access itself needs no approval toggle; the Django
+ *   approval control is a per-website switch in the File
+ *   Manager, shown to administrators only.
  */
 
 // PlazaPanel File Management: the File Manager only.

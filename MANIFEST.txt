@@ -1,7 +1,8 @@
 PlazaPanel fork manifest
-generated: 2026-12-06 08:23:48 UTC
+generated: 2026-12-06 16:38:26 UTC
 host: hosting.websiteplaza.net
 ispconfig: 3.3.3p2
+file-manager: 0.9.36
 supersedes: plazapanel-manifest-20261204.txt (theme v1 only, 330 lines)
 
 git record:
@@ -11,7 +12,7 @@ git record:
   theme status: 0 uncommitted change(s) in repo working tree
   note: theme v2.2.4-v2.2.9 committed and pushed to origin main; deployed files match the repo
   file-manager repo: /opt/plazapanel-filemanager
-  file-manager HEAD: 3729f051dce1ff9a3213521db414c98299abc108
+  file-manager HEAD: 15caa9673acbbf93db38150d536571b459ca52f0
   file-manager remote: git@github-plazapanel-fm:chidiigwe/plazapanel-filemanager.git
 
 columns: <bytes> <sha256> <origin> <shipped-in-release> <deployed-path>
@@ -127,17 +128,16 @@ shipped: yes = in the file-manager release tarball; no = recorded only.
 424 985bd1759b96af4cad30c3ea859bc8b166a4c18d8ea3675af435810f9e427aa0 NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/templates/topnav.tpl.htm
 theme deployed file count: 105
 
-=== 2. Theme templates + stock-modified login page ===
-6468 52dcc9be166fc68abc67626b660b3b9ec7ca8bf182c5373f07af78a044282c5d NEW yes /usr/local/ispconfig/interface/web/sites/templates/plazapanel_django.htm
-124150 b96ab7cc9507c4279238b9c4e525c7cffd72e8fb27a2655b5a7117bcfd559ccd NEW yes /usr/local/ispconfig/interface/web/sites/templates/plazapanel_filemanager.htm
-20153 a4e4005f87212abcfa351f1fd5b05e2cc8e2f510f25a4267a66122e9556097ea STOCK-MODIFIED no /usr/local/ispconfig/interface/web/login/index.php
-note: login/index.php differs from login/index.php.before-plazapanel (stock backup kept beside it)
+=== 2. Theme templates + stock login page ===
+128730 c2a52554ec33d56b97c0b8fa5807f1949e14973702b737fa8bc0164c4aa15a6f NEW yes /usr/local/ispconfig/interface/web/sites/templates/plazapanel_filemanager.htm
+note: login/index.php is stock upstream 3.3.3p2 (verified Dec 6, 2026: the 3.3.3p1 update overwrote any earlier PlazaPanel modification; no stock file is currently modified)
 
 === 3. File manager code (/opt/plazapanel) — origin NEW, shipped yes ===
 2408 c7818ad53c412b80de48e7ba754e9eb0f2e01e03b93366c25fddb2569c080b42 NEW yes /opt/plazapanel/activate_filemanager.py
-4121 e9e1c49c9f752f78390863b032699b87f473b10cba68166e7e76181b06663901 NEW yes /opt/plazapanel/build_registry.php
+4121 560d13718d567cc19e09da8092d10a5076159307d36b7561a7d33204e5a612de NEW yes /opt/plazapanel/build_registry.php
 3704 9666c65f6dc4e03750ee646ab213bad349f66777050a316f2eca017531aef1e1 NEW yes /opt/plazapanel/enable_django_site.py
-5115 5e8ef84eebbc4944ad2a3304c5c1d11bacc7859bdfc80a56b3844ddb6696c4ce NEW yes /opt/plazapanel/file_broker.py
+4488 573f536d8383e78a39afae30ffd60929c7c9f99c71cb353885c3f91cdca6343e NEW yes /opt/plazapanel/expire_trash.py
+5115 f934a956d59a68fa91dc4b00658993e0eefc20383d2dba74fabd49806ccee080 NEW yes /opt/plazapanel/file_broker.py
 4166 16af9ae71fb04352e7453eedb1e6b6e896792e324e4201c0c542ca3c9d97b84b NEW yes /opt/plazapanel/file_worker.py
 4486 5e1bd86ee00b161a0ac86ffa41d3852893422a468d32c7489f7c4b9a472563ee NEW yes /opt/plazapanel/file_worker_shell.py
 2841 292a4b4728e1ac8fa614a6a26b58ef0a13c6216115d846912bfe0628350209fe NEW yes /opt/plazapanel/plazapanel_ipc_auth.py
@@ -148,13 +148,13 @@ note: login/index.php differs from login/index.php.before-plazapanel (stock back
 7877 2b9b601d9dc339805995d29b3448c7ea4082f5b7db2b6e4f6b13567c123f9ff2 NEW yes /opt/plazapanel/provision_file_sockets.py
 13012 363ec84969d517d3350d30e1c4c6707a42011c156867c428bcc0db852860ee64 NEW yes /opt/plazapanel/provision_standard_sites.py
 5813 de1ae2fbb91da1ab6d1a92666f608427690c4ddc12dee3712a500b9501a9f1d6 NEW yes /opt/plazapanel/provision_web_extract_sockets.py
-5735 d82e2b4a8865984b19aa18ddebc8e9e007d37d3409e412eec79594b2c1b8ec7e NEW yes /opt/plazapanel/publish_listings.py
-4802 022bf42fc3176cd0053db6bece6241a5a6f71a36905ff291af8ee7dc65280bd9 NEW yes /opt/plazapanel/reconcile_django_services.py
-1519 3b2a92643fe9c623e4498020f3752fea33dc0040b02c8600a4f0dd7fd5e4b3c0 NEW yes /opt/plazapanel/reconcile_websites.py
-10104 2e5f72470a8d4c730a43ab05d1b10fafce15e88e34fedeac0ca9dcbf9175e075 NEW yes /opt/plazapanel/safe_archives.py
-1686 8fcfab20df1fc10c607b14b9c7bd3bac669e27a3ba7c182d319cf9f6171266c9 NEW yes /opt/plazapanel/safe_downloads.py
-8834 f2695df98e811466bfd0165fdb25f540eb2bc841664e8f724b28b091c9d46810 NEW yes /opt/plazapanel/safe_extract.py
-10180 eeb34dc1bccf48852424579a867d8c6878c864dfecfb0148cb0a45d337b9486e NEW yes /opt/plazapanel/safe_mutations.py
+5735 551756f480e2a50c5dc40136553a88aa8b319ead7fac7810cf16e651bfb814e1 NEW yes /opt/plazapanel/publish_listings.py
+6105 042b94d6413b6bdc365dfc0b5a80b2bd3590f2918202555d950c755d04a0b7f3 NEW yes /opt/plazapanel/reconcile_django_services.py
+2384 8abca52612c131137e9445ff52cc3aaa078f836a14285bbfb4fe80cdf9213d81 NEW yes /opt/plazapanel/reconcile_websites.py
+10102 23aa33e0f9b9508267334f52836b0c9701e2721abc01841ea24d9ac0805f4114 NEW yes /opt/plazapanel/safe_archives.py
+1684 6e6ec8ed8fecaafb2ee2101e499d3d5aff2be2f0a152a7d37d1d5d157978e4ce NEW yes /opt/plazapanel/safe_downloads.py
+8832 c8c3e7813c96d88739b9aa545050e17810c345bd6f19f09ea7de30a9fc008683 NEW yes /opt/plazapanel/safe_extract.py
+10180 acf37b563d75e56f0b81d41bdc6d60c95ea61f439401ce461d019493c4d3003f NEW yes /opt/plazapanel/safe_mutations.py
 6244 d3a830649a3cec64170e1246f033cde45d25325c6b5f18af749b7e313cf3e033 NEW yes /opt/plazapanel/selection_zip.py
 3610 a2af80e2acd09ea2df4b797b94aed1ae617b1d08c6bb0e6bb30390299c283e32 NEW yes /opt/plazapanel/shell_account_identity.py
 2496 cf60eed3d39aa1f102bdf8074509f5ed8c5e05185a8919647c22053cbf76a34f NEW yes /opt/plazapanel/shell_create_pilot.py
@@ -168,43 +168,39 @@ note: login/index.php differs from login/index.php.before-plazapanel (stock back
 13775 3152eb1e7a618e595f7391d3aaf6cc9d6b4f89bc96571368063bbd4dde497e87 NEW yes /opt/plazapanel/site_extract_zip.py
 2978 177d816d26f4ed31e0dc03f036b27d0684b5f7c9d42c5507322551ed718e71d3 NEW yes /opt/plazapanel/site_mkdir.py
 5750 86ac1132a7323e97d455e8318431b69d393aac5d0558afb76b08a0b7393e7972 NEW yes /opt/plazapanel/site_rename.py
-11434 0cf330f84450f591a2a3f816109d3dce59416f7f9eb02fc43b777b5ecd2ef7b6 NEW yes /opt/plazapanel/site_socket.py
-12401 03501c4049f2e905390682d080eab01dbcec2511ada7ff7e6dfd1d1a2b73bed0 NEW yes /opt/plazapanel/site_socket_shell.py
+11434 164499824ef300ce4b2ca620b5cf8c79286683e2355bb4ce2bff017ad766279e NEW yes /opt/plazapanel/site_socket.py
+12401 0e33db2f8f140948183a3e7cfe4e2d4ee2d36849ec0e42dc499a812852fe8e49 NEW yes /opt/plazapanel/site_socket_shell.py
 8222 bda4d663dc4af5d4ca0a801df68b30b9f584a972e58e6c4aad746b3acaee46f2 NEW yes /opt/plazapanel/site_transfer.py
-14219 041870703b40900c1a682b7684d0c0e47c29fe0bc6650b939ff98fbf7d39c4eb NEW yes /opt/plazapanel/site_trash.py
+17543 eb914f2e73296eb5909d790b84ad8a8798a112277675123b629a2aa5bd1d0bad NEW yes /opt/plazapanel/site_trash.py
 11767 c1a828846a01b4a1a522ccd6cbae5232293fea2ee27b63ff2190e2bb5c4948d2 NEW yes /opt/plazapanel/site_trash_shell.py
-7545 9f237bc8f95b91f2c91064588d08c7e0dbd0bcb76aa32c7992edc549ccf6f550 NEW yes /opt/plazapanel/site_upload.py
-1814 0cbe59b73f588c41a991d93f88d44a4aec8589a42ee7215cd7ef2b1847085cef NEW yes /opt/plazapanel/tests/check_client_isolation.php
+7709 ffc341b04fb8c36c4c3e64319e3b5f3e5e213493843d160aa468ff97f5396efc NEW yes /opt/plazapanel/site_upload.py
+1814 f5470257c3d2b58f6468afa6eb53ecb08bbc856bff086cc757d331185df58c9b NEW yes /opt/plazapanel/tests/check_client_isolation.php
 3510 f69a1e663175aef199eadbf464038e26147c2956566217da1178accae6d93f84 NEW yes /opt/plazapanel/tests/live_test_config.py
 1343 0b794865b38d14df113c7bf83dee43f61ba8dd0e366168310ca8c0f46bb2f767 NEW yes /opt/plazapanel/tests/make_socket_fixtures.py
 2229 d5fd0723c4d7160366480d71ee2f5e3a9e620ce537fd850107af706f487090c2 NEW yes /opt/plazapanel/tests/test_folder_zip.py
 38343 6f0c13763acdc3ad27fb6528024169689a04a1e008b36ead1a2618d08fb1c05a NEW yes /opt/plazapanel/tests/test_live_filemanager.py
 2786 8f18d9654f0aa8ffc66034694d41feb74362230b6eee3b621960da2b1dee4f82 NEW yes /opt/plazapanel/tests/test_live_php_transport.php
-47065 54f5c08b44fdcab93e6b9a89fc240e541e4b98266211e490192a295e6d6f2bd7 NEW yes /opt/plazapanel/tests/test_live_sockets.py
+47582 e7895881d635211959a04470af96da16b528444b959c61aa35c2ef52fa502422 NEW yes /opt/plazapanel/tests/test_live_sockets.py
 4019 b614fce6222f75f0aacb8f05357ae5c8f212a183283de2c728af9ba3536e5d68 NEW yes /opt/plazapanel/tests/test_php_upload_helpers.php
 1958 cae226886a85d68732bb476e41711a1a21819ab266a8df420064177ccb3ef6e6 NEW yes /opt/plazapanel/tests/test_safe_archives.py
 1547 468fb89cc06d03cae285aac0776463039b8027570cab9b0d15d42f59744d8340 NEW yes /opt/plazapanel/tests/test_safe_downloads.py
 3504 bf29a728feb119f0251bee29eacb7aa5ade91584c539d71cbd7fa5fa2e24db8a NEW yes /opt/plazapanel/tests/test_safe_extract.py
 3556 897c228e5e1fab30589ad59942407c7f25a3bd1df77c32f963e2390bf45bbf4f NEW yes /opt/plazapanel/tests/test_safe_mutations.py
 4192 8a8e362a98b5ac7193fd9e5bbb9ced9be4cfab475822eed722dac2d2bdb567d5 NEW yes /opt/plazapanel/upload_policy.py
-live source file count: 53
+live source file count: 54
 
 === 4. Interface PHP + menu registration — origin NEW, shipped yes ===
-6579 2e41b29d2fe1c5a9be7026bcf38b82f0552e3bd77b9d28b36ff6bf247af136c6 NEW yes /usr/local/ispconfig/interface/web/sites/plazapanel_django.php
-83121 a5de9fee9a1889cd0046e2741d605c4e391b17ce804b68488e6a6586d2213da0 NEW yes /usr/local/ispconfig/interface/web/sites/plazapanel_filemanager.php
-2339 c0a553e4f6d82db5533ea510a92e0e71b2356502f1f6c395a5c5afcbcd1c858f NEW yes /usr/local/ispconfig/interface/web/sites/plazapanel_shell_accounts.inc.php
-0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 NEW yes /usr/local/ispconfig/interface/web/sites/plazapanel_shell_ajax.inc.php
-3048 9c543aabe0a5649cc124968496726708e4d26c7bc72a70248292af2eb3c6ef77 NEW yes /usr/local/ispconfig/interface/web/sites/plazapanel_shell_create.php
-3234 5a785b913b18287d40ef31bee04fc209e724818065029b0c580a73e620476a73 NEW yes /usr/local/ispconfig/interface/web/sites/plazapanel_shell_files.php
-20368 00e60bb3dbe450c1b8a161b6bc30d9456f428233938e17f69fbfa6ed7f3f5784 NEW yes /usr/local/ispconfig/interface/web/sites/plazapanel_shell_listing.inc.php
-17658 1cd28010b08ace4ce89bc8fff67e613910e1dbbbd6fc8ff419b6a7b87033ff0e NEW yes /usr/local/ispconfig/interface/web/sites/plazapanel_shell_manage.php
-2305 51aaf5b996043a67085bb796b172bef3304bd28282f08be1181a1c86ad00112b NEW yes /usr/local/ispconfig/interface/web/sites/lib/menu.d/plazapanel.menu.php
+86532 a643831c35fe5a38a32084f9b2ed8d97a50441792141c90a2ff4c209f75054e6 NEW yes /usr/local/ispconfig/interface/web/sites/plazapanel_filemanager.php
+2279 a3b3b51cdd5f3a41014da9c8fd4af6873d60eaa3c0d108dbeb3b4463a37aa946 NEW yes /usr/local/ispconfig/interface/web/sites/lib/menu.d/plazapanel.menu.php
 note: stock module.conf.php has 0 plazapanel references (verified: byte-identical to upstream post-333p1)
 
 === 5. systemd units (generated by provisioners) — origin GENERATED ===
 --- reconcile service + timer (static, shipped yes) ---
 227 78dbce6dfa81d223fe9262ff294e1dded2ae21d607b7881dea98a1eb49001625 GENERATED yes /etc/systemd/system/plazapanel-reconcile.service
 208 0a4e5ce7d13f9ea7d278e9e161a9d8fc4aaf673406c913df5d3e3ff5f445bc8b GENERATED yes /etc/systemd/system/plazapanel-reconcile.timer
+--- trash-expiry service + timer (static, shipped yes) ---
+225 e2c2769611260de11357232729bb9595d94b2bcbe6558c7de24b1609d1b46567 GENERATED yes /etc/systemd/system/plazapanel-trash-expiry.service
+162 eefc2e703f9e0702c1406b5d973230511da30ca54bbeb27571ec0d0ca2defcd8 GENERATED yes /etc/systemd/system/plazapanel-trash-expiry.timer
 --- per-website units (generated, shipped no) ---
 243 c7ec514d5965ebf131190c715790809137a2d280b75af8481bd4db1a9b6b1351 GENERATED no /etc/systemd/system/plazapanel-django-extract-web1.socket
 507 b466b8b452c5c086c2dbd017b630378cc7c98810d094e97795a50122cf6547df GENERATED no /etc/systemd/system/plazapanel-django-extract-web1@.service
@@ -266,10 +262,11 @@ note: stock module.conf.php has 0 plazapanel references (verified: byte-identica
 220 f1467a3fddfadf9e72e78ddfe63f37494704cfb8876d415f8d434a9c7fab88fc GENERATED no /etc/systemd/system/plazapanel-shell-gateway.socket
 389 f022cc9ee2f26c4771ccf80b4764970724e7f31ab961867c89ac216dcddaa5b4 GENERATED no /etc/systemd/system/plazapanel-shell-list-2.service
 232 220e9985db7f33fb5a188902e2e2c5b334b6e0bc162aa79b3a50a1dd8b55fd4c GENERATED no /etc/systemd/system/plazapanel-shell-list-2.socket
+225 e2c2769611260de11357232729bb9595d94b2bcbe6558c7de24b1609d1b46567 GENERATED no /etc/systemd/system/plazapanel-trash-expiry.service
 232 481be4dcd2f66382c810a31cecea07d8e4584498a93adc373cc0dcdc1430be8d GENERATED no /etc/systemd/system/plazapanel-upload-web1.socket
 490 c772936c1071c46dc2dd038a8f116c8b9e75b3676a6858415adba7e23d8da997 GENERATED no /etc/systemd/system/plazapanel-upload-web1@.service
-205 36d88f6e239ca0aac66481ab28e9e30af81b256e567e4f6a3e44042381c7af98 GENERATED no /etc/systemd/system/plazapanel-upload-web2.socket
-424 a3c6cdfd2acd606bfdef366ceb9e2af1a8295883c69882b28762ab1b690ee7c2 GENERATED no /etc/systemd/system/plazapanel-upload-web2@.service
+232 83d385f6cefc7caf4d92aeb957ffd81b9e0cdcf1760e662e7b774d61a8fd5c6d GENERATED no /etc/systemd/system/plazapanel-upload-web2.socket
+490 eda45268c78139d698a4a1b0ca06db49dc0f9a61fc90647b46374943a146dfd7 GENERATED no /etc/systemd/system/plazapanel-upload-web2@.service
 232 49a07b30c3fb668f3e3b1cfffc1d72a784f9620d46a4a167c5977ece06145253 GENERATED no /etc/systemd/system/plazapanel-upload-web3.socket
 490 063e638a9ada023dd9ee3cb3888e928c423a52399537540fb2b89fb829660f4c GENERATED no /etc/systemd/system/plazapanel-upload-web3@.service
 232 de75b5560c73ed9575c7e6d4d99758013e0c34ce77af7bb6c4fc74315c9bd9b5 GENERATED no /etc/systemd/system/plazapanel-upload-web4.socket
@@ -277,7 +274,7 @@ note: stock module.conf.php has 0 plazapanel references (verified: byte-identica
 232 cd04729ac94727e8aae5603f85a932cbaa5e291a14d29f0b496dbd4dc696d2dc GENERATED no /etc/systemd/system/plazapanel-upload-web5.socket
 490 99c38837ac277cadfaa6a4f9edd5056f98376d6f83cadbae9a7d2f244ec9889c GENERATED no /etc/systemd/system/plazapanel-upload-web5@.service
 socket count: 35
-service count: 36
+service count: 37
 --- drop-in files (generated, shipped no) ---
 71 3f884017fb312ae570350431a57c306bf9331a45ff59cea13df91f47c514eb71 GENERATED no /etc/systemd/system/plazapanel-django-web1.service.d/trash.conf
 71 e983aff046d6ddef2c893166e89a813347106c24587c95878d3540df16f1f96a GENERATED no /etc/systemd/system/plazapanel-django-web2.service.d/trash.conf
@@ -290,10 +287,9 @@ service count: 36
 52 ddc120f9de67143c1a6c9516bdf6c54d98fe64d214075b789397142c74f92aec GENERATED no /etc/systemd/system/plazapanel-shell-gateway.service.d/10-capabilities.conf
 42 b3c81fbbdc6e9ede8d35e847f322c5dbf030f6fcd32510db2919542ac1739832 GENERATED no /etc/systemd/system/plazapanel-shell-gateway.service.d/30-systemwide-paths.conf
 63 54977af726d0f8b64e4a0244ed65c90ca4a857ce2cd2b383263607557e3479c0 GENERATED no /etc/systemd/system/plazapanel-shell-gateway.socket.d/10-ispconfig.conf
-31 0a7ff127ca9aa2b0a415ed875a8a52a6adcc5592615c90252f3d4e5a00e24954 GENERATED no /etc/systemd/system/plazapanel-upload-web2@.service.d/upload-timeout.conf
 
 === 6. Registry (generated, not shipped) ===
-1478 ad8e33d745484c24253f0849c8b39bb58f4e56604dc65b7d20a75d492a564b58 GENERATED no /etc/plazapanel/website-registry.json
+1478 1d840328894492b09e665b9566182764648a775c6636a3a792e269dc3ee5493f GENERATED no /etc/plazapanel/website-registry.json
 note: the registry is rebuilt on each target by build_registry.php from that target's own dbispconfig
 
 === 7. Database migration ===
@@ -416,22 +412,20 @@ install.sh
 uninstall.sh
 
 === 9. Excluded from the fork record (stale, kept for history only) ===
---- stale tarballs in /root (superseded by this repo + release tarballs) ---
-6378 4455baa81197cb00e86fd23d8e061dfb8930adfca4c04f2ca7b493e793223aa2 EXCLUDED no /root/plazapanel-backend-integration.tar.gz
-29831 20755a90151e8f7a964f5f2e86274e3dcd13a9002264235ea8cf67e87c55223c EXCLUDED no /root/plazapanel-filemanager-integration.tar.gz
+--- stale tarballs in /root (removed Dec 6, 2026; superseded by this repo + release tarballs) ---
+plazapanel-backend-integration.tar.gz (Nov 4) and plazapanel-filemanager-integration.tar.gz (Nov 3) were removed; the current release tarball was kept.
 --- counts of excluded scratch files (not in git, not in the release) ---
-__pycache__ files: 47
-.before-*/.backup-* files in /opt/plazapanel: 11
-.before-* files beside interface PHP: 15
+__pycache__ files: 48
+.before-*/.backup-* files in /opt/plazapanel: 0
+.before-* files beside interface PHP: 0
 .before-service-fix unit files: 12
 main.tpl.htm backup files in theme: 2
 
 === 10. Unaccounted-for / known gaps ===
-- plazapanel_shell_ajax.inc.php is 0 bytes (empty include shipped as-is; see inventory).
 - One failed transient unit instance: plazapanel-extract-web1@0-4316-186141-0.service (BrokenPipeError, client disconnect mid-reply; not a persistent service).
 - Shell gateway units are provisioned per pilot account, not by the reconcilers; a fresh install has no shell units.
-- home/ under a site root is not reachable through the file manager (permissions decision open).
 - The reconcile timer does not remove units for deleted websites.
-- Django Hosting has no menu entry (one-tab model: File Manager only); its approval toggle lives on the unlinked Django Hosting page.
+- Trash expiry purges items older than 30 days (TRASH_EXPIRY_DAYS in site_trash.py) via the daily plazapanel-trash-expiry.timer; items with missing or unparseable deletion times are never purged.
+- The Django Hosting and Shell Browser pages were removed Dec 6, 2026; the Django approval toggle lives in the File Manager (administrators only) and takes effect through the reconcile timer.
 
 === end manifest ===

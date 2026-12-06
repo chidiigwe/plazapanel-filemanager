@@ -138,9 +138,12 @@ def upload(sock, root):
     # Path-aware executable policy: a worker rooted at web/ treats
     # every target as public web; a worker rooted at the site root
     # treats only targets inside web/ as public web, so script
-    # files (.py/.sh/.cgi/.pl) may land at the root or in django/
+    # files (.sh/.cgi/.pl) may land at the root or in django/
     # -- where the web server cannot execute them -- but never
-    # inside web/. PHP-family extensions stay refused everywhere.
+    # inside web/. .py is no longer blocked anywhere (Dec 6, 2026
+    # decision: Python files may go anywhere, including web/,
+    # where Django projects are sometimes deployed). PHP-family
+    # extensions stay refused everywhere.
     directory = header["directory"]
     public_web = is_public_web_root(root) or (
         isinstance(directory, str) and is_web_directory(directory)

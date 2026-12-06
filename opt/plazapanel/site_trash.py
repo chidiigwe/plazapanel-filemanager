@@ -6,7 +6,15 @@ import json
 import os
 import stat
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
+
+# Trash expiry: items deleted more than this many days ago are
+# purged automatically by the daily trash-expiry timer
+# (plazapanel-trash-expiry.timer -> expire_trash.py). The
+# threshold is a single constant; expiry never purges anything
+# newer, and never purges an item whose deletion time is missing
+# or unparseable.
+TRASH_EXPIRY_DAYS = 30
 
 DIR = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
 RENAME_NOREPLACE = 1
@@ -472,3 +480,88 @@ def purge_trash_files(root, item_ids):
         }
     finally:
         os.close(trash_fd)
+
+
+def expire_trash(root, now=None):
+    """Purge trash items deleted more than TRASH_EXPIRY_DAYS ago.
+
+    Scans every trash metadata record (no listing cap, so old
+    items cannot hide behind newer ones), and purges only items
+    whose deleted_at parses as a UTC timestamp strictly older
+    than the cutoff. Items with a missing or unparseable
+    deleted_at, items not owned by this website user, and items
+    newer than the cutoff are left alone and counted as skipped.
+    Purging reuses purge_trash_files, so the same ownership and
+    type checks apply. Returns the examined/expired/skipped
+    counts plus the purge result.
+    """
+    if now is None:
+        now = datetime.now(timezone.utc)
+    if now.tzinfo is None:
+        now = now.replace(tzinfo=timezone.utc)
+    cutoff = now - timedelta(days=TRASH_EXPIRY_DAYS)
+
+    trash_fd = open_trash(root)
+    try:
+        with os.scandir(trash_fd) as entries:
+            item_ids = [
+                e.name[6:-5]
+                for e in entries
+                if e.name.startswith(".meta-")
+                and e.name.endswith(".json")
+                and valid_id(e.name[6:-5])
+            ]
+
+        expired = []
+        skipped = 0
+        for item_id in item_ids:
+            try:
+                record = read_metadata(trash_fd, item_id)
+                stored = item_id + "__" + record["name"]
+                info = os.stat(
+                    stored, dir_fd=trash_fd, follow_symlinks=False
+                )
+                if info.st_uid != os.geteuid():
+                    skipped += 1
+                    continue
+                if not (
+                    stat.S_ISREG(info.st_mode)
+                    or stat.S_ISDIR(info.st_mode)
+                ):
+                    skipped += 1
+                    continue
+                deleted_at = record.get("deleted_at")
+                if not isinstance(deleted_at, str):
+                    skipped += 1
+                    continue
+                stamp = datetime.fromisoformat(
+                    deleted_at.replace("Z", "+00:00")
+                )
+                if stamp.tzinfo is None:
+                    stamp = stamp.replace(tzinfo=timezone.utc)
+            except (OSError, ValueError, KeyError, TypeError):
+                # Unparseable metadata is never purged by expiry.
+                skipped += 1
+                continue
+            if stamp < cutoff:
+                expired.append(item_id)
+    finally:
+        os.close(trash_fd)
+
+    purged = []
+    failed = []
+    for start in range(0, len(expired), 50):
+        result = purge_trash_files(root, expired[start:start + 50])
+        purged.extend(result["deleted"])
+        failed.extend(result["failed"])
+
+    return {
+        "ok": True,
+        "examined": len(item_ids),
+        "expired": len(expired),
+        "skipped": skipped,
+        "purged": purged,
+        "failed": failed,
+        "purged_count": len(purged),
+        "failed_count": len(failed),
+    }

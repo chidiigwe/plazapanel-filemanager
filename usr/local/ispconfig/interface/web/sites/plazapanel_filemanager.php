@@ -1,7 +1,7 @@
 <?php
 /*
  * PlazaPanel File Manager
- * Version 0.9.15
+ * Version 0.9.36
  *
  * Authorized website selector only.
  * No filesystem operations.
@@ -9,6 +9,12 @@
 
 require_once '../../lib/config.inc.php';
 require_once '../../lib/app.inc.php';
+
+// The local ISPConfig server id (interface config). File Manager
+// sockets live on this server only, so a website hosted elsewhere
+// is never browsed from here. Falls back to 0 (no website matches)
+// when the config value is absent, failing closed.
+$plazapanel_server_id = (int)($conf['server_id'] ?? 0);
 
 $app->auth->check_module_permissions('sites');
 
@@ -91,7 +97,7 @@ if (isset($_GET['domain_id'])) {
     // module and record-level authorization checks above.
     // Production requires independent IPC tenant authorization.
 
-    // PlazaPanel 0.9.33: restricted development pilot.
+    // PlazaPanel: restricted development pilot.
     // This is an application-level allowlist, not independent
     // authentication for the underlying Unix socket services.
     // Website update permission is required for File Manager access.
@@ -192,7 +198,7 @@ if (isset($_GET['domain_id'])) {
         exit;
     }
 
-    // PlazaPanel 0.9.32: validated page-size selection.
+    // PlazaPanel: validated page-size selection.
     $per_page = 50;
 
     if (isset($_GET['per_page'])) {
@@ -215,7 +221,7 @@ if (isset($_GET['domain_id'])) {
     $listing_error = '';
     $hidden_system_entries = 0;
 
-    // PlazaPanel 0.9.34: resolve the website socket from ISPConfig.
+    // PlazaPanel: resolve the website socket from ISPConfig.
     // The selected website must already have passed getAuthSQL().
     // This does not replace independent IPC authorization.
 
@@ -226,7 +232,8 @@ if (isset($_GET['domain_id'])) {
         '/run/plazapanel-django-' . $system_user . '.sock';
 
     $django_available =
-        (int)$selected_site['server_id'] === 1
+        (int)$selected_site['server_id'] === $plazapanel_server_id
+        && $plazapanel_server_id !== 0
         && preg_match('/\\Aweb[0-9]+\\z/D', $system_user)
         && file_exists($django_socket_path);
 
@@ -253,7 +260,8 @@ if (isset($_GET['domain_id'])) {
     // 'home' is the site root itself and lists via the file socket.
     if (true) {
         if (
-            (int)$selected_site['server_id'] !== 1 ||
+            (int)$selected_site['server_id'] !== $plazapanel_server_id ||
+            $plazapanel_server_id === 0 ||
             !preg_match('/\\Aweb[0-9]+\\z/D', $system_user)
         ) {
             $app->error('Live browsing is not configured for this website.');
@@ -447,6 +455,75 @@ if (isset($_GET['domain_id'])) {
             exit;
         }
 
+        // PlazaPanel: Django hosting approval for this website.
+        // Moved here from the removed Django Hosting page: the
+        // toggle lives in the File Manager now. It flips the same
+        // web_domain.plazapanel_django_enabled column the old page
+        // wrote; provisioning follows through the reconcile timer,
+        // which rebuilds the registry and syncs the Django socket
+        // units. Administrators only; the website must already
+        // have passed getAuthSQL() and live on this server.
+        if (
+            $_SERVER['REQUEST_METHOD'] === 'POST' &&
+            ($_POST['pp_action'] ?? '') === 'django_toggle'
+        ) {
+            if (!$app->auth->is_admin()) {
+                http_response_code(403);
+                header('Content-Type: application/json');
+                echo json_encode(array(
+                    'ok' => false,
+                    'error' => 'Administrator permission required.'
+                ));
+                exit;
+            }
+
+            $app->auth->csrf_token_check('POST');
+
+            $value = $_POST['django_enabled'] ?? null;
+
+            if (
+                (int)$selected_site['server_id'] !== $plazapanel_server_id ||
+                $plazapanel_server_id === 0 ||
+                !in_array($value, array('y', 'n'), true)
+            ) {
+                http_response_code(400);
+                header('Content-Type: application/json');
+                echo json_encode(array(
+                    'ok' => false,
+                    'error' => 'Invalid Django approval request.'
+                ));
+                exit;
+            }
+
+            $app->db->query(
+                "UPDATE web_domain
+                 SET plazapanel_django_enabled = ?
+                 WHERE domain_id = ?
+                   AND type = 'vhost'
+                   AND parent_domain_id = 0
+                   AND active = 'y'",
+                $value,
+                $selected_id
+            );
+
+            while (ob_get_level() > 0) {
+                ob_end_clean();
+            }
+
+            header('Content-Type: application/json; charset=utf-8');
+            header('Cache-Control: no-store');
+            header('X-Content-Type-Options: nosniff');
+
+            echo json_encode(array(
+                'ok' => true,
+                'approved' => $value === 'y',
+                'message' => $value === 'y'
+                    ? 'Approved. Server provisioning is pending.'
+                    : 'Approval revoked. Service reconciliation is pending.'
+            ));
+            exit;
+        }
+
         // Folder upload: the directory part of a file's
         // webkitRelativePath, relative to the current folder.
         // Mirrors upload_policy.py (upload_policy is authoritative;
@@ -602,7 +679,8 @@ if (isset($_GET['domain_id'])) {
             $upload_socket = $transfer_socket;
 
             if (
-                (int)$selected_site['server_id'] !== 1 ||
+                (int)$selected_site['server_id'] !== $plazapanel_server_id ||
+                $plazapanel_server_id === 0 ||
                 !preg_match('/\Aweb[1-9][0-9]*\z/D', $system_user)
             ) {
                 $status = 403;
@@ -2164,7 +2242,7 @@ if (isset($_GET['domain_id'])) {
         $hidden_system_entries
     );
 
-    // PlazaPanel 0.9.25: virtual website home navigation.
+    // PlazaPanel: virtual website home navigation.
     // The existing website authorization check runs before this code.
     // No parent-directory filesystem access is granted here.
 
@@ -2227,6 +2305,17 @@ if (isset($_GET['domain_id'])) {
     $app->tpl->setVar(
         'selected_site_name',
         htmlspecialchars($selected_site['domain'], ENT_QUOTES, 'UTF-8')
+    );
+
+    // Django hosting approval for this website (toggle lives in
+    // the File Manager; administrators only, see django_toggle).
+    $app->tpl->setVar(
+        'plazapanel_django_approved',
+        $selected_site['plazapanel_django_enabled'] === 'y' ? 1 : 0
+    );
+    $app->tpl->setVar(
+        'plazapanel_django_admin',
+        $app->auth->is_admin() ? 1 : 0
     );
 }
 

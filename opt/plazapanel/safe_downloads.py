@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""PlazaPanel 0.9.35.5: bounded file download engine.
+"""PlazaPanel 0.9.36: bounded file download engine.
 
 Offline library only. Not connected to HTTP or Unix sockets.
 Must execute under the website's unprivileged Linux identity.

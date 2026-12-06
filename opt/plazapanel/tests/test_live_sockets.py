@@ -1050,6 +1050,11 @@ class LiveSocketTests(unittest.TestCase):
     # -- shell gateway and shell sockets ------------------------
 
     def test_shell_gateway_list_as_ispconfig(self):
+        # File-access harmonization: every SSH/SFTP account
+        # resolves to the website root, so the gateway listing
+        # is the site-root listing. The pilot workspace
+        # (home/<shelluser>/plazapanel-pilot-...) is no longer
+        # under the gateway root and must not appear here.
         reply = client_request("ispconfig", SHELL_GATEWAY_SOCKET, {
             "username": "chidiigwetestingssh",
             "operation": "list",
@@ -1058,7 +1063,9 @@ class LiveSocketTests(unittest.TestCase):
         })
         self.assertTrue(reply["ok"], reply)
         names = [entry["name"] for entry in reply["entries"]]
-        self.assertIn(PILOT_WORKSPACE, names)
+        self.assertIn("web", names)
+        self.assertIn("django", names)
+        self.assertNotIn(PILOT_WORKSPACE, names)
 
     def test_shell_gateway_rejects_www_data(self):
         reply = client_request("www-data", SHELL_GATEWAY_SOCKET, {
@@ -1079,18 +1086,22 @@ class LiveSocketTests(unittest.TestCase):
         self.assertFalse(reply["ok"])
         self.assertIn("Operation not enabled", reply["error"])
 
-    def test_shell_gateway_create_folder_in_pilot_workspace(self):
+    def test_shell_gateway_create_folder_at_site_root(self):
+        # File-access harmonization: the gateway root is the
+        # website root, so a folder is created at the site root
+        # itself (directory ""), not inside the former pilot
+        # workspace under home/<shelluser>/.
         reply = client_request("ispconfig", SHELL_GATEWAY_SOCKET, {
             "username": "chidiigwetestingssh",
             "operation": "create_folder",
-            "directory": PILOT_WORKSPACE,
+            "directory": "",
             "name": PREFIX + "gateway-folder",
         })
         self.assertTrue(reply["ok"], reply)
         listed = client_request("ispconfig", SHELL_GATEWAY_SOCKET, {
             "username": "chidiigwetestingssh",
             "operation": "list",
-            "directory": PILOT_WORKSPACE,
+            "directory": "",
             "page": 1, "per_page": 25,
         })
         self.assertIn(
@@ -1100,8 +1111,7 @@ class LiveSocketTests(unittest.TestCase):
         run_as(
             "web2",
             ["rmdir", os.path.join(
-                SITE_ROOT, "home/chidiigwetestingssh",
-                PILOT_WORKSPACE, PREFIX + "gateway-folder")],
+                SITE_ROOT, PREFIX + "gateway-folder")],
             timeout=60,
         )
 

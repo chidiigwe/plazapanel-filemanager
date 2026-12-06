@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""PlazaPanel 0.9.26: bounded, read-only directory snapshots."""
+"""PlazaPanel 0.9.36: bounded, read-only directory snapshots."""
 
 import hashlib
 import json

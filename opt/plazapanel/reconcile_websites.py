@@ -2,7 +2,12 @@
 """PlazaPanel website provisioning reconciliation.
 
 Refreshes the ISPConfig website registry and provisions missing
-website services. Does not remove or disable existing services.
+website services, including the Django socket units for websites
+whose django/ workspace exists. Also syncs Django socket states
+with approval: approved websites get their Django sockets
+enabled, revoked websites get them disabled (and their
+connection workers stopped). Does not remove website files or
+directories, and does not remove or disable non-Django services.
 """
 
 import fcntl
@@ -39,6 +44,16 @@ def main():
             "provision_file_sockets.py",
             "provision_standard_sites.py",
             "provision_web_extract_sockets.py",
+            "provision_django_sockets.py",
+            "provision_django_upload_sockets.py",
+            "provision_django_extract_sockets.py",
+            # Last: enable Django sockets for approved websites
+            # and disable them for revoked ones. The Django
+            # provisioners above only create missing units, for
+            # websites whose django/ workspace already exists;
+            # this step is what makes the File Manager Django
+            # toggle take effect (within one timer cycle).
+            "reconcile_django_services.py",
         ):
             run([
                 "/usr/bin/python3",

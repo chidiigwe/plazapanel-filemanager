@@ -1,0 +1,10 @@
+[Unit]
+Description=Daily PlazaPanel trash expiry
+
+[Timer]
+OnCalendar=daily
+Persistent=true
+Unit=plazapanel-trash-expiry.service
+
+[Install]
+WantedBy=timers.target

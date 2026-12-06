@@ -30,15 +30,40 @@ def systemctl(*args):
     )
 
 
-def unit_exists(unit):
+def unit_state(unit):
+    """Load/active/enabled state for one unit, or None when
+    systemd cannot report it.
+
+    One systemctl call per unit; callers use it to skip no-op
+    enable/disable work, so a steady-state reconciliation does
+    not turn into several expensive --now calls when systemd is
+    slow (a deploy-time daemon-reload runs ~25s, and a slow
+    --now once timed out a whole reconciliation).
+    """
     result = subprocess.run(
-        ["systemctl", "show", unit, "--property=LoadState", "--value"],
+        [
+            "systemctl", "show", unit,
+            "--property=LoadState,ActiveState,UnitFileState",
+            "--value",
+        ],
         capture_output=True,
         text=True,
-        timeout=15,
+        timeout=30,
         check=True,
     )
-    return result.stdout.strip() == "loaded"
+    values = result.stdout.strip().splitlines()
+    if len(values) != 3:
+        return None
+    return {
+        "loaded": values[0] == "loaded",
+        "active": values[1] == "active",
+        "enabled": values[2] == "enabled",
+    }
+
+
+def unit_exists(unit):
+    state = unit_state(unit)
+    return state is not None and state["loaded"]
 
 
 
@@ -105,21 +130,36 @@ def reconcile_site(website_id, site, server_id, apply):
             print("  PENDING: Private Django workspace not provisioned")
             return
 
-        if not all(unit_exists(unit) for unit in units):
+        states = {unit: unit_state(unit) for unit in units}
+
+        if not all(
+            state is not None and state["loaded"]
+            for state in states.values()
+        ):
             print("  PENDING: One or more Django socket units are missing")
             return
 
         for unit in units:
-            print(f"  ENABLE: {unit}")
-            if apply:
-                systemctl("enable", "--now", unit)
+            state = states[unit]
+            if state["enabled"] and state["active"]:
+                print(f"  ENABLED: {unit}")
+            else:
+                print(f"  ENABLE: {unit}")
+                if apply:
+                    systemctl("enable", "--now", unit)
 
     else:
         for unit in units:
-            print(f"  REVOKE: {unit}")
+            state = unit_state(unit)
+            if state is not None and (
+                state["enabled"] or state["active"]
+            ):
+                print(f"  REVOKE: {unit}")
 
-            if apply and unit_exists(unit):
-                systemctl("disable", "--now", unit)
+                if apply:
+                    systemctl("disable", "--now", unit)
+            else:
+                print(f"  REVOKED: {unit}")
 
         # Stop connection-specific Django workers for this website.
         stop_connection_instances(user, apply)
@@ -128,7 +168,8 @@ def reconcile_site(website_id, site, server_id, apply):
         # Do not touch the separate public /web File Manager.
         if apply:
             service = f"plazapanel-django-{user}.service"
-            if unit_exists(service):
+            state = unit_state(service)
+            if state is not None and state["active"]:
                 systemctl("stop", service)
 
 

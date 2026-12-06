@@ -45,6 +45,30 @@
 
                 <tmpl_if name="plazapanel_at_home">
                     <p class="text-muted pp-fm-hint">Select a folder to browse website files. Hidden system folders stay out of the way; deleted files are recovered through Trash.</p>
+                    <div class="pp-django-toggle">
+                        <strong>Django hosting:</strong>
+                        <tmpl_if name="plazapanel_django_approved">
+                            Enabled — the <code>django/</code> workspace is available.
+                        <tmpl_else>
+                            Disabled — the <code>django/</code> workspace is not available.
+                        </tmpl_if>
+                        <tmpl_if name="plazapanel_django_admin">
+                            <tmpl_if name="plazapanel_django_approved">
+                                <button type="button"
+                                        class="btn btn-default btn-xs pp-django-toggle-btn"
+                                        data-pp-enable="n">
+                                    Disable Django hosting
+                                </button>
+                            <tmpl_else>
+                                <button type="button"
+                                        class="btn btn-default btn-xs pp-django-toggle-btn"
+                                        data-pp-enable="y">
+                                    Enable Django hosting
+                                </button>
+                            </tmpl_if>
+                            <span class="pp-django-toggle-status text-muted" role="status"></span>
+                        </tmpl_if>
+                    </div>
                 </tmpl_if>
 
                 <tmpl_if name="plazapanel_is_django">
@@ -84,6 +108,9 @@
                     .pp-django-note summary::-webkit-details-marker { display: none !important; }
                     .pp-django-note .pp-django-more { color: #2563eb !important; text-decoration: underline !important; }
                     .pp-django-note > span:last-child { display: block !important; margin-top: 4px !important; }
+                    .pp-django-toggle { margin: 6px 0 0 !important; padding: 6px 10px !important; font-size: 13px !important; background: #f8fafc !important; border: 1px solid #e2e8f0 !important; border-radius: 8px !important; color: #334155 !important; }
+                    .pp-django-toggle .btn { margin-left: 8px !important; }
+                    .pp-django-toggle-status { margin-left: 8px !important; }
                 </style>
                 <style>
                     .pp-create-panel {
@@ -3739,5 +3766,73 @@ tr:hover .pp-rename-item,
             function () { refreshToolbarState(); });
 
     $(refreshToolbarState);
+})(jQuery);
+</script>
+
+<script>
+(function ($) {
+    // Django hosting approval toggle (administrators only). Posts
+    // pp_action=django_toggle to this website's File Manager URL,
+    // then reloads the page content so the django/ workspace
+    // availability updates. The CSRF token is refreshed first,
+    // the same way the extract action does it.
+    $(document)
+        .off('click.ppDjangoToggle', '.pp-django-toggle-btn')
+        .on('click.ppDjangoToggle', '.pp-django-toggle-btn', function () {
+            var button = $(this);
+            var panel = button.closest('.pp-django-toggle');
+            var status = panel.find('.pp-django-toggle-status');
+            var homeUrl = '{tmpl_var name="plazapanel_home_url"}';
+            var enable = button.attr('data-pp-enable');
+
+            button.prop('disabled', true);
+            status.text('Saving...');
+
+            $.ajax({
+                url: homeUrl,
+                type: 'GET',
+                dataType: 'json',
+                data: { pp_csrf_refresh: '1' }
+            }).done(function (token) {
+                $.ajax({
+                    url: homeUrl,
+                    type: 'POST',
+                    dataType: 'json',
+                    data: {
+                        pp_action: 'django_toggle',
+                        django_enabled: enable,
+                        _csrf_id: token.csrf_id,
+                        _csrf_key: token.csrf_key
+                    }
+                }).done(function (response) {
+                    if (response && response.ok) {
+                        status.text(response.message || 'Saved.');
+                        if (
+                            typeof ISPConfig !== 'undefined' &&
+                            typeof ISPConfig.loadContent === 'function'
+                        ) {
+                            ISPConfig.loadContent(homeUrl);
+                        } else {
+                            window.location.reload();
+                        }
+                    } else {
+                        status.text(
+                            (response && response.error) ||
+                            'Django approval was not changed.'
+                        );
+                        button.prop('disabled', false);
+                    }
+                }).fail(function (xhr) {
+                    status.text(
+                        (xhr.responseJSON && xhr.responseJSON.error) ||
+                        'Django approval was not changed.'
+                    );
+                    button.prop('disabled', false);
+                });
+            }).fail(function () {
+                status.text('Could not obtain CSRF token.');
+                button.prop('disabled', false);
+            });
+        });
 })(jQuery);
 </script>

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-PlazaPanel 0.9.22
+PlazaPanel 0.9.36
 Registry-backed, read-only broker.
 
 Root CLI testing only.

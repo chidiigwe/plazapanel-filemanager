@@ -1,0 +1,10 @@
+[Unit]
+Description=PlazaPanel trash expiry (items older than 30 days)
+After=network.target
+
+[Service]
+Type=oneshot
+User=root
+ExecStart=/usr/bin/python3 /opt/plazapanel/expire_trash.py
+TimeoutStartSec=600
+NoNewPrivileges=true

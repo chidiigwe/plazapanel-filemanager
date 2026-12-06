@@ -1,6 +1,6 @@
 <?php
 /*
- * PlazaPanel 0.9.32
+ * PlazaPanel 0.9.36
  * Read-only ISPConfig website permission checks.
  *
  * Runs inside the hosting container as root.

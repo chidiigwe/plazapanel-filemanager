@@ -1,6 +1,6 @@
 <?php
 /*
- * PlazaPanel 0.9.21
+ * PlazaPanel 0.9.36
  * Administrative website registry generator.
  *
  * Run locally as root on the ISPConfig hosting server.
