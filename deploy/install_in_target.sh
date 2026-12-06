@@ -198,6 +198,24 @@ python3 /opt/plazapanel/reconcile_django_services.py --apply \
 # --------------------------------------------------- restart (affected)
 note "reloading systemd and enabling reconcile timer"
 systemctl daemon-reload || fail "daemon-reload failed"
+# Restart the persistent socket daemons so they pick up the new
+# code: they import their worker modules once at start and keep
+# them in memory, so a deploy without a restart leaves stale code
+# serving (the Dec 6 hosting suite proved this). try-restart only
+# touches units that are already active; the per-connection
+# upload/extract workers spawn fresh per connection and need none.
+# One batched call: a single systemctl invocation on panel takes
+# seconds, so one call per unit would blow the install timeout.
+note "restarting persistent PlazaPanel socket daemons (new code)"
+DAEMON_UNITS=$(ls /etc/systemd/system/plazapanel-file-*.service \
+    /etc/systemd/system/plazapanel-django-*.service \
+    /etc/systemd/system/plazapanel-shell-*.service 2>/dev/null \
+    | xargs -n1 basename 2>/dev/null | sort -u)
+if [ -n "$DAEMON_UNITS" ]; then
+    # shellcheck disable=SC2086
+    systemctl try-restart $DAEMON_UNITS \
+        || fail "cannot restart PlazaPanel socket daemons"
+fi
 systemctl enable --now plazapanel-reconcile.timer \
     || fail "cannot enable plazapanel-reconcile.timer"
 note "graceful Apache reload (ISPConfig interface)"

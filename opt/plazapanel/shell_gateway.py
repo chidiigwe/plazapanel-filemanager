@@ -21,6 +21,7 @@ import socket
 import subprocess
 import sys
 
+from plazapanel_ipc_auth import ALLOWED_PEER_UIDS
 from shell_account_identity import resolve_site_root
 
 MAX_REQUEST = 2 * 1024 * 1024
@@ -280,7 +281,7 @@ def handle(conn):
         "3i", credentials
     )
 
-    if peer_uid not in (0, 1002):
+    if peer_uid not in ALLOWED_PEER_UIDS:
         send_json(conn, {
             "ok": False,
             "error": "Unauthorized gateway client"

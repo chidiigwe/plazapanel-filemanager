@@ -25,6 +25,7 @@ import hashlib
 import json
 import socket
 import subprocess
+import time
 import sys
 from pathlib import Path
 
@@ -131,13 +132,12 @@ def run(argv):
 
 
 def cmd_sockets(_args):
-    units = subprocess.run(
-        ["systemctl", "list-unit-files", "--no-legend", "--plain"],
-        capture_output=True, text=True, timeout=30, check=True,
-    ).stdout
+    # Enumerate the unit files on disk: `systemctl list-unit-files`
+    # asks systemd to enumerate every unit file, and on panel that
+    # D-Bus call times out (~25s) and the check fails. The files on
+    # disk are the same list, with no daemon round trip.
     sockets = sorted(
-        line.split()[0] for line in units.splitlines()
-        if line.startswith("plazapanel-") and line.split()[0].endswith(".socket")
+        p.name for p in Path("/etc/systemd/system").glob("plazapanel-*.socket")
     )
     if not sockets:
         print("FAIL sockets: no plazapanel socket units found")
@@ -166,13 +166,18 @@ def cmd_sockets(_args):
 
 
 def cmd_login(_args):
-    for url in ("https://localhost:8080/login/",
-                "https://localhost:8080/login/index.php"):
-        rc, out = run(["curl", "-sk", "-o", "/dev/null", "-w", "%{http_code}",
-                       "--max-time", "15", url])
-        if out.strip() == "200":
-            print(f"PASS login: {url} -> 200")
-            return 0
+    # Apache is reloaded just before verification, and on panel the
+    # reload takes a while: the first probe can land mid-reload, so
+    # retry a few times before failing.
+    for _attempt in range(3):
+        for url in ("https://localhost:8080/login/",
+                    "https://localhost:8080/login/index.php"):
+            rc, out = run(["curl", "-sk", "-o", "/dev/null", "-w", "%{http_code}",
+                           "--max-time", "15", url])
+            if out.strip() == "200":
+                print(f"PASS login: {url} -> 200")
+                return 0
+        time.sleep(5)
     print("FAIL login: ISPConfig login page did not answer 200")
     return 1
 
