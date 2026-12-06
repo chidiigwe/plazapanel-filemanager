@@ -351,13 +351,14 @@ class LiveSocketTests(unittest.TestCase):
         names = [entry["name"] for entry in listed["entries"]]
         self.assertNotIn(PREFIX + "evil.php", names)
 
-    def test_upload_py_refused_in_web_accepted_in_django(self):
-        refused = client_upload(
+    def test_upload_py_allowed_in_web_and_django(self):
+        # .py is allowed everywhere, including the web docroot
+        # (user decision, Dec 6, 2026).
+        accepted = client_upload(
             "ispconfig", UPLOAD_SOCKET, SOCKET_DIR,
             PREFIX + "script.py", b"print('web')\n",
         )
-        self.assertFalse(refused["ok"], refused)
-        self.assertIn("Executable file type", refused["error"])
+        self.assertTrue(accepted["ok"], accepted)
 
         accepted = client_upload(
             "ispconfig", DJANGO_UPLOAD_SOCKET, DJANGO_SOCKET_DIR,
@@ -365,7 +366,28 @@ class LiveSocketTests(unittest.TestCase):
         )
         self.assertTrue(accepted["ok"], accepted)
 
-        # Clean up through the Django socket's own trash + purge.
+        # Clean up the web copy through trash + purge.
+        client_request("ispconfig", FILE_SOCKET, {
+            "operation": "trash_selected",
+            "directory": WEB_SOCKET_DIR, "names": [PREFIX + "script.py"],
+        })
+        listed = client_request("ispconfig", FILE_SOCKET, {
+            "operation": "trash_list", "directory": "",
+        })
+        mine = [
+            item for item in listed["items"]
+            if item["name"] == PREFIX + "script.py"
+        ]
+        self.assertEqual(len(mine), 1)
+        purged = client_request("ispconfig", FILE_SOCKET, {
+            "operation": "trash_purge_files",
+            "directory": "", "item_ids": [mine[0]["id"]],
+        })
+        self.assertTrue(purged["ok"], purged)
+        self.assertEqual(purged["deleted_count"], 1)
+
+        # Clean up the Django copy through the Django socket's
+        # own trash + purge.
         trashed = client_request("ispconfig", DJANGO_SOCKET, {
             "operation": "trash_selected",
             "directory": DJANGO_SOCKET_DIR,
@@ -471,29 +493,40 @@ class LiveSocketTests(unittest.TestCase):
         self.assertIn("Executable file type", reply["error"])
         self.assertNotIn(PREFIX + "evil.php", self._root_names())
 
-    def test_root_upload_py_accepted_at_root_refused_in_web(self):
-        # Path-aware policy: .py may land at the site root, where
-        # the web server cannot execute it, but never inside web/.
+    def test_root_upload_py_accepted_at_root_and_in_web(self):
+        # .py may land at the site root and inside web/
+        # (user decision, Dec 6, 2026).
         accepted = client_upload(
             "ispconfig", ROOT_UPLOAD_SOCKET, "",
             PREFIX + "root-script.py", b"print('root')\n",
         )
         self.assertTrue(accepted["ok"], accepted)
 
-        refused = client_upload(
+        accepted = client_upload(
             "ispconfig", ROOT_UPLOAD_SOCKET, "web",
             PREFIX + "web-script.py", b"print('web')\n",
         )
-        self.assertFalse(refused["ok"], refused)
-        self.assertIn("Executable file type", refused["error"])
+        self.assertTrue(accepted["ok"], accepted)
 
         self._trash_purge_root([PREFIX + "root-script.py"])
-        listed = client_request("ispconfig", FILE_SOCKET, {
-            "operation": "list", "directory": "web",
-            "page": 1, "per_page": 25,
+        client_request("ispconfig", FILE_SOCKET, {
+            "operation": "trash_selected",
+            "directory": "web", "names": [PREFIX + "web-script.py"],
         })
-        names = [entry["name"] for entry in listed["entries"]]
-        self.assertNotIn(PREFIX + "web-script.py", names)
+        listed = client_request("ispconfig", FILE_SOCKET, {
+            "operation": "trash_list", "directory": "",
+        })
+        mine = [
+            item for item in listed["items"]
+            if item["name"] == PREFIX + "web-script.py"
+        ]
+        self.assertEqual(len(mine), 1)
+        purged = client_request("ispconfig", FILE_SOCKET, {
+            "operation": "trash_purge_files",
+            "directory": "", "item_ids": [mine[0]["id"]],
+        })
+        self.assertTrue(purged["ok"], purged)
+        self.assertEqual(purged["deleted_count"], 1)
 
     # -- folder upload (nested target directories) -----------
 
@@ -567,29 +600,46 @@ class LiveSocketTests(unittest.TestCase):
         )
         self.assertFalse(reply["ok"], reply)
 
-    def test_upload_py_refused_in_web_nested_directory(self):
-        # Path-aware policy, nested: .py is refused inside web/
-        # even in a subfolder of web/, never mind the socket used.
+    def test_upload_py_allowed_in_web_nested_directory(self):
+        # .py is allowed inside web/, even in a subfolder of web/,
+        # through either socket (user decision, Dec 6, 2026).
         made = client_request("ispconfig", FILE_SOCKET, {
             "operation": "create_folder",
             "directory": "web/" + SOCKET_DIR,
             "name": "pysub",
         })
         self.assertTrue(made["ok"], made)
-        refused = client_upload(
+        accepted = client_upload(
             "ispconfig", UPLOAD_SOCKET, SOCKET_DIR + "/pysub",
             PREFIX + "nested.py", b"print('web')\n",
         )
-        self.assertFalse(refused["ok"], refused)
-        self.assertIn("Executable file type", refused["error"])
+        self.assertTrue(accepted["ok"], accepted)
         # And through the root socket with a web/ target, too.
-        refused = client_upload(
+        accepted = client_upload(
             "ispconfig", ROOT_UPLOAD_SOCKET,
             "web/" + SOCKET_DIR + "/pysub",
-            PREFIX + "nested.py", b"print('web')\n",
+            PREFIX + "nested-root.py", b"print('web')\n",
         )
-        self.assertFalse(refused["ok"], refused)
-        self.assertIn("Executable file type", refused["error"])
+        self.assertTrue(accepted["ok"], accepted)
+        # Clean up: trash the whole subfolder, then purge it.
+        client_request("ispconfig", FILE_SOCKET, {
+            "operation": "trash_selected",
+            "directory": "web/" + SOCKET_DIR, "names": ["pysub"],
+        })
+        listed = client_request("ispconfig", FILE_SOCKET, {
+            "operation": "trash_list", "directory": "",
+        })
+        mine = [
+            item for item in listed["items"]
+            if item["name"] == "pysub"
+        ]
+        self.assertEqual(len(mine), 1)
+        purged = client_request("ispconfig", FILE_SOCKET, {
+            "operation": "trash_purge_files",
+            "directory": "", "item_ids": [mine[0]["id"]],
+        })
+        self.assertTrue(purged["ok"], purged)
+        self.assertEqual(purged["deleted_count"], 1)
 
     def test_upload_duplicate_name_refused(self):
         data = b"first\n"
@@ -620,6 +670,145 @@ class LiveSocketTests(unittest.TestCase):
             "operation": "trash_purge_files",
             "directory": "", "item_ids": [mine[0]["id"]],
         })
+
+    # -- home/ access (site's own shell-user homes) -----------
+
+    HOME_DIR = "home/chidiigwetestingssh"
+
+    def _trash_list_names(self, socket_path):
+        listed = client_request("ispconfig", socket_path, {
+            "operation": "trash_list", "directory": "",
+        })
+        self.assertTrue(listed["ok"], listed)
+        return {item["name"]: item for item in listed["items"]}
+
+    def test_home_lists_own_shell_user_dirs(self):
+        # home/ lists the site's own shell-user homes.
+        listed = client_request("ispconfig", FILE_SOCKET, {
+            "operation": "list", "directory": "home",
+            "page": 1, "per_page": 50,
+        })
+        self.assertTrue(listed["ok"], listed)
+        names = [entry["name"] for entry in listed["entries"]]
+        self.assertIn("chidiigwetestingssh", names)
+        self.assertIn("chidiigwetesthostingssh", names)
+
+    def test_home_shell_user_round_trip(self):
+        # Full operation round trip inside the site's own
+        # shell-user home: create folder, upload a file,
+        # download it back, trash + restore, then trash + purge.
+        import base64
+        data = b"home note\n"
+        made = client_request("ispconfig", FILE_SOCKET, {
+            "operation": "create_folder",
+            "directory": self.HOME_DIR,
+            "name": PREFIX + "home-dir",
+        })
+        self.assertTrue(made["ok"], made)
+        uploaded = client_upload(
+            "ispconfig", ROOT_UPLOAD_SOCKET, self.HOME_DIR,
+            PREFIX + "home-note.txt", data,
+        )
+        self.assertTrue(uploaded["ok"], uploaded)
+        listed = client_request("ispconfig", FILE_SOCKET, {
+            "operation": "list", "directory": self.HOME_DIR,
+            "page": 1, "per_page": 50,
+        })
+        self.assertTrue(listed["ok"], listed)
+        names = [entry["name"] for entry in listed["entries"]]
+        self.assertIn(PREFIX + "home-dir", names)
+        self.assertIn(PREFIX + "home-note.txt", names)
+        downloaded = client_request("ispconfig", FILE_SOCKET, {
+            "operation": "download_file",
+            "directory": self.HOME_DIR,
+            "filename": PREFIX + "home-note.txt",
+        })
+        self.assertTrue(downloaded["ok"], downloaded)
+        self.assertEqual(base64.b64decode(downloaded["content"]), data)
+        trashed = client_request("ispconfig", FILE_SOCKET, {
+            "operation": "trash_selected",
+            "directory": self.HOME_DIR,
+            "names": [PREFIX + "home-dir", PREFIX + "home-note.txt"],
+        })
+        self.assertTrue(trashed["ok"], trashed)
+        listed = client_request("ispconfig", FILE_SOCKET, {
+            "operation": "list", "directory": self.HOME_DIR,
+            "page": 1, "per_page": 50,
+        })
+        names = [entry["name"] for entry in listed["entries"]]
+        self.assertNotIn(PREFIX + "home-dir", names)
+        self.assertNotIn(PREFIX + "home-note.txt", names)
+        by_name = self._trash_list_names(FILE_SOCKET)
+        for name in (PREFIX + "home-dir", PREFIX + "home-note.txt"):
+            self.assertIn(name, by_name)
+            restored = client_request("ispconfig", FILE_SOCKET, {
+                "operation": "trash_restore",
+                "directory": "", "item_id": by_name[name]["id"],
+            })
+            self.assertTrue(restored["ok"], restored)
+        listed = client_request("ispconfig", FILE_SOCKET, {
+            "operation": "list", "directory": self.HOME_DIR,
+            "page": 1, "per_page": 50,
+        })
+        names = [entry["name"] for entry in listed["entries"]]
+        self.assertIn(PREFIX + "home-dir", names)
+        self.assertIn(PREFIX + "home-note.txt", names)
+        trashed = client_request("ispconfig", FILE_SOCKET, {
+            "operation": "trash_selected",
+            "directory": self.HOME_DIR,
+            "names": [PREFIX + "home-dir", PREFIX + "home-note.txt"],
+        })
+        self.assertTrue(trashed["ok"], trashed)
+        by_name = self._trash_list_names(FILE_SOCKET)
+        purged = client_request("ispconfig", FILE_SOCKET, {
+            "operation": "trash_purge_files",
+            "directory": "",
+            "item_ids": [
+                by_name[PREFIX + "home-dir"]["id"],
+                by_name[PREFIX + "home-note.txt"]["id"],
+            ],
+        })
+        self.assertTrue(purged["ok"], purged)
+        self.assertEqual(purged["deleted_count"], 2)
+
+    def test_home_itself_not_writable(self):
+        # home/ is read+traverse only for the site user: nothing
+        # can be created directly in it, only inside the site's
+        # own shell-user homes.
+        made = client_request("ispconfig", FILE_SOCKET, {
+            "operation": "create_folder",
+            "directory": "home",
+            "name": PREFIX + "not-here",
+        })
+        self.assertFalse(made["ok"], made)
+        refused = client_upload(
+            "ispconfig", ROOT_UPLOAD_SOCKET, "home",
+            PREFIX + "not-here.txt", b"no\n",
+        )
+        self.assertFalse(refused["ok"], refused)
+
+    def test_home_hidden_segment_refused(self):
+        # Hidden entries under home/ stay unbrowsable.
+        reply = client_request("ispconfig", FILE_SOCKET, {
+            "operation": "list", "directory": "home/.ssh",
+            "page": 1, "per_page": 25,
+        })
+        self.assertFalse(reply["ok"], reply)
+
+    def test_home_sibling_site_cannot_enter(self):
+        # A sibling site's user cannot even list this site's
+        # home/, let alone enter a shell-user home under it:
+        # the named ACL grants read+traverse to web2 only.
+        rc, out, err = run_as(
+            "web1", ["ls", SITE_ROOT + "/home"], timeout=30,
+        )
+        self.assertNotEqual(rc, 0)
+        rc, out, err = run_as(
+            "web1",
+            ["ls", SITE_ROOT + "/home/chidiigwetestingssh"],
+            timeout=30,
+        )
+        self.assertNotEqual(rc, 0)
 
     # -- extract sockets (site_extract_socket.py) ---------------
 

@@ -54,6 +54,14 @@ for path in ('/var/www/clients/client1/web2/web/plazapanel-live-tests',
              '/var/www/clients/client1/web2/django/plazapanel-live-tests'):
     if os.path.exists(path):
         left.append(path)
+# The home/ socket tests create lt-* items directly inside the
+# site's own shell-user home and clean them up in-test; flag any
+# that survive a failed test.
+home = '/var/www/clients/client1/web2/home/chidiigwetestingssh'
+if os.path.exists(home):
+    for name in os.listdir(home):
+        if name.startswith('lt-'):
+            left.append(home + '/' + name)
 print('\n'.join(left))
 " 2>/dev/null)
 if [ -n "$leftovers" ]; then

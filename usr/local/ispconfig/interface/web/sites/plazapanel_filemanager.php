@@ -119,12 +119,20 @@ if (isset($_GET['domain_id'])) {
     // 'home'), so strip a single leading 'home/' before validation:
     // home/django means the django/ folder at the site root. The
     // safety checks below still run on what remains: home/.ssh
-    // becomes '.ssh' (rejected), home/home becomes 'home' (the site
-    // root itself, never the real home/ folder).
+    // becomes '.ssh' (rejected). The one exception is the real
+    // home/ folder itself: home/home (and home/home/<shelluser>)
+    // is NOT stripped, so it keeps addressing the site's own
+    // home/ directory instead of collapsing to the site root.
     if (strpos($current_directory, 'home/') === 0) {
-        $current_directory = substr($current_directory, 5);
-        if ($current_directory === '') {
-            $current_directory = 'home';
+        $remainder = substr($current_directory, 5);
+        if (
+            $remainder !== 'home' &&
+            strpos($remainder, 'home/') !== 0
+        ) {
+            $current_directory = $remainder;
+            if ($current_directory === '') {
+                $current_directory = 'home';
+            }
         }
     }
 
@@ -132,11 +140,13 @@ if (isset($_GET['domain_id'])) {
     // The file socket is rooted at the site root now, so any
     // non-hidden top-level directory of the site may be browsed;
     // 'web' and 'django' keep their existing socket routing below.
-    // 'home' on its own is the site root itself. Hidden folders
-    // (any segment starting with '.') and anything under the real
-    // home/ directory stay unbrowsable: the listing never links to
-    // them, and a direct or stale link falls back to Website Home
-    // with an explanation instead of a dead error page.
+    // 'home' on its own is the site root itself. The real home/
+    // folder is browsable too, as home/home[/<shelluser>] -- the
+    // socket enforces that only the site's own shell-user homes
+    // can be entered. Hidden folders (any segment starting with
+    // '.') stay unbrowsable: the listing never links to them, and
+    // a direct or stale link falls back to Website Home with an
+    // explanation instead of a dead error page.
     $valid_path = (
         $current_directory === 'home' ||
         (
@@ -144,6 +154,11 @@ if (isset($_GET['domain_id'])) {
             $parts[0] !== '' &&
             $parts[0] !== 'home' &&
             $parts[0][0] !== '.'
+        ) ||
+        (
+            count($parts) >= 2 &&
+            $parts[0] === 'home' &&
+            $parts[1] === 'home'
         )
     );
 
@@ -254,8 +269,20 @@ if (isset($_GET['domain_id'])) {
                 '/run/plazapanel-file-' . $system_user . '.sock';
             // The file socket is rooted at the site root, so the
             // virtual directory maps to itself; 'home' is the root.
-            $relative_path = $current_directory === 'home'
-                ? '' : $current_directory;
+            // The real home/ folder is addressed as 'home/home'
+            // in the URL, so strip that one prefix for the socket:
+            // 'home/home' -> 'home', 'home/home/<shelluser>' ->
+            // 'home/<shelluser>'.
+            if ($current_directory === 'home') {
+                $relative_path = '';
+            } elseif (
+                $current_directory === 'home/home' ||
+                strpos($current_directory, 'home/home/') === 0
+            ) {
+                $relative_path = substr($current_directory, 5);
+            } else {
+                $relative_path = $current_directory;
+            }
         }
 
         // Upload and extraction routing. django/ uses the Django
@@ -476,7 +503,7 @@ if (isset($_GET['domain_id'])) {
                 return $ext;
             }
             if ($public_web) {
-                $web = array('.cgi', '.pl', '.py', '.sh');
+                $web = array('.cgi', '.pl', '.sh');
                 if (in_array($ext, $web, true)) {
                     return $ext;
                 }
@@ -2034,18 +2061,14 @@ if (isset($_GET['domain_id'])) {
                     // into, because the directory check above rejects
                     // hidden path segments. Hidden files (.htaccess
                     // and similar) stay listed and editable.
-                    // The real home/ folder under the site root is
-                    // likewise unopenable for the website user, so it
-                    // is never offered as a link either.
+                    // The real home/ folder IS offered as a link now:
+                    // it holds the site's own shell-user homes
+                    // (home/<shelluser>/), which the file manager
+                    // can browse; the socket enforces per-site
+                    // ownership there.
                     if (
                         $entry['type'] === 'directory' &&
-                        (
-                            $entry['name'][0] === '.' ||
-                            (
-                                $current_directory === 'home' &&
-                                $entry['name'] === 'home'
-                            )
-                        )
+                        $entry['name'][0] === '.'
                     ) {
                         $hidden_system_entries++;
                         continue;
@@ -2181,9 +2204,19 @@ if (isset($_GET['domain_id'])) {
     }
 
     $app->tpl->setVar('plazapanel_parent_url', $parent_url);
+    // The breadcrumb shows the real folder path: 'home/home'
+    // displays as 'home', 'home/home/<shelluser>' as
+    // 'home/<shelluser>'.
+    $location_display = $current_directory;
+    if (
+        $current_directory === 'home/home' ||
+        strpos($current_directory, 'home/home/') === 0
+    ) {
+        $location_display = substr($current_directory, 5);
+    }
     $app->tpl->setVar(
         'plazapanel_location',
-        htmlspecialchars($current_directory, ENT_QUOTES, 'UTF-8')
+        htmlspecialchars($location_display, ENT_QUOTES, 'UTF-8')
     );
 
     $app->tpl->setloop('plazapanel_entries', $file_entries);

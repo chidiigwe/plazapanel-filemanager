@@ -72,7 +72,7 @@ check('upper php', plazapanel_blocked_upload_extension('EVIL.PHP', false), '.php
 check('phtml', plazapanel_blocked_upload_extension('x.phtml', false), '.phtml');
 check('phar', plazapanel_blocked_upload_extension('x.phar', false), '.phar');
 check('py outside web', plazapanel_blocked_upload_extension('script.py', false), null);
-check('py in web', plazapanel_blocked_upload_extension('script.py', true), '.py');
+check('py in web', plazapanel_blocked_upload_extension('script.py', true), null);
 check('sh in web', plazapanel_blocked_upload_extension('run.sh', true), '.sh');
 check('sh outside web', plazapanel_blocked_upload_extension('run.sh', false), null);
 check('cgi in web', plazapanel_blocked_upload_extension('a.cgi', true), '.cgi');

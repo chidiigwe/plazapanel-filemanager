@@ -14,8 +14,11 @@ depth around that proven fact:
   ever one configuration change away from executing.
 * WEB_BLOCKED -- other script extensions. Blocked only inside the
   public web/ docroot, where the web server could execute them.
-  They stay allowed outside web/: notably .py, the Django language,
-  which must flow into django/ workspaces at the site root.
+  They stay allowed outside web/. .py used to be in this set, but
+  the user decided (Dec 6, 2026) that Python files may go anywhere
+  the user wants to put them -- including web/, where Django
+  projects are sometimes deployed -- so .py is no longer blocked
+  anywhere. .cgi, .pl and .sh stay blocked inside web/.
 
 Site-root rule (toolbar fix, Dec 2026): the site root itself is
 not the docroot -- the vhost DocumentRoot is web/, PHP executes
@@ -26,13 +29,13 @@ extracts at the site root therefore use the same path-aware rule:
 WEB_BLOCKED extensions are refused when the target directory is
 inside web/ and allowed at the root, in django/, and in other
 site-root folders. The check is path-aware, not socket-aware: a
-worker rooted at the site root still refuses a .py whose target
+worker rooted at the site root still refuses a .sh whose target
 directory is web/, and a worker rooted at web/ refuses every
 WEB_BLOCKED extension whatever directory it is given.
 
 Note: .py files already live under some web/ trees (e.g. a Django
-project deployed under web/regina). This policy blocks NEW .py
-uploads/extracts into web/; it never touches existing files.
+project deployed under web/regina), and NEW .py uploads/extracts
+into web/ are allowed as well, per the user's Dec 6, 2026 decision.
 """
 
 from pathlib import Path
@@ -43,7 +46,7 @@ ALWAYS_BLOCKED = frozenset({
 })
 
 WEB_BLOCKED = frozenset({
-    ".cgi", ".pl", ".py", ".sh",
+    ".cgi", ".pl", ".sh",
 })
 
 

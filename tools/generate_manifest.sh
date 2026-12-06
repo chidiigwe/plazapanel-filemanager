@@ -43,7 +43,7 @@ if [ -d "$THEME_REPO/.git" ]; then
     echo "  theme HEAD: $(git -C "$THEME_REPO" rev-parse HEAD 2>/dev/null)"
     echo "  theme remote: $(git -C "$THEME_REPO" remote get-url origin 2>/dev/null)"
     echo "  theme status: $(git -C "$THEME_REPO" status --porcelain 2>/dev/null | wc -l) uncommitted change(s) in repo working tree"
-    echo "  note: the repo working tree is clean at v2.2.3; the v2.2.4-v2.2.8 delta lives only in the deployed files below"
+    echo "  note: theme v2.2.4-v2.2.9 committed and pushed to origin main; deployed files match the repo"
 else
     echo "  theme HEAD: repo not found"
 fi

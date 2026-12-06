@@ -7,6 +7,8 @@ import os
 import secrets
 import stat
 
+from site_rename import site_home_traversable
+
 MAX_BYTES = 256 * 1024
 DIR_FLAGS = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
 FILE_FLAGS = os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK
@@ -95,7 +97,13 @@ def open_directory(root, directory):
             ):
                 raise ValueError("Website ownership mismatch")
 
-        for part in ([] if not directory else directory.split("/")):
+        # A root-owned site root (see the anchor check above) has a
+        # root-owned home/ directory; see site_home_traversable.
+        root_is_root_owned = info.st_uid == 0
+
+        for index, part in enumerate(
+            [] if not directory else directory.split("/")
+        ):
             check_name(part)
 
             if part.startswith("."):
@@ -104,7 +112,12 @@ def open_directory(root, directory):
             child = os.open(part, DIR_FLAGS, dir_fd=fd)
             child_info = os.fstat(child)
 
-            if child_info.st_uid != uid or child_info.st_dev != device:
+            if (
+                (child_info.st_uid != uid or child_info.st_dev != device)
+                and not site_home_traversable(
+                    part, index, root_is_root_owned, child_info, device
+                )
+            ):
                 os.close(child)
                 raise ValueError("Unsafe directory")
 

@@ -105,6 +105,60 @@ def create_trash(trash, uid, gid):
     os.chmod(trash, 0o700)
 
 
+def home_acl_state(site_dir, user):
+    """State of the site user's access to the site's own home/.
+
+    Returns 'OK' when the site user already has read+traverse on
+    home/ (or owns it), 'MISSING' when there is no home/
+    directory, and 'NEEDS-ACL' otherwise. Fail closed
+    (NEEDS-ACL) when the ACL cannot be inspected.
+    """
+    home = site_dir / "home"
+    try:
+        info = home.lstat()
+    except OSError:
+        return "MISSING"
+    if not stat.S_ISDIR(info.st_mode):
+        return "MISSING"
+    uid = pwd.getpwnam(user).pw_uid
+    if info.st_uid == uid:
+        return "OK"
+    if info.st_uid != 0:
+        # Not root-owned: unexpected layout, do not touch it.
+        return "MISSING"
+    try:
+        result = subprocess.run(
+            ["getfacl", "-p", "--omit-header", str(home)],
+            capture_output=True, text=True, timeout=10, check=True,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return "NEEDS-ACL"
+    for line in result.stdout.splitlines():
+        if line.startswith("user:" + user + ":"):
+            fields = line.split(":")
+            if len(fields) >= 3 and "r" in fields[2] and "x" in fields[2]:
+                return "OK"
+    return "NEEDS-ACL"
+
+
+def ensure_home_acl(site_dir, user):
+    """Grant the site user read+traverse on the site's own home/.
+
+    home/ is root-owned by ISPConfig design; the file-manager
+    worker runs as the site user and needs read+traverse to list
+    home/ and enter the site's own shell-user homes under it.
+    Only r-x is granted, and only to this site's own user: home/
+    itself stays non-writable, and a sibling site's user gets
+    nothing (no entry for them, and other-access stays traverse
+    only). Never changes ownership or the mode bits.
+    """
+    home = site_dir / "home"
+    subprocess.run(
+        ["setfacl", "-m", "u:" + user + ":r-x", str(home)],
+        check=True, timeout=10,
+    )
+
+
 def make_upload_units(user, group, web_root):
     base = f"plazapanel-upload-{user}"
     socket_name = base + ".socket"
@@ -306,6 +360,8 @@ def main():
             "EXISTING" if trash_exists else "NEW",
             trash,
         )
+        home_acl = home_acl_state(site_dir, user)
+        print("  Home:", home_acl, site_dir / "home")
         print(
             "  Upload:",
             "EXISTING" if socket_exists else "NEW",
@@ -323,6 +379,7 @@ def main():
             socket_data, service_data, socket_exists,
             root_socket_name, root_socket_file, root_service_file,
             root_socket_data, root_service_data, root_socket_exists,
+            site_dir, user, home_acl,
         ))
 
     if not args.apply:
@@ -337,11 +394,16 @@ def main():
         socket_data, service_data, socket_exists,
         root_socket_name, root_socket_file, root_service_file,
         root_socket_data, root_service_data, root_socket_exists,
+        site_dir, user, home_acl,
     ) in planned:
 
         if not trash_exists:
             create_trash(trash, uid, gid)
             print(f"CREATED TRASH: {trash}")
+
+        if home_acl == "NEEDS-ACL":
+            ensure_home_acl(site_dir, user)
+            print(f"GRANTED HOME READ: {site_dir / 'home'} for {user}")
 
         if not socket_exists:
             write_new_unit(service_file, service_data)

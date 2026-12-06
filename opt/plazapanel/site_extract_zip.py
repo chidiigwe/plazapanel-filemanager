@@ -335,9 +335,10 @@ def main():
                 # Path-aware executable policy, as in
                 # site_upload.py: the target is public web when
                 # the worker is rooted at web/ or the target
-                # directory is inside web/. A .py inside an
+                # directory is inside web/. A .sh inside an
                 # archive extracted at the site root is allowed;
                 # the same archive extracted into web/ is refused.
+                # .py is allowed everywhere (Dec 6, 2026).
                 public_web = is_public_web_root(root) or (
                     is_web_directory(args.directory)
                 )

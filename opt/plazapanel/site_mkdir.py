@@ -2,6 +2,8 @@ import os
 import re
 import stat
 
+from site_rename import site_home_traversable
+
 DIR_FLAGS = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
 
 
@@ -59,11 +61,20 @@ def create_folder(root, directory, name):
 
         root_device = root_stat.st_dev
 
-        for part in parts:
+        # A root-owned site root (see the anchor check above) has a
+        # root-owned home/ directory; see site_home_traversable.
+        root_is_root_owned = root_stat.st_uid == 0
+
+        for index, part in enumerate(parts):
             next_fd = os.open(part, DIR_FLAGS, dir_fd=fd)
             info = os.fstat(next_fd)
 
-            if info.st_uid != os.geteuid() or info.st_dev != root_device:
+            if (
+                (info.st_uid != os.geteuid() or info.st_dev != root_device)
+                and not site_home_traversable(
+                    part, index, root_is_root_owned, info, root_device
+                )
+            ):
                 os.close(next_fd)
                 raise ValueError("Directory ownership or filesystem mismatch")
 

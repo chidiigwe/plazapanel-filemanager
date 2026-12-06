@@ -570,10 +570,14 @@ class LiveModuleTests(LiveTestCase):
             with self.assertRaises(BlockedExecutableError, msg=name):
                 check_filename(name, public_web=True)
         # Other script extensions are blocked only in the web docroot.
-        for name in ("a.py", "a.sh", "a.cgi", "a.pl"):
+        for name in ("a.sh", "a.cgi", "a.pl"):
             with self.assertRaises(BlockedExecutableError, msg=name):
                 check_filename(name, public_web=True)
             check_filename(name, public_web=False)
+        # .py is allowed everywhere, including the web docroot
+        # (user decision, Dec 6, 2026).
+        check_filename("a.py", public_web=True)
+        check_filename("a.py", public_web=False)
         check_filename("a.txt", public_web=True)
         check_filename("a.txt", public_web=False)
 

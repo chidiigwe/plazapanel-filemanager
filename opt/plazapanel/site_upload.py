@@ -10,6 +10,7 @@ import sys
 import uuid
 
 from plazapanel_ipc_auth import reject, verify_peer
+from site_rename import site_home_traversable
 from upload_policy import (
     BlockedExecutableError,
     check_filename,
@@ -69,13 +70,24 @@ def target_directory(root, directory):
 
         device = st.st_dev
 
-        for part in ([] if directory == "" else directory.split("/")):
+        # A root-owned site root (see the anchor check above) has a
+        # root-owned home/ directory; see site_home_traversable.
+        root_is_root_owned = st.st_uid == 0
+
+        for index, part in enumerate(
+            [] if directory == "" else directory.split("/")
+        ):
             component(part)
 
             child = os.open(part, DIR_FLAGS, dir_fd=fd)
             info = os.fstat(child)
 
-            if info.st_uid != os.geteuid() or info.st_dev != device:
+            if (
+                (info.st_uid != os.geteuid() or info.st_dev != device)
+                and not site_home_traversable(
+                    part, index, root_is_root_owned, info, device
+                )
+            ):
                 os.close(child)
                 raise ValueError("Directory ownership mismatch")
 

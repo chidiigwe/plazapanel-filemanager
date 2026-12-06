@@ -40,6 +40,30 @@ def valid_name(value):
     return value
 
 
+def site_home_traversable(part, index, root_is_root_owned, info, device):
+    """True when a path component may be traversed although it is not
+    owned by the website user: the site's own home/ directory.
+
+    ISPConfig site roots are root-owned, and the home/ directory
+    under a site root is root-owned by design -- the shell-user
+    homes (home/<shelluser>/) live under it and are owned by the
+    website user. The first component may therefore be root-owned
+    only when it is exactly 'home', only when the walk started at
+    a root-owned site root, and only on the same filesystem. home/
+    itself is not writable by the site user (root-owned, read and
+    traverse only), so nothing can be created directly in home/;
+    every deeper component and every item must still be owned by
+    the website user.
+    """
+    return (
+        root_is_root_owned
+        and index == 0
+        and part == "home"
+        and info.st_uid == 0
+        and info.st_dev == device
+    )
+
+
 def open_target_directory(root, directory):
     if not isinstance(directory, str) or len(directory) > 2048:
         raise ValueError("Invalid directory")
@@ -74,13 +98,22 @@ def open_target_directory(root, directory):
 
         parts = [] if directory == "" else directory.split("/")
 
-        for part in parts:
+        # A root-owned site root (see the anchor check above) has a
+        # root-owned home/ directory; see site_home_traversable.
+        root_is_root_owned = initial.st_uid == 0
+
+        for index, part in enumerate(parts):
             valid_name(part)
 
             child = os.open(part, DIR, dir_fd=fd)
             info = os.fstat(child)
 
-            if info.st_uid != uid or info.st_dev != device:
+            if (
+                (info.st_uid != uid or info.st_dev != device)
+                and not site_home_traversable(
+                    part, index, root_is_root_owned, info, device
+                )
+            ):
                 os.close(child)
                 raise ValueError("Unsafe directory")
 
