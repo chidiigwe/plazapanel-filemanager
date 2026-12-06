@@ -1,5 +1,5 @@
 PlazaPanel fork manifest
-generated: 2026-12-06 07:02:09 UTC
+generated: 2026-12-06 07:12:24 UTC
 host: hosting.websiteplaza.net
 ispconfig: 3.3.3p2
 supersedes: plazapanel-manifest-20261204.txt (theme v1 only, 330 lines)
@@ -11,7 +11,7 @@ git record:
   theme status: 0 uncommitted change(s) in repo working tree
   note: theme v2.2.4-v2.2.9 committed and pushed to origin main; deployed files match the repo
   file-manager repo: /opt/plazapanel-filemanager
-  file-manager HEAD: b36ea9ef40a920ba23b00417a30dc5650918cc6b
+  file-manager HEAD: 3a463077d4132319667d1844ae258c58d9db49fe
   file-manager remote: git@github-plazapanel-fm:chidiigwe/plazapanel-filemanager.git
 
 columns: <bytes> <sha256> <origin> <shipped-in-release> <deployed-path>
@@ -145,12 +145,12 @@ note: login/index.php differs from login/index.php.before-plazapanel (stock back
 3970 2e742fe39c909071140b34420a4d3edc992caf85d08f9a7774a046397c27e849 NEW yes /opt/plazapanel/provision_django_site.py
 6710 cc4d1c15dc9ed9281ed819778c92ce58a0b45971486200238f4a65e491bd6283 NEW yes /opt/plazapanel/provision_django_sockets.py
 4282 9962e7ea0a3a99cfd9098c45199b8cff66b8ba609eebc91df9045588b090f64b NEW yes /opt/plazapanel/provision_django_upload_sockets.py
-7644 176f90948f751a5709e3b280c8b905b87a78549abd26144e7f6cd7c4640c5de7 NEW yes /opt/plazapanel/provision_file_sockets.py
-12349 4bd848614959cbe6982f35d44e9eeba08bed2e787a8acfb6c10e76c76d7028a0 NEW yes /opt/plazapanel/provision_standard_sites.py
-5621 88004357698c6be6821977f71be377734e1aa2a965c4ad02ca4ae4b9443e079a NEW yes /opt/plazapanel/provision_web_extract_sockets.py
+7877 2b9b601d9dc339805995d29b3448c7ea4082f5b7db2b6e4f6b13567c123f9ff2 NEW yes /opt/plazapanel/provision_file_sockets.py
+12511 b0d43c70cfd0aebc037e81eeff1e1b6b4439f317bad7bd1bc7f1a8c73de23c5b NEW yes /opt/plazapanel/provision_standard_sites.py
+5813 de1ae2fbb91da1ab6d1a92666f608427690c4ddc12dee3712a500b9501a9f1d6 NEW yes /opt/plazapanel/provision_web_extract_sockets.py
 5735 d82e2b4a8865984b19aa18ddebc8e9e007d37d3409e412eec79594b2c1b8ec7e NEW yes /opt/plazapanel/publish_listings.py
 4802 022bf42fc3176cd0053db6bece6241a5a6f71a36905ff291af8ee7dc65280bd9 NEW yes /opt/plazapanel/reconcile_django_services.py
-1393 3b76d330dcadbddef5fe73eadb6348c0326adf189849440a5aac370be9ea0fca NEW yes /opt/plazapanel/reconcile_websites.py
+1519 3b2a92643fe9c623e4498020f3752fea33dc0040b02c8600a4f0dd7fd5e4b3c0 NEW yes /opt/plazapanel/reconcile_websites.py
 10104 2e5f72470a8d4c730a43ab05d1b10fafce15e88e34fedeac0ca9dcbf9175e075 NEW yes /opt/plazapanel/safe_archives.py
 1686 8fcfab20df1fc10c607b14b9c7bd3bac669e27a3ba7c182d319cf9f6171266c9 NEW yes /opt/plazapanel/safe_downloads.py
 8834 f2695df98e811466bfd0165fdb25f540eb2bc841664e8f724b28b091c9d46810 NEW yes /opt/plazapanel/safe_extract.py
@@ -293,7 +293,7 @@ service count: 36
 31 0a7ff127ca9aa2b0a415ed875a8a52a6adcc5592615c90252f3d4e5a00e24954 GENERATED no /etc/systemd/system/plazapanel-upload-web2@.service.d/upload-timeout.conf
 
 === 6. Registry (generated, not shipped) ===
-1478 907f5a07c35c482cb4142ec670b4f672b314f421c88fd0fe0feed35341b56cca GENERATED no /etc/plazapanel/website-registry.json
+1478 674f5da6310c1d24cddf59d93c4efeff19ad6a4ac71824916a8a2f6ab98a1c2e GENERATED no /etc/plazapanel/website-registry.json
 note: the registry is rebuilt on each target by build_registry.php from that target's own dbispconfig
 
 === 7. Database migration ===

@@ -17,7 +17,9 @@ BASE = Path("/opt/plazapanel")
 
 def run(command):
     print("+", " ".join(command), flush=True)
-    subprocess.run(command, check=True, timeout=120)
+    # Panel's systemd is slow (daemon-reload alone is ~25s); a
+    # 23-site provision can legitimately take several minutes.
+    subprocess.run(command, check=True, timeout=600)
 
 
 def main():

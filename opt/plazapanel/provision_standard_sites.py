@@ -425,11 +425,14 @@ def main():
             check=True,
         )
 
+        # One batched enable: a single `systemctl enable --now` on
+        # panel takes ~10s, so one call per socket blows the
+        # reconcile timeout on a 23-site target.
+        subprocess.run(
+            ["systemctl", "enable", "--now", *new_sockets],
+            check=True,
+        )
         for socket_name in new_sockets:
-            subprocess.run(
-                ["systemctl", "enable", "--now", socket_name],
-                check=True,
-            )
             print(f"ENABLED: {socket_name}")
 
     print("STANDARD WEBSITE PROVISIONING COMPLETE")

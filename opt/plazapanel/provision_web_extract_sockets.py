@@ -179,11 +179,14 @@ def main():
             ["systemctl", "daemon-reload"], check=True
         )
 
-        for name, *_ in planned:
-            subprocess.run(
-                ["systemctl", "enable", "--now", name],
-                check=True
-            )
+        # One batched enable: a single `systemctl enable --now` on
+        # panel takes ~10s, so one call per socket blows the
+        # reconcile timeout on a 23-site target.
+        names = [name for name, *_ in planned]
+        subprocess.run(
+            ["systemctl", "enable", "--now", *names], check=True
+        )
+        for name in names:
             print(f"ENABLED: {name}")
 
 
