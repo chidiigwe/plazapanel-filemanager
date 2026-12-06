@@ -1,17 +1,17 @@
 PlazaPanel fork manifest
-generated: 2026-12-06 07:46:13 UTC
+generated: 2026-12-06 08:23:48 UTC
 host: hosting.websiteplaza.net
 ispconfig: 3.3.3p2
 supersedes: plazapanel-manifest-20261204.txt (theme v1 only, 330 lines)
 
 git record:
   theme repo: /opt/plazapanel-theme-release
-  theme HEAD: 249526dd0df4699c58fc6de19dc0d803a1c79735
+  theme HEAD: 3fe642c56df8229973483a228fbc8330b42b1b9d
   theme remote: git@github-plazapanel:chidiigwe/plazapanel-theme.git
   theme status: 0 uncommitted change(s) in repo working tree
   note: theme v2.2.4-v2.2.9 committed and pushed to origin main; deployed files match the repo
   file-manager repo: /opt/plazapanel-filemanager
-  file-manager HEAD: 456118fd8b540cbb207ea3fa9610deb5e1c5ef21
+  file-manager HEAD: 3729f051dce1ff9a3213521db414c98299abc108
   file-manager remote: git@github-plazapanel-fm:chidiigwe/plazapanel-filemanager.git
 
 columns: <bytes> <sha256> <origin> <shipped-in-release> <deployed-path>
@@ -293,7 +293,7 @@ service count: 36
 31 0a7ff127ca9aa2b0a415ed875a8a52a6adcc5592615c90252f3d4e5a00e24954 GENERATED no /etc/systemd/system/plazapanel-upload-web2@.service.d/upload-timeout.conf
 
 === 6. Registry (generated, not shipped) ===
-1478 c47e96857c9ffa335d2f7e6fb2286eebb22a5146f5463d128514f07d96da171c GENERATED no /etc/plazapanel/website-registry.json
+1478 ad8e33d745484c24253f0849c8b39bb58f4e56604dc65b7d20a75d492a564b58 GENERATED no /etc/plazapanel/website-registry.json
 note: the registry is rebuilt on each target by build_registry.php from that target's own dbispconfig
 
 === 7. Database migration ===
@@ -334,7 +334,7 @@ SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/javascripts/jqu
 SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/javascripts/modernizr.custom.js
 SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/javascripts/modernizr.custom.min.js
 SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/javascripts/plazapanel-drawer.js
-DIFFERS (uncommitted v2.2.4-v2.2.8 delta) /usr/local/ispconfig/interface/web/themes/plazapanel/assets/javascripts/plazapanel-hybrid.js
+SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/javascripts/plazapanel-hybrid.js
 SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/javascripts/plazapanel-mobile.js
 SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/javascripts/plazapanel-navigation-polish.js
 SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/javascripts/pushy.min.js
@@ -364,7 +364,7 @@ SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/pla
 SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/plazapanel-drawer.css
 SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/plazapanel-header.css
 SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/plazapanel-horizontal-nav.css
-DIFFERS (uncommitted v2.2.4-v2.2.8 delta) /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/plazapanel-hybrid.css
+SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/plazapanel-hybrid.css
 SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/plazapanel-login.css
 SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/plazapanel-management.css
 SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/plazapanel-mobile-fix.css
@@ -399,7 +399,7 @@ SAME /usr/local/ispconfig/interface/web/themes/plazapanel/ispconfig_version
 SAME /usr/local/ispconfig/interface/web/themes/plazapanel/templates/error.tpl.htm
 SAME /usr/local/ispconfig/interface/web/themes/plazapanel/templates/form.tpl.htm
 SAME /usr/local/ispconfig/interface/web/themes/plazapanel/templates/listpage.tpl.htm
-DIFFERS (uncommitted v2.2.4-v2.2.8 delta) /usr/local/ispconfig/interface/web/themes/plazapanel/templates/main.tpl.htm
+SAME /usr/local/ispconfig/interface/web/themes/plazapanel/templates/main.tpl.htm
 NOT-IN-REPO /usr/local/ispconfig/interface/web/themes/plazapanel/templates/main.tpl.htm.backup-1793857268
 NOT-IN-REPO /usr/local/ispconfig/interface/web/themes/plazapanel/templates/main.tpl.htm.backup-20261105-051225
 SAME /usr/local/ispconfig/interface/web/themes/plazapanel/templates/main_login.tpl.htm
