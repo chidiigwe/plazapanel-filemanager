@@ -1,5 +1,5 @@
 PlazaPanel fork manifest
-generated: 2026-12-06 07:12:24 UTC
+generated: 2026-12-06 07:27:11 UTC
 host: hosting.websiteplaza.net
 ispconfig: 3.3.3p2
 supersedes: plazapanel-manifest-20261204.txt (theme v1 only, 330 lines)
@@ -11,7 +11,7 @@ git record:
   theme status: 0 uncommitted change(s) in repo working tree
   note: theme v2.2.4-v2.2.9 committed and pushed to origin main; deployed files match the repo
   file-manager repo: /opt/plazapanel-filemanager
-  file-manager HEAD: 3a463077d4132319667d1844ae258c58d9db49fe
+  file-manager HEAD: 3bb4cac2cff7172121ffe1e1e80ebf3e4b93677d
   file-manager remote: git@github-plazapanel-fm:chidiigwe/plazapanel-filemanager.git
 
 columns: <bytes> <sha256> <origin> <shipped-in-release> <deployed-path>
@@ -51,7 +51,7 @@ shipped: yes = in the file-manager release tarball; no = recorded only.
 9093 8b6fbc0f77f1e48ee9ae116357fdc030c2d2f1b9d796f167c5dd2330da13f477 NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/assets/javascripts/modernizr.custom.js
 8909 d062df673e59ea998b54af6278b76c54264313fe50c7c6d7b1a56689ce47dc02 NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/assets/javascripts/modernizr.custom.min.js
 4971 0150509cc5e86cec005222d4d5bddcd2a1465ab705e96ef05e1559b4d3a9d1f5 NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/assets/javascripts/plazapanel-drawer.js
-54348 950ffa39b8102b0735c21baec77d98725cf3a8cf0e7d0ac3e75e7a39bb0bee22 NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/assets/javascripts/plazapanel-hybrid.js
+65767 dc666def1658a61dea07d282158893cb7bf3654c9567b6a4f092c15654c63cc0 NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/assets/javascripts/plazapanel-hybrid.js
 1854 541ee825a5a3bf22ffd492c01ed06b8bbfe14112c5db633bfcd7d16a445dd979 NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/assets/javascripts/plazapanel-mobile.js
 2906 baee0930f78d48acb4f3cd1e056bad7ca0c36cf8518bee034053e0d7e18c8035 NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/assets/javascripts/plazapanel-navigation-polish.js
 939 25df79587c0d9c634818ee8972fef669d15870c69e5a9fc96208530e6493a9a9 NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/assets/javascripts/pushy.min.js
@@ -81,7 +81,7 @@ shipped: yes = in the file-manager release tarball; no = recorded only.
 5337 42d1b3fffadf8baefc48eb43e3c72b44468d695d2f3a491ffa0707d3da99e3e8 NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/plazapanel-drawer.css
 4677 75b9c711a234491c763a3dd20a1e7198eb1c06e5f621d889b8fb3b50539f18e8 NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/plazapanel-header.css
 13553 03f8ab4437a851612d8466ebbe65d1e5433d3b6edece5228d5b994e13b020773 NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/plazapanel-horizontal-nav.css
-77740 775178a5487dfe198bd0fdbb052f5e7c8ca3b30f9569069b9ef67324e6e2d9ec NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/plazapanel-hybrid.css
+95435 19d81ff1bfe5cf59e2bce6f0febe494687e8718c39dc539e763f094a45994efc NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/plazapanel-hybrid.css
 7300 9583cc5cc1d4ac750684cf37e6f584eab3423c8b8a053f892ac804030303bda9 NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/plazapanel-login.css
 2595 7c5424d551dddc774e7d6acad42caa08d739c44606fed3884c0745e9148709a8 NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/plazapanel-management.css
 5111 e970e6cc38709f35c37bf6313a212ae4aa5f4e365849c576b8d4a8b2c91f2e5a NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/plazapanel-mobile-fix.css
@@ -116,7 +116,7 @@ shipped: yes = in the file-manager release tarball; no = recorded only.
 241 1e80b3c4b30d3a2b21625bb2a5e07534e037954d931c86b280a704825223a3ac NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/templates/error.tpl.htm
 188 6585310522a74d49c33315d2d1bb4288cb61966f7ceb0c5ea752885448d594dc NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/templates/form.tpl.htm
 36 2ecab3f38e886359e5ea0d69df10f0ea6638a2279a3c38738e308b5931286c1f NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/templates/listpage.tpl.htm
-11754 332d3ce6c6d8e5b3bab1e81c8f5c0b00055a90458afebf7d6c735bdb32f91e8d NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/templates/main.tpl.htm
+11883 af66db203a3139c91fedfe72eafd32ecce165f69c5ba32219571763da02e390f NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/templates/main.tpl.htm
 10998 54be0c8df5b165b5f70cbd3259de270b72b167500d21ac3c936a100132b41308 NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/templates/main.tpl.htm.backup-1793857268
 10872 2ee4a8c8ee13ed7038ff089bec9c8a7721559eb527c88f12f33e6750a5c83092 NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/templates/main.tpl.htm.backup-20261105-051225
 4342 bba895f51d665a3a075f026c025fd70a7d286f39bfe65d6ea6d58d8b5277e11a NEW no /usr/local/ispconfig/interface/web/themes/plazapanel/templates/main_login.tpl.htm
@@ -146,7 +146,7 @@ note: login/index.php differs from login/index.php.before-plazapanel (stock back
 6710 cc4d1c15dc9ed9281ed819778c92ce58a0b45971486200238f4a65e491bd6283 NEW yes /opt/plazapanel/provision_django_sockets.py
 4282 9962e7ea0a3a99cfd9098c45199b8cff66b8ba609eebc91df9045588b090f64b NEW yes /opt/plazapanel/provision_django_upload_sockets.py
 7877 2b9b601d9dc339805995d29b3448c7ea4082f5b7db2b6e4f6b13567c123f9ff2 NEW yes /opt/plazapanel/provision_file_sockets.py
-12511 b0d43c70cfd0aebc037e81eeff1e1b6b4439f317bad7bd1bc7f1a8c73de23c5b NEW yes /opt/plazapanel/provision_standard_sites.py
+13012 363ec84969d517d3350d30e1c4c6707a42011c156867c428bcc0db852860ee64 NEW yes /opt/plazapanel/provision_standard_sites.py
 5813 de1ae2fbb91da1ab6d1a92666f608427690c4ddc12dee3712a500b9501a9f1d6 NEW yes /opt/plazapanel/provision_web_extract_sockets.py
 5735 d82e2b4a8865984b19aa18ddebc8e9e007d37d3409e412eec79594b2c1b8ec7e NEW yes /opt/plazapanel/publish_listings.py
 4802 022bf42fc3176cd0053db6bece6241a5a6f71a36905ff291af8ee7dc65280bd9 NEW yes /opt/plazapanel/reconcile_django_services.py
@@ -293,7 +293,7 @@ service count: 36
 31 0a7ff127ca9aa2b0a415ed875a8a52a6adcc5592615c90252f3d4e5a00e24954 GENERATED no /etc/systemd/system/plazapanel-upload-web2@.service.d/upload-timeout.conf
 
 === 6. Registry (generated, not shipped) ===
-1478 674f5da6310c1d24cddf59d93c4efeff19ad6a4ac71824916a8a2f6ab98a1c2e GENERATED no /etc/plazapanel/website-registry.json
+1478 84e32b21ac184c0f54ef8c717dd0c627b9cec6ddbb82e5e698b75fd1c308f4e7 GENERATED no /etc/plazapanel/website-registry.json
 note: the registry is rebuilt on each target by build_registry.php from that target's own dbispconfig
 
 === 7. Database migration ===
@@ -334,7 +334,7 @@ SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/javascripts/jqu
 SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/javascripts/modernizr.custom.js
 SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/javascripts/modernizr.custom.min.js
 SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/javascripts/plazapanel-drawer.js
-SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/javascripts/plazapanel-hybrid.js
+DIFFERS (uncommitted v2.2.4-v2.2.8 delta) /usr/local/ispconfig/interface/web/themes/plazapanel/assets/javascripts/plazapanel-hybrid.js
 SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/javascripts/plazapanel-mobile.js
 SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/javascripts/plazapanel-navigation-polish.js
 SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/javascripts/pushy.min.js
@@ -364,7 +364,7 @@ SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/pla
 SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/plazapanel-drawer.css
 SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/plazapanel-header.css
 SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/plazapanel-horizontal-nav.css
-SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/plazapanel-hybrid.css
+DIFFERS (uncommitted v2.2.4-v2.2.8 delta) /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/plazapanel-hybrid.css
 SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/plazapanel-login.css
 SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/plazapanel-management.css
 SAME /usr/local/ispconfig/interface/web/themes/plazapanel/assets/stylesheets/plazapanel-mobile-fix.css
@@ -399,7 +399,7 @@ SAME /usr/local/ispconfig/interface/web/themes/plazapanel/ispconfig_version
 SAME /usr/local/ispconfig/interface/web/themes/plazapanel/templates/error.tpl.htm
 SAME /usr/local/ispconfig/interface/web/themes/plazapanel/templates/form.tpl.htm
 SAME /usr/local/ispconfig/interface/web/themes/plazapanel/templates/listpage.tpl.htm
-SAME /usr/local/ispconfig/interface/web/themes/plazapanel/templates/main.tpl.htm
+DIFFERS (uncommitted v2.2.4-v2.2.8 delta) /usr/local/ispconfig/interface/web/themes/plazapanel/templates/main.tpl.htm
 NOT-IN-REPO /usr/local/ispconfig/interface/web/themes/plazapanel/templates/main.tpl.htm.backup-1793857268
 NOT-IN-REPO /usr/local/ispconfig/interface/web/themes/plazapanel/templates/main.tpl.htm.backup-20261105-051225
 SAME /usr/local/ispconfig/interface/web/themes/plazapanel/templates/main_login.tpl.htm

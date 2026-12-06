@@ -41,6 +41,12 @@ def parent_writable_by_others(site_dir, user):
             ["getfacl", "-p", "--omit-header", str(site_dir)],
             capture_output=True, text=True, timeout=10, check=True,
         )
+    except FileNotFoundError:
+        # getfacl is not installed (stock panel has no acl package):
+        # without ACL tooling the mode bits are the whole story.
+        # Other-write was already ruled out above; group-write is
+        # the remaining risk.
+        return bool(site_dir.lstat().st_mode & 0o020)
     except (OSError, subprocess.SubprocessError):
         return True
 
@@ -153,10 +159,16 @@ def ensure_home_acl(site_dir, user):
     only). Never changes ownership or the mode bits.
     """
     home = site_dir / "home"
-    subprocess.run(
-        ["setfacl", "-m", "u:" + user + ":r-x", str(home)],
-        check=True, timeout=10,
-    )
+    try:
+        subprocess.run(
+            ["setfacl", "-m", "u:" + user + ":r-x", str(home)],
+            check=True, timeout=10,
+        )
+    except FileNotFoundError:
+        raise RuntimeError(
+            "setfacl not found: install the acl package to grant "
+            "home/ access"
+        )
 
 
 def make_upload_units(user, group, web_root):
