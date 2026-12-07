@@ -1,7 +1,7 @@
 <?php
 /*
  * PlazaPanel File Manager
- * Version 0.9.36
+ * Version 0.9.37
  *
  * Authorized website selector only.
  * No filesystem operations.

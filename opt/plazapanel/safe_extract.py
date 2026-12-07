@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""PlazaPanel 0.9.36: experimental bounded ZIP extraction.
+"""PlazaPanel 0.9.37: experimental bounded ZIP extraction.
 
 Offline module. Extracts into a new directory only.
 Not yet exposed through HTTP or the site socket.

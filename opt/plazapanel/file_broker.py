@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-PlazaPanel 0.9.36
+PlazaPanel 0.9.37
 Registry-backed, read-only broker.
 
 Root CLI testing only.
@@ -68,7 +68,12 @@ def load_registry():
         if type(data.get("server_id")) is not int:
             raise ValueError("Invalid server ID")
 
-        if not isinstance(data.get("sites"), dict):
+        sites = data.get("sites")
+        if isinstance(sites, list) and not sites:
+            # Legacy empty form: see provision_file_sockets.
+            sites = data["sites"] = {}
+
+        if not isinstance(sites, dict):
             raise ValueError("Invalid website registry")
 
         return data

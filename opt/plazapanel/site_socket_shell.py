@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""PlazaPanel 0.9.36: unprivileged site socket for SSH/SFTP accounts.
+"""PlazaPanel 0.9.37: unprivileged site socket for SSH/SFTP accounts.
 
 Serves the Shell Browser through the system-wide gateway,
 rooted at the website root shared with the File Manager.

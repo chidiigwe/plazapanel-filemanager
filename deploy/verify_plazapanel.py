@@ -195,7 +195,12 @@ def cmd_sites(_args):
     # with "wrong version number"); HTTPS terminates at the
     # Cloudflare proxy in front of the host, so :443 is not a
     # serving check from inside the container.
-    for site in registry.get("sites", {}).values():
+    sites = registry.get("sites", {})
+    if isinstance(sites, list) and not sites:
+        # Legacy empty form: see provision_file_sockets.
+        sites = {}
+
+    for site in sites.values():
         domain = site.get("domain")
         if not domain:
             continue

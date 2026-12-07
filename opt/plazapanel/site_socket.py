@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""PlazaPanel 0.9.36: unprivileged read-only site socket."""
+"""PlazaPanel 0.9.37: unprivileged read-only site socket."""
 
 import json
 import os

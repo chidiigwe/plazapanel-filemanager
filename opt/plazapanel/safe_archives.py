@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""PlazaPanel 0.9.36: experimental ZIP creation.
+"""PlazaPanel 0.9.37: experimental ZIP creation.
 
 Offline module only. Not connected to the web interface.
 """

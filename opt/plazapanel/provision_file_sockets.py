@@ -67,7 +67,13 @@ def load_registry():
     if type(data.get("server_id")) is not int:
         raise RuntimeError("Missing registry server ID")
 
-    if not isinstance(data.get("sites"), dict):
+    sites = data.get("sites")
+    if isinstance(sites, list) and not sites:
+        # Registries written before 0.9.37 encoded zero websites as a
+        # JSON array; accept that legacy empty form as an empty map.
+        sites = data["sites"] = {}
+
+    if not isinstance(sites, dict):
         raise RuntimeError("Invalid registry sites")
 
     return data

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""PlazaPanel 0.9.36: experimental per-site file operations.
+"""PlazaPanel 0.9.37: experimental per-site file operations.
 
 Not a privileged service. Not yet exposed to HTTP or IPC.
 Must execute as the site's own non-root Linux user.

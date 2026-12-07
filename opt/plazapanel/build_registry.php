@@ -1,6 +1,6 @@
 <?php
 /*
- * PlazaPanel 0.9.36
+ * PlazaPanel 0.9.37
  * Administrative website registry generator.
  *
  * Run locally as root on the ISPConfig hosting server.
@@ -107,7 +107,10 @@ $registry = [
     'version' => 1,
     'server_id' => $localServer,
     'generated_at' => gmdate('c'),
-    'sites' => $sites
+    // Sites are keyed by domain ID and the registry contract requires
+    // a JSON object; an empty PHP array would encode as [] instead of
+    // {}, which the registry readers reject, so cast to object.
+    'sites' => (object)$sites
 ];
 
 $directory = '/etc/plazapanel';

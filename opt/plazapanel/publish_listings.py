@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""PlazaPanel 0.9.36: bounded, read-only directory snapshots."""
+"""PlazaPanel 0.9.37: bounded, read-only directory snapshots."""
 
 import hashlib
 import json
@@ -66,6 +66,10 @@ def main():
         raise SystemExit("Unsupported registry.")
 
     sites = registry.get("sites")
+    if isinstance(sites, list) and not sites:
+        # Legacy empty form: see provision_file_sockets.
+        sites = {}
+
     if not isinstance(sites, dict):
         raise SystemExit("Invalid registry.")
 
